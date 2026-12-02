@@ -24,7 +24,12 @@ Everything every call shares, written once from verified project conventions:
 | --- | --- | --- | --- |
 | 1 | [{name}](#{name}) | `{operation identifier}` / `{METHOD} {path}` | {summary} |
 
-When these interfaces replace older ones, add the old route beside each row.
+For replacements, use the mapping below as the operations index when it covers
+every operation. State a common scope once above the rows.
+
+| Old operation | Applies to | Rollout decision | Caller action |
+| --- | --- | --- | --- |
+| `{old identifier}` | {use or condition} | {switch / retain / pending} | {call [replacement](#{name}) / keep the old call / keep it until the decision} |
 
 ---
 

@@ -1,6 +1,11 @@
 ---
 name: horos
-description: Generates API docs for backend interfaces across protocols (RPC e.g. SOFABoot/Dubbo, and HTTP/REST) and across projects. Use when the user wants to document a single interface, a whole requirement's backend API, or the API changes on a branch.
+description: >
+  Write or revise the API document a caller integrates from (接口文档 / 联调文档 /
+  对接文档) for backend interfaces over RPC (e.g. SOFABoot, Dubbo) or HTTP/REST,
+  whoever calls them: a frontend, another service, another team or their
+  agent. Use for a single interface, a module's or requirement's API, the API
+  changes on a branch, or merging and updating existing interface documents.
 ---
 
 # Horos — API Documentation
@@ -97,7 +102,8 @@ open. These rules decide what goes on the page.
 
 - **The page carries the contract; the reply carries how you know it.** On the
   page a fact is stated plainly, or marked `unconfirmed` where the caller must
-  not rely on it yet.
+  not rely on it yet. Deployment, registration and test status expire, so they
+  go in the reply.
 - **Only the caller's work.** Server configuration, data setup and constraints
   on other teams' code are other roles' work.
 - **Say each thing once.** The conventions section holds what every call shares:
@@ -117,9 +123,13 @@ open. These rules decide what goes on the page.
   complete on its own: conventions, types, enums and every interface in its
   scope. Divide by the caller's unit of work, such as a module or a client
   feature, when the user names one.
-- **Replacing an older interface.** When callers move from old interfaces to new
-  ones, add the old-to-new mapping and one section listing what differs for the
-  caller. Everything else is stated once as the current contract.
+- **Replacing an older interface.** Map each old operation and relevant use to a
+  rollout decision and caller action. Mark a use for switching or retention
+  only when the request or approved contract settles its disposition. Evidence
+  that it calls the old operation establishes usage. If its disposition lacks
+  that basis, ask about the specific use and show it as pending: keep the
+  existing call until decided. Group uses with the same outcome. Keep caller-visible
+  differences in one section and state the current contract once.
 
 ## Contract Rules
 
