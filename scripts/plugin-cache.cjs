@@ -1,12 +1,17 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-function listFilesRecursive(root) {
+// Local test suites (each skill's tests/, gitignored) stay in the checkout: the
+// Codex cache is built without them, and a cache that still holds them is stale.
+const isLocalOnlyDir = (name) => name === "tests";
+
+function listFilesRecursive(root, { skipLocalOnly = false } = {}) {
   const out = [];
   if (!fs.existsSync(root)) return out;
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
+      if (entry.isDirectory() && skipLocalOnly && isLocalOnlyDir(entry.name)) continue;
       if (entry.isDirectory()) walk(full);
       else if (entry.isFile()) out.push(path.relative(root, full).split(path.sep).join("/"));
     }
@@ -23,9 +28,16 @@ function sameBytes(a, b) {
   }
 }
 
+function sameDir(a, b) {
+  const real = (p) => { const r = fs.realpathSync(p); return process.platform === "win32" ? r.toLowerCase() : r; };
+  return real(a) === real(b);
+}
+
 function compareTree(sourceDir, installedDir) {
   if (!fs.existsSync(installedDir)) return { installed: false, drift: [], missing: [], extra: [] };
-  const sourceFiles = listFilesRecursive(sourceDir);
+  // A runtime that reads the checkout in place loads the source itself.
+  if (sameDir(sourceDir, installedDir)) return { installed: true, drift: [], missing: [], extra: [] };
+  const sourceFiles = listFilesRecursive(sourceDir, { skipLocalOnly: true });
   const installedFiles = listFilesRecursive(installedDir);
   const installedSet = new Set(installedFiles);
   const drift = [];
@@ -53,7 +65,10 @@ function refreshCodexCache(sourceDir, cacheDir, pluginName) {
   try {
     fs.cpSync(sourceDir, next, {
       recursive: true,
-      filter: (source) => !fs.lstatSync(source).isSymbolicLink(),
+      filter: (source) => {
+        const stat = fs.lstatSync(source);
+        return !stat.isSymbolicLink() && !(stat.isDirectory() && isLocalOnlyDir(path.basename(source)));
+      },
     });
     const manifest = JSON.parse(fs.readFileSync(path.join(next, ".codex-plugin", "plugin.json"), "utf8"));
     const tree = compareTree(sourceDir, next);
