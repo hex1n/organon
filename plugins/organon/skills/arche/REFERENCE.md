@@ -32,7 +32,7 @@ Use this section only when request language, route examples, or saved artifact l
 - `是否应该替换 X?` / `还有更好的吗?` / `最佳了吗?` -> Planner.
 - `先不写代码，给最佳方案` / `给一个架构演进方案` -> Planner; `给最佳方案` selects the route, `先不写代码` only bounds scope.
 - `深度分析为什么失败` -> Research-first; plan only if the user asks for a fix path.
-- `把方案转成实施计划` / `拆成切片、阶段、工单` -> use the settled-work conversion rule in `SKILL.md`.
+- `把方案转成实施计划` -> use the settled-work conversion rule in `SKILL.md`.
 - `审查这个方案有没有问题` -> use a review skill; re-plan only if asked.
 
 ### Chinese Output Labels
@@ -382,8 +382,8 @@ retained rules, and state what must remain true across valid implementation
 choices. Structural acceptance follows the required relationships, not incidental
 names or syntax. These are observations to make, not a task breakdown. Order-sensitive
 hazards (a change that must land before another to stay safe) are named as
-constraints; task-level slicing and sequencing belong to the implementing
-session.
+constraints; cutting the settled plan into persisted slices and sequencing them
+is separate work after the plan settles.
 
 For a material investment decision, price the scope in a table.
 For a bounded implementation choice, briefly describe changed responsibilities,

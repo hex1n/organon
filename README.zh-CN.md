@@ -55,11 +55,13 @@ CI 矩阵在 Windows、Linux、macOS 上使用 Node.js 24 运行门禁和 `--sel
 | 技能 | 领域 | 用途 |
 | --- | --- | --- |
 | [`arche`](plugins/organon/skills/arche/) | 规划 | 从根问题出发做规划或决策：分离约束与假设、比较机制，给出当前最佳路径及其失败条件和下一步检查；也回答值不值得做，以及对刚给出建议的质疑。 |
+| [`diairesis`](plugins/organon/skills/diairesis/) | 切片 | 把已定方案切成持久的实施切片：索引加每片一个文件，含稳定 ID、依赖、写入范围、基线分支、验证与空的实施记录，按实施顺序排列。实施仍归 `tekton`。 |
 | [`dokimasia`](plugins/organon/skills/dokimasia/) | 审查 | 对同一份完整的方案或计划 revision 独立证伪：仅审查模式一轮完整审查后以 GO、NO_GO 或 SUSPENDED 结束；用户要求修订时进入审查并修订模式，在同一最终 revision 上迭代，直到所有必需 reviewer 返回 GO 或审查挂起。深度随候选风险标定，并决定 reviewer 强度。 |
 | [`historia`](plugins/organon/skills/historia/) | 调研 | 以证据为支撑的调研，交付书面结论而非修复：判断事实真相、行为成因、证据支持哪个选项。 |
 | [`tekton`](plugins/organon/skills/tekton/) | 实现 | 实现、修复、重构、迁移代码，或落地设计文档、已裁决的方案，新写和修改已有代码都适用；不破坏改动波及的调用方、已存数据和测试。先追踪受影响的契约，再按可验证的切片修改；缺陷只在原复现处确认修复；守卫只有找得到真实入口、归属方和一个去掉它就会失败的测试才保留；在最终版本上用证据证明契约仍成立。 |
 | [`euthyna`](plugins/organon/skills/euthyna/) | 审查 | 先建立正确性的判断依据，再由两位独立 reviewer 分别审查业务与系统行为、实现与结构；调查缺陷、不必要的复杂度和实质风险，综合证据，只读报告。 |
 | [`horos`](plugins/organon/skills/horos/) | 落地/验证 | 基于代码契约生成跨 RPC 与 HTTP 协议的后端 API 文档，范围可为单个接口、一个需求的后端 API 或一个分支的 API 变更。 |
+| [`kybernesis`](plugins/organon/skills/kybernesis/) | 改进 | 把近期 Claude Code 与 Codex 会话当作一个人机协作系统来复盘：本来要什么、实际发生了什么、时间、返工、改向和验证缺口从何而来；维护经验台账，判定以往经验是否生效，并提出对规则、skill、项目文档或检查的最便宜改动，包括删除。 |
 | [`ichnos`](plugins/organon/skills/ichnos/) | 留痕 | 重要决定、转向或阻断发生时，主动判断理由和证据是否影响下一步，需要时当场记录。普通接手用简短的 Markdown 交接。 |
 
 ## 命名
@@ -70,11 +72,13 @@ CI 矩阵在 Windows、Linux、macOS 上使用 Node.js 24 运行门禁和 `--sel
 | Skill | 旧名 | 原意 | 对应 |
 | --- | --- | --- | --- |
 | `arche`（ἀρχή） | `first-principles-planner` | 本原、第一原理 | 从根问题出发做规划 |
+| `diairesis`（διαίρεσις） | —（新增） | 划分；柏拉图"顺着关节下刀"的划分法 | 把已定方案切成能各自实现、各自验证的切片 |
 | `dokimasia`（δοκιμασία） | `assayer` | 雅典官员上任前的资格审查；其动词也指检验钱币 | 方案在实施前被证伪 |
 | `tekton`（τέκτων） | `arborist` | 建造者、木匠；architect 一词由它构成 | 按契约施工：新代码立得住，已有代码的调用方、数据和测试不被弄坏 |
 | `euthyna`（εὔθυνα） | `scrutineer` | 雅典官员卸任时的问责审计；审计官只驳回指控或移交法庭 | 代码建成后受审，发现交回，不代为修复 |
 | `historia`（ἱστορία） | `deep-research` | 调查；希罗多德称其著作为"调查的展示" | 以书面结论交付的调研 |
 | `horos`（ὅρος） | `generating-api-docs` | 界石；雅典的 horos 公示地块上的负担 | 在边界上写调用方契约，不写实现 |
+| `kybernesis`（κυβέρνησις） | —（新增） | 掌舵，如舵手驾船；经 κυβερνήτης 成为维纳命名控制论（反馈的科学）的词根 | 用过往会话的反馈为人与 agent 的工作循环掌舵 |
 | `ichnos`（ἴχνος） | —（新增） | 足迹、踪迹；猎人循迹找到猎物 | 复核者顺着留痕找回每个决策及其证据 |
 
 `dokimasia` 与 `euthyna` 是雅典官员上任和卸任时各受的一次审查。在这里，它们把审查分成
@@ -91,6 +95,12 @@ CI 矩阵在 Windows、Linux、macOS 上使用 Node.js 24 运行门禁和 `--sel
 - **价值门禁**：以现状为基线，与复用现有能力、改流程、改系统比较，值得做才进入设计。
 - **方案锦标赛与反演思维（Jacobi，经 Munger 推广）**：比较本质不同的机制，再问赢家在什么条件下最差、落地后还剩多少问题。
 - **预注册（实验科学）与显式停止规则（Simon 的满意化）**：Bestness Check 在推荐前写下评判标准、最强替代、被击败条件和边际收益停止点。
+
+### `diairesis`
+
+- **曳光弹式纵向切片（《程序员修炼之道》；Matt Pocock `to-tickets`）**：每片端到端交付一个可观察的行为，放得进一个全新上下文，并声明被谁阻塞。
+- **共享产物只有一个所有者、ID 稳定（Every compound engineering `ce-plan`）**：共享契约归最早需要它的切片；ID 不重编号，另一个运行时可以跨版本对齐计划。
+- **合同与记录分开（superpowers ledger、OpenAI ExecPlans）**：切片写要做什么、怎么验证；实施方把证据、偏差以及由谁决定追加到记录。
 
 ### `dokimasia`
 
@@ -139,16 +149,24 @@ CI 矩阵在 Windows、Linux、macOS 上使用 Node.js 24 运行门禁和 `--sel
 - **只做更正分录、不擦除（簿记）**：写错的行保留，由后面的行取代。
 - **适度审计**：对照证据检查新增的重要记录，并纳入工作本身已经要求的审查。
 
+### `kybernesis`
+
+- **循环工程中的改进环（LangChain hill-climbing、Every compound、Osmani 所说由人掌控的外环）**：过往会话就是运行轨迹，改什么由用户决定。
+- **事后复盘（美军 AAR）与无责复盘（Google SRE）**：每个片段回答本来要什么、实际怎样、为什么、保留与改变什么；成因写成缺了什么护栏、上下文或工具，顺利的片段也复盘。
+- **双环学习（Argyris 与 Schön）与 PDCA**：经验台账让每次改动在下一次复盘得到判定；复发则把载体推向机械检查，不再值回成本的规则退役。
+
 ## 生命周期定位
 
 ```
 规划   arche → dokimasia   ← 先定方案，再证伪
+切片   diairesis           ← 把方案切成切片；由 tekton 按顺序实施
 实现   tekton              ← 先追根系，再做最小安全改造
 审查   euthyna             ← 证伪实现，也核实发现；只读报告
 文档   horos              ← 说明后端接口契约
 调研   historia            ← 按需求证
         ↑ 新发现的未知回馈下一轮规划
 按需   ichnos              ← 留下可审计的决策变更历史
+定期   kybernesis          ← 复盘过往会话，经验回馈规则
 ```
 
 这些技能保证「事情做对」。对用户已有方案的拷问（访谈 / grill 类技能）位于
@@ -160,6 +178,8 @@ CI 矩阵在 Windows、Linux、macOS 上使用 Node.js 24 运行门禁和 `--sel
 `dokimasia` 在两个宿主复用同一套可移植流程：fresh-context reviewer 使用 runtime 的只读
 agent 能力，second-model reviewer 使用 runtime 提供的只读第二模型能力，可用性在冻结时
 一次判定并记录；reviewer 始终只读。
+`kybernesis` 是应用户要求的例外：它的采集脚本读取 Claude Code 与 Codex 的本地会话文件，
+其他 runtime 的会话不在采集范围内。
 
 `node scripts/install-plugin.cjs --apply` 安装插件，并清理指向本仓库的单个 skill 链接，
 包括旧名链接。

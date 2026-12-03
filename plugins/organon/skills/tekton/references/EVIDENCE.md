@@ -5,8 +5,8 @@ Read the section the situation names: defect closure, independent review, or bui
 ## Closing a defect
 
 A defect closes where it was reproduced: establish failure before and success
-after through the same entry, inputs and environment, using
-`docs/verify/HARNESS.md` when present. A different surface, a unit test alone,
+after through the same entry, inputs and environment, using the project's
+verification harness notes when present. A different surface, a unit test alone,
 or an inconclusive run leaves the original defect open. A check passing both
 versions may protect behavior without reproducing the defect. Keep unavailable
 or intermittent reproduction explicit; revert a change whose motivating

@@ -8,8 +8,8 @@ description: >
   value domain (magic values, divergent copies of one rule); schema, API,
   protocol, or data migrations; adding, removing, merging, or relaxing a
   validation or guard; edits that reach more than one module or a published
-  interface; landing a design document or adjudicated plan — even when the user
-  only says 改一下. Start here before searching the code for the change. Delivers
+  interface; landing a design document, adjudicated plan or slice set
+  (按切片实施) — even when the user only says 改一下. Start here before searching the code for the change. Delivers
   the change with evidence that affected contracts hold.
 ---
 
@@ -31,13 +31,15 @@ For a replaced entry, the oracle is what the old entry sends and does,
 captured first, not a declared type; the new entry declares its own inputs and
 outputs as specifically as the old one did.
 
-Name the footprint before editing: what the request changes and what code stays
-untouched (existing entries, published interfaces, shared build and run
-configuration; verification-only needs stay out of it). An edit outside it, or
-an interpretation that changes scope, observable behavior or operating
-responsibilities, is the user's decision: raise it with basis and consequence
-first. When the user corrects one such decision, apply the correction to every
-decision of the same kind in this task, not only the instance raised.
+Before the first edit, show the footprint in the reply: the files to change with
+the other entries that reach each, and what stays untouched (existing entries
+and the code they reach, published interfaces, shared build and run
+configuration; verification-only needs stay out of it). An edit outside it, an
+interpretation that changes scope, observable behavior or operating
+responsibilities, or a choice between conflicting user constraints is the
+user's decision: raise it with basis and consequence first. When the user
+corrects one such decision, apply the correction to every decision of the same
+kind in this task, not only the instance raised.
 
 Trace the affected entry points through decisions, state changes and effects
 to their consumers. Inspect the boundaries that establish identity, order,
@@ -59,6 +61,8 @@ Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezon
 reuse the folder on resumption and honor an explicit output path.
 
 ## Implement coherent slices
+
+To implement a slice set, read [Slice sets](references/SLICES.md) first.
 
 Within the footprint, give each rule one authoritative home; a home that needs
 code outside it is a proposal. Keep business subjects, relationships
@@ -103,8 +107,9 @@ as values; names and comments do not establish the requested improvement.
 List the requested outcome, each preserved contract and, unless the user narrows
 scope, whole-application build and startup as delivery claims. Verify the
 outcome at its final consumer. Run required gates. For each claim use the
-cheapest check that could falsify it, at the target in `docs/verify/` or
-otherwise the smallest assembly preserving the deciding conditions. Omit checks
+cheapest check that could falsify it, at the target the project's verification
+harness notes name (such as `.stepwitness/harness/HARNESS.md`) or otherwise the
+smallest assembly preserving the deciding conditions. Omit checks
 that serve no claim or gate. Report unchecked claims as unverified.
 
 For performance work, inspect operation counts, sharing scope, invalidation and
@@ -131,7 +136,9 @@ was done, not who accepted its scope; keep an interpretation provisional when it
 authority is unresolved. Give the reason, practical effect
 and the concrete change to a deciding assumption or dependency that would warrant
 revisiting them. Keep the facts needed for that judgment in the reply and link
-supporting detail. Scale this explanation to the task: routine changes need no
+supporting detail. A slice's delivery also goes into its
+[implementation record](references/SLICES.md#implementation-record-entry) and
+the index status. Scale this explanation to the task: routine changes need no
 invented tradeoff or reconsideration condition. Judge behavior, structure and cost
 separately. Explain structural gains in rule ownership, caller knowledge or
 coordinated edit points; name any remaining migration stage and exit condition.

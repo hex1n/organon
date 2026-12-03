@@ -64,11 +64,13 @@ for the distribution vocabulary.
 | Skill | Focus | Purpose |
 | --- | --- | --- |
 | [`arche`](plugins/organon/skills/arche/) | plan | Plan or decide from the root problem: separate constraints from assumptions, compare mechanisms, and return the current-best path with its failure condition and next check; also answers whether to build at all and challenges to a recommendation just given. |
+| [`diairesis`](plugins/organon/skills/diairesis/) | slicing | Cut a settled design into persisted implementation slices: an index plus one file per slice with a stable ID, dependencies, write scope, base branch, verification and an empty implementation record in implementation order. Implementation stays with `tekton`. |
 | [`dokimasia`](plugins/organon/skills/dokimasia/) | review | Independently falsify one completed design or plan revision: review-only ends after one complete round with GO, NO_GO, or SUSPENDED; on request, review-and-revise iterates on the exact final revision until every required reviewer returns GO or the review suspends. Depth follows the candidate's risk and decides reviewer strength. |
 | [`historia`](plugins/organon/skills/historia/) | investigate | Evidence-backed investigation whose deliverable is written findings, not a fix: what is true, why behavior occurs, which option the evidence supports. |
 | [`tekton`](plugins/organon/skills/tekton/) | implement | Implement, fix, refactor, or migrate code, new or existing, or land a design document or adjudicated plan, without breaking the callers, stored data, or tests the change reaches. Traces the affected contracts first, changes code in verifiable slices, closes a defect only where it was reproduced, keeps a guard only with a real entry, an owner and a test that fails without it, and delivers evidence on the final version that the contracts hold. |
 | [`euthyna`](plugins/organon/skills/euthyna/) | review | Establish what correct means, then independently review business and system behavior alongside implementation and structure; investigate defects, unnecessary complexity and material risks, and synthesize the evidence without editing the candidate. |
 | [`horos`](plugins/organon/skills/horos/) | land/verify | Generate backend API docs across RPC and HTTP protocols from code-backed contracts, for one interface, one requirement's backend API, or a branch's API changes. |
+| [`kybernesis`](plugins/organon/skills/kybernesis/) | improve | Review recent Claude Code and Codex sessions as one human–agent system: what was intended, what happened, and where time, rework, redirects and verification gaps came from; keep a lesson ledger, judge whether earlier lessons took effect, and propose the cheapest change to rules, skills, project docs or checks, deletions included. |
 | [`ichnos`](plugins/organon/skills/ichnos/) | record | Record consequential decisions, reversals or blockers as they arise when their reasons or evidence matter to what happens next. Use a brief Markdown handoff for routine continuation. |
 
 ## Naming
@@ -80,11 +82,13 @@ survive only in history and in install links made before the rename; see
 | Skill | Former name | Original sense | Why it fits |
 | --- | --- | --- | --- |
 | `arche` (ἀρχή) | `first-principles-planner` | origin; first principle | plans from the root problem |
+| `diairesis` (διαίρεσις) | — (new) | division; Plato's method of cutting a whole at its natural joints | a settled design is cut into slices that can each be built and verified on their own |
 | `dokimasia` (δοκιμασία) | `assayer` | Athenian scrutiny of an official before taking office; its verb also named the testing of coin | a plan is falsified before it is built |
 | `tekton` (τέκτων) | `arborist` | builder, carpenter; the root of *architect* | builds to contract: new code that holds up, existing code whose callers, data, and tests stay intact |
 | `euthyna` (εὔθυνα) | `scrutineer` | Athenian accounting of an official at the end of a term; its examiners dismissed a charge or referred it to a court | code is examined after it is built, and findings go back without repairs |
 | `historia` (ἱστορία) | `deep-research` | inquiry; Herodotus called his work the display of his inquiry | investigation delivered as written findings |
 | `horos` (ὅρος) | `generating-api-docs` | boundary stone; Athenian horoi publicly declared the obligation on a plot | the caller contract at the boundary, never the implementation |
+| `kybernesis` (κυβέρνησις) | — (new) | steering, as a helmsman steers; through κυβερνήτης the root Wiener chose for cybernetics, the science of feedback | the user steers the human–agent working loop by feedback from past sessions |
 | `ichnos` (ἴχνος) | — (new) | track, footprint; the trace a hunter reads back to the animal | a reviewer follows the trail back to each decision and its evidence |
 
 `dokimasia` and `euthyna` were the two scrutinies an Athenian official faced, on
@@ -104,6 +108,12 @@ look when extending it.
 - **Value Gate:** the status quo is the baseline against existing capability, process adaptation, and system change, so design starts only when building is worth it.
 - **Option tournament and inversion (Jacobi, popularized by Munger):** compare fundamentally different mechanisms, then ask when the winner would be the worst approach and what remains unsolved after it lands.
 - **Pre-registration (experimental science) with an explicit stopping rule (Simon's satisficing):** the Bestness Check writes down fit criteria, closest alternative, defeat condition, and marginal-gain stop before recommending.
+
+### `diairesis`
+
+- **Tracer-bullet vertical slices (Pragmatic Programmer; Matt Pocock `to-tickets`):** each slice delivers an observable behavior end to end, fits one fresh context, and declares what blocks it.
+- **One owner per shared artifact, stable IDs (Every compound engineering `ce-plan`):** a shared contract belongs to the earliest slice that needs it; IDs never renumber, so another runtime can follow the plan across revisions.
+- **Contract and record kept apart (superpowers ledger, OpenAI ExecPlans):** the slice states what to build and how to verify it; the implementer appends evidence, deviations and who decided them to its record.
 
 ### `dokimasia`
 
@@ -152,16 +162,24 @@ look when extending it.
 - **Correcting entries, never erasure (bookkeeping):** a wrong row stays and a later row supersedes it.
 - **Proportionate audit:** check new material rows against their evidence and include them in any review the work already requires.
 
+### `kybernesis`
+
+- **Loop engineering's improvement loop (LangChain hill-climbing, Every compound, Osmani's human-owned outer loop):** past sessions are the trace; the user decides what changes.
+- **After-action review (US Army AAR) and blameless postmortems (Google SRE):** each episode answers what was intended, what happened, why, and what to keep or change; causes are missing guardrails, context or tools, and episodes that went well are reviewed too.
+- **Double-loop learning (Argyris & Schön) and PDCA:** a lesson ledger tracks each change to a verdict in the next review; recurrence escalates the carrier toward a mechanical check, and rules that no longer earn their cost are retired.
+
 ## Lifecycle placement
 
 ```
 plan         arche → dokimasia   ← decide the plan, then falsify it
+slice        diairesis           ← cut the plan into slices; tekton implements them in order
 implement    tekton              ← trace the roots, then shape the smallest safe change
 review-code  euthyna             ← challenge the code and the findings; report without editing
 document     horos               ← describe the backend API contract
 investigate  historia            ← answer questions from evidence
               ↑ discovered unknowns feed the next plan
 as needed    ichnos              ← keep an auditable decision history
+periodically kybernesis          ← review past sessions; lessons feed the rules
 ```
 
 These skills keep the work itself correct. Stress-testing a plan the user
@@ -176,6 +194,9 @@ independently distributable.
 a fresh-context reviewer uses the runtime's read-only agent capability, a
 second-model reviewer uses the read-only second-model capability the runtime
 offers, and availability is resolved and recorded once at freeze time.
+`kybernesis` is the exception the user asked for: its collector reads the local
+session files of Claude Code and Codex, so other runtimes' sessions are not
+collected.
 
 `node scripts/install-plugin.cjs --apply` installs the plugin and removes
 per-skill links targeting this checkout, including former names.
