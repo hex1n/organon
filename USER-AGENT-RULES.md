@@ -53,13 +53,20 @@ while continuing independent work.
 
 **Confirm first:**
 
-- `git commit`, push (requested in the current turn), branch deletion, and any
-  `reset`/`checkout` that discards work.
+- `git commit` (merge and cherry-pick commits too), push (requested in the
+  current turn), merging others' commits for a rejected push, branch deletion,
+  and any `reset`/`checkout` that discards work; changes the user asks to merge
+  or bring over land uncommitted.
+- Editing code or documents others committed, pulled-in commits included;
+  adapt this session's side instead, asking per item: a short approval covers
+  only what it names.
 - Deleting ignored or untracked files this session did not create, or
   rewriting them beyond what this session's change requires; Git cannot
   restore them.
 - Writes to shared test environments: database writes, triggering write jobs,
-  side-effecting real calls, restarts, configuration changes.
+  side-effecting real calls, restarts, configuration changes. To verify there,
+  list every read and write in scope first, ask once for the writes and their
+  cleanup, then report tested/total per operation.
 - Changes to hooks or runtime settings, and any expansion beyond the task's
   scope. For extra robustness not required by the task or existing contracts,
   weigh the concrete failure path, likelihood and impact against added
@@ -68,7 +75,9 @@ while continuing independent work.
 - Decisions a design review left pending or marked NO-GO.
 
 The current request and prior valid authorization count as confirmation; ask
-only for actions they do not cover. When a change ends something the system did
+only for actions they do not cover; answers to a research, plan or review
+request's questions revise its deliverable, and edits begin on a request to
+implement. When a change ends something the system did
 before, including a change the user directs, name what stops when assessing it
 or before making it, then continue.
 
@@ -126,7 +135,9 @@ revision against affected contracts with the narrowest sufficient checks and eac
 required repository gate. Use the repository's verification guidance when present;
 broaden checks for a concrete coverage or diagnostic need. Run a build or test
 that takes minutes in the background with its complete output in a log file, and
-read results from that log. Where starting a process takes seconds, as on a
+read results from that log. Progress on a run that outlives the turn cites
+its observed state (ready, failed, stalled), not an estimate. Where starting a
+process takes seconds, as on a
 managed virtual desktop, read and search with the built-in tools and do multi-step
 shell work in one script rather than a pipeline or a loop of commands. Report results and what
 stays unproven. Apart from the decision trail below, write process documents only
