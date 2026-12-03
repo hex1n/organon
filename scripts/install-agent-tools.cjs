@@ -18,11 +18,14 @@ const LEGACY_RULES_SOURCE_NAMES = ["global-agent-rules.md", "user-agent-rules.md
 const ASSET_SPECS = [
   { name: "java-formatter", source: ["tools", "java-formatter"], install: [".agents", "tools", "java-formatter"] },
   { name: "git-hooks", source: ["tools", "git-hooks"], install: [".agents", "tools", "git-hooks"] },
-  { name: "long-run", source: ["tools", "long-run"], install: [".agents", "tools", "long-run"] },
-  { name: "run-queued", source: ["tools", "long-run"], install: [".agents", "tools", "run-queued"] },
 ];
-// Earlier installs wrote a global Stop handler and a separate Scholion tool link.
-const RETIRED_LINK = { source: ["plugins", "organon", "skills", "scholion"], install: [".agents", "tools", "scholion"] };
+// Earlier installs wrote a global Stop handler, a separate Scholion tool link,
+// and the long-run / run-queued links to the removed tools/long-run.
+const RETIRED_LINKS = [
+  { source: ["plugins", "organon", "skills", "scholion"], install: [".agents", "tools", "scholion"] },
+  { source: ["tools", "long-run"], install: [".agents", "tools", "long-run"] },
+  { source: ["tools", "long-run"], install: [".agents", "tools", "run-queued"] },
+];
 const MANAGED_FRAGMENT = ".agents/tools/java-formatter/run-agent-hook.mjs";
 
 function isManaged(handler) {
@@ -263,8 +266,10 @@ function planInstall(home = os.homedir(), sourceRoot = ROOT) {
     const installPath = path.join(home, ...spec.install);
     return { name: spec.name, source, installPath, linkState: classify(installPath, source) };
   });
-  const retiredPath = path.join(home, ...RETIRED_LINK.install);
-  const retired = isRetiredToolLink(retiredPath, path.join(sourceRoot, ...RETIRED_LINK.source)) ? [retiredPath] : [];
+  const retired = RETIRED_LINKS.map((link) => ({
+    installPath: path.join(home, ...link.install),
+    source: path.join(sourceRoot, ...link.source),
+  })).filter((link) => isRetiredToolLink(link.installPath, link.source)).map((link) => link.installPath);
   const configs = [];
   for (const [runtime, file] of [
     ["codex", path.join(home, ".codex", "hooks.json")],

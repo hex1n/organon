@@ -124,10 +124,9 @@ Before delivery, check this session's changes against the code conventions above
 Establish the relevant facts before changing behavior, then verify the final
 revision against affected contracts with the narrowest sufficient checks and each
 required repository gate. Use the repository's verification guidance when present;
-broaden checks for a concrete coverage or diagnostic need. Start a build or test
-run that takes minutes through `~/.agents/tools/run-queued/run-queued.cjs` where it is
-installed: it waits for other queued runs on the machine, keeps the complete output
-in a file and reports the time. Where starting a process takes seconds, as on a
+broaden checks for a concrete coverage or diagnostic need. Run a build or test
+that takes minutes in the background with its complete output in a log file, and
+read results from that log. Where starting a process takes seconds, as on a
 managed virtual desktop, read and search with the built-in tools and do multi-step
 shell work in one script rather than a pipeline or a loop of commands. Report results and what
 stays unproven. Apart from the decision trail below, write process documents only

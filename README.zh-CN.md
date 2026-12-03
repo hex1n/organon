@@ -212,11 +212,9 @@ organon 插件的 Stop Hook [`hooks/stop.mjs`](plugins/organon/hooks/stop.mjs) �
 [个人 Git 钩子](tools/git-hooks/) 同样作为用户级工具链接到 `~/.agents/tools`。
 每个仓库通过自己的测试路径配置单独接入；工具安装器不修改全局 Git 钩子或 Agent Stop Hook。
 
-[run-queued](tools/long-run/) 以同样方式链接。它让本机一次只跑一个构建或测试，把完整输出存成文件，
-并报告耗时；用 `node scripts/contract-long-run.mjs` 检查。
-
 安装器把 formatter 链接到 `~/.agents/tools`，并清理早先安装为这个 Hook 留下的东西：各运行时
-配置里的全局 Stop Hook 和 `~/.agents/tools/scholion` 链接，其他 Hook 和设置保持不变。
+配置里的全局 Stop Hook 和 `~/.agents/tools/scholion` 链接，以及已移除的 run-queued 工具留下的
+`long-run`、`run-queued` 链接，其他 Hook 和设置保持不变。
 
 它还会安装 [`USER-AGENT-RULES.md`](USER-AGENT-RULES.md)，即适用于任意仓库的用户级规则：
 `~/.codex/AGENTS.md` 建成指向它的文件符号链接，建不了链接的环境（没有开发者模式的 Windows）退回逐字节相同的副本；
