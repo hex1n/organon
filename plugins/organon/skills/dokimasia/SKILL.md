@@ -36,7 +36,7 @@ Before dispatch, freeze:
   choices, and versions or recoverable snapshots of material authority sources;
 - mode, scope, constraints, any applicable upstream decision, and rubric;
 - author identity, depth and its basis, required reviewers and their independence
-  classes; at full depth, the reviewer assigned the operator-on-call walk;
+  classes; at full depth, the reviewer assigned the release walk;
 - resolved budget and a ledger for attempts, results, validations and dispositions.
 
 Required reviewers use read-only fresh contexts; the author cannot be one.
@@ -56,8 +56,9 @@ The rubric covers outcome fit, coherence, feasibility, compatibility, migration/
 verification and scope. Add dimensions for claims these do not reach, such as
 source fidelity or inventory completeness. Existing-system claims need authority
 evidence or become verification gaps. At full depth, one reviewer first walks
-the candidate as the operator shipping it tonight and owning failure and rollback,
-then performs the full-rubric review.
+the release as written: the step that makes it live, the signal that shows it
+failed, the rollback and its duration, and what rollback cannot restore; then
+performs the full-rubric review.
 
 GO requires all of the following:
 

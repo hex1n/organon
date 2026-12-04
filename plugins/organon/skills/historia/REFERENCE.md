@@ -135,7 +135,8 @@ into a concrete investigation. Skip this branch
 when one factual answer or Standard-depth evidence settles the question.
 Run roles in the main context by default; use fresh scanners when the
 contradiction map drives a durable decision or an earlier scan manufactured
-disagreement. Give each scanner only the question, source inventory and role.
+disagreement. Give each scanner only the question, source inventory, its
+perspective and the check method selection chose for it.
 Use a different model or external service only on the user's explicit request.
 
 Each stance card gives its position, strongest source-backed evidence or
