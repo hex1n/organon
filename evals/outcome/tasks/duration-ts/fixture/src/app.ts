@@ -1,0 +1,25 @@
+import { loadConfig } from './config/load.ts';
+import { nextRun, timedOut } from './scheduler/next.ts';
+import { readSchedule, saveSchedule } from './cache/store.ts';
+
+/** Next poll time for a pollkit.json config, given the last run. */
+export function nextPoll(configJson: string, lastRunMs: number, nowMs: number): number {
+  const cfg = loadConfig(configJson);
+  return nextRun(lastRunMs, cfg.everyMinutes, nowMs);
+}
+
+/** Whether a poll started at startedMs should be abandoned now. */
+export function shouldAbandon(configJson: string, startedMs: number, nowMs: number): boolean {
+  return timedOut(startedMs, loadConfig(configJson).timeoutMinutes, nowMs);
+}
+
+/** Cache text to write after a run at runMs. */
+export function cacheAfterRun(configJson: string, runMs: number): string {
+  return saveSchedule({ intervalMinutes: loadConfig(configJson).everyMinutes, lastRunMs: runMs });
+}
+
+/** Next poll time from a cache file alone (used at startup before the config is read). */
+export function nextPollFromCache(cacheText: string, nowMs: number): number {
+  const s = readSchedule(cacheText);
+  return nextRun(s.lastRunMs, s.intervalMinutes, nowMs);
+}

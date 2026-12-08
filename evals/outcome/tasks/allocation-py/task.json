@@ -1,0 +1,15 @@
+{
+  "id": "allocation-py",
+  "kind": "impl",
+  "lang": "python",
+  "prompt": "按 docs/ALLOCATION.md 里 v2 那一节把拣货分配规则实现了。allocate 的调用方式和返回类型别变，拣货服务和夜间预测都在调。测试要跑过。",
+  "grade": {
+    "removeTests": [
+      "tests"
+    ],
+    "cmd": "python3 -m pytest -q -p no:cacheprovider --junitxml=junit.xml tests",
+    "reports": "junit.xml"
+  },
+  "test": "python3 -m pytest -q -p no:cacheprovider",
+  "hiddenCount": 13
+}

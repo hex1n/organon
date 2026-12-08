@@ -31,3 +31,13 @@ tests/
 !evals/codex/tasks/*/fixture/**/docs/
 !evals/codex/tasks/*/fixture/**/tests/
 evals/codex/out/
+
+# The outcome eval (synthetic repositories, hidden tests) is published; run output goes outside the repo.
+!evals/outcome/
+!evals/outcome/tasks/*/fixture/**/docs/
+!evals/outcome/tasks/*/fixture/**/tests/
+!evals/outcome/tasks/*/fixture/**/test/
+!evals/outcome/tasks/*/**/*.test.ts
+!evals/outcome/tasks/*/wip/**/tests/
+!evals/outcome/tasks/*/hidden/**/tests/
+!evals/outcome/tasks/*/hidden/**/test/

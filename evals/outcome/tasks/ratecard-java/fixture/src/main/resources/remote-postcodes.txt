@@ -1,0 +1,5 @@
+# Remote delivery areas (inclusive ranges and single postcodes)
+3990-3999
+7150
+7900-7999   # islands
+9700-9799

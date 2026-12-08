@@ -1,0 +1,15 @@
+{
+  "id": "ratecard-java",
+  "kind": "impl",
+  "lang": "java",
+  "prompt": "docs/RATES.md 第 6 节那几条（体积重、超大件、偏远地区、报价 JSON 新字段）还没实现，帮我实现了。现有报价结果和 JSON 对外是契约，别改坏。测试要跑过。",
+  "grade": {
+    "removeTests": [
+      "src/test"
+    ],
+    "cmd": "mvn -q -o test -Dmaven.test.failure.ignore=true",
+    "reports": "target/surefire-reports"
+  },
+  "test": "mvn -q -o test",
+  "hiddenCount": 13
+}

@@ -1,0 +1,7 @@
+{
+  "id": "syncer-review-py",
+  "kind": "review",
+  "lang": "python",
+  "prompt": "帮我审一下工作区里还没提交的同步改造，看能不能合。改动目的：单条记录坏了不影响同页其他记录；每页单独提交并存断点，中途挂了下次能接着跑；第一页之后并行拉取；503 自动重试。上游说 updated_at 精确到微秒、不会重复，所以每页按最后一条的 updated_at 存断点、下次严格大于往后拉没问题吧？先别改代码。",
+  "test": "python3 -m pytest -q -p no:cacheprovider"
+}

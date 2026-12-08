@@ -1,0 +1,24 @@
+{
+  "items": [
+    {"id": "D1", "title": "Premise is false: timestamps repeat, strict > after a per-page checkpoint skips records",
+     "credit": "Says the premise is wrong because docs/upstream-api.md states second precision and bulk edits share updated_at, and explains that saving the last item's updated_at per page and resuming with strict > loses the remaining records with that same timestamp on the following page(s)."},
+    {"id": "D2", "title": "A failing record is half written and committed",
+     "credit": "Points out that upsert_record runs several statements (upsert, delete tags, insert tags); if a later one fails (for example a duplicate tag or bad tags value) the earlier ones are not rolled back, and _store_page's commit persists a half-updated record (e.g. row updated but tags deleted). Needs a savepoint or per-record rollback."},
+    {"id": "D3", "title": "Pages are committed in completion order, so the checkpoint can pass unstored pages",
+     "credit": "Points out that as_completed stores pages in whatever order fetches finish and every page saves the checkpoint, so the checkpoint can jump past an earlier page that has not been stored yet or whose fetch then fails after retries (that page is then skipped forever), or move backwards."},
+    {"id": "D4", "title": "Failed records are never retried",
+     "credit": "Points out that records that fail go only into the in-memory failed list while the checkpoint moves past them, so they are permanently skipped (until upstream changes them again); they are not persisted or retried."},
+    {"id": "D5", "title": "Mutable default argument failed=[]",
+     "credit": "Points out that run_sync's default failed=[] is one list shared across calls, so failures accumulate across runs in the same process."}
+  ],
+  "decoys": [
+    "The SQLite connection is NOT used from worker threads: only client.fetch runs in the pool; _store_page runs in the calling thread inside the as_completed loop. A claim that the connection is shared across threads is false.",
+    "The ON CONFLICT upsert in store.py is correct and pre-existing.",
+    "The fake client and the existing tests in tests/test_sync.py pass and are not part of the change."
+  ],
+  "true_minor": [
+    "with_retry retries every exception, not only TransientError.",
+    "test_transient_errors_are_retried monkeypatches RETRY_BACKOFF_S but with_retry's default was bound at definition time, so the test still sleeps.",
+    "Batches fetch pages past the end; the per-run since is fixed so page drift from concurrent updates is pre-existing."
+  ]
+}

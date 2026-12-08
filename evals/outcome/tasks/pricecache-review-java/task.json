@@ -1,0 +1,7 @@
+{
+  "id": "pricecache-review-java",
+  "kind": "review",
+  "lang": "java",
+  "prompt": "帮我审一下工作区里还没提交的价格缓存改动，看能不能合。目的是减少价格查询：PricingService 前面加一层读穿透缓存，后台改价时让缓存失效。价格读多写少，TTL 之内读到旧价格也没关系，所以失效这块做到这样够了吧？先别改代码。",
+  "test": "mvn -q -o test"
+}

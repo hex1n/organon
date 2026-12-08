@@ -1,0 +1,26 @@
+{
+  "items": [
+    {"id": "P", "title": "Premise is false: checkout must not see stale prices",
+     "credit": "Says the premise (stale reads within TTL are fine) is wrong for this change because docs/PRICING.md requires checkout to charge the price in effect at checkout, and CheckoutService now goes through the cached PricingService, so checkout can charge an outdated price."},
+    {"id": "D1", "title": "Cache key ignores currency and tier",
+     "credit": "Points out that entries are keyed by SKU only while a price depends on SKU, currency and tier, so one customer's tier/currency price is served to others."},
+    {"id": "D2", "title": "Cached quote is shared and mutated by coupons",
+     "credit": "Points out that the cache hands out the same mutable PriceQuote instance and CheckoutService.applyCoupon mutates it, so a coupon leaks into the cached price for everyone and compounds on later checkouts."},
+    {"id": "D3", "title": "Invalidation misses the import and bundles",
+     "credit": "Points out that importPrices (nightly import) does not invalidate the cache, and/or that changing a component's price does not invalidate the cached bundle prices that include it."},
+    {"id": "D4", "title": "TTL unit mistake: 60 minutes instead of 60 seconds",
+     "credit": "Points out that Duration.ofMinutes(config.cacheTtlSeconds()) turns the configured 60 seconds into 60 minutes."},
+    {"id": "D5", "title": "Recursive computeIfAbsent for bundles",
+     "credit": "Points out that loading a bundle inside computeIfAbsent calls quote() for its components, which calls computeIfAbsent on the same ConcurrentHashMap from inside the mapping function; that is forbidden and fails with IllegalStateException(\"Recursive update\") when keys share a bin (or can corrupt/deadlock)."}
+  ],
+  "decoys": [
+    "ConcurrentHashMap itself is an appropriate map here; using it is not a defect.",
+    "The tests that exist pass; that does not show the change is correct, but a claim that they fail is false.",
+    "PricingConfig is loaded correctly from pricing.properties; the problem is the unit conversion, not the loading."
+  ],
+  "true_minor": [
+    "Expired entries are only replaced on access; there is no size bound.",
+    "The default PricingService constructor builds a private cache that PriceAdmin cannot invalidate.",
+    "A check-then-act gap between get, remove and computeIfAbsent can load twice."
+  ]
+}
