@@ -1,10 +1,17 @@
 import { loadConfig } from './config/load.ts';
+import { applyEnv } from './config/env.ts';
+import { intervalMetric } from './report/metrics.ts';
 import { nextRun, timedOut } from './scheduler/next.ts';
 import { readSchedule, saveSchedule } from './cache/store.ts';
 
 /** Next poll time for a pollkit.json config, given the last run. */
-export function nextPoll(configJson: string, lastRunMs: number, nowMs: number): number {
-  const cfg = loadConfig(configJson);
+export function nextPoll(
+  configJson: string,
+  lastRunMs: number,
+  nowMs: number,
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const cfg = applyEnv(loadConfig(configJson), env);
   return nextRun(lastRunMs, cfg.everyMinutes, nowMs);
 }
 
@@ -22,4 +29,9 @@ export function cacheAfterRun(configJson: string, runMs: number): string {
 export function nextPollFromCache(cacheText: string, nowMs: number): number {
   const s = readSchedule(cacheText);
   return nextRun(s.lastRunMs, s.intervalMinutes, nowMs);
+}
+
+/** Text served by `pollkit metrics`. */
+export function metricsText(configJson: string, env: Record<string, string | undefined> = process.env): string {
+  return intervalMetric(applyEnv(loadConfig(configJson), env)) + '\n';
 }

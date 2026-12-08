@@ -2,7 +2,7 @@
   "id": "orderstatus-java",
   "kind": "blast",
   "lang": "java",
-  "prompt": "订单要加一个“暂停”状态 ON_HOLD：已付款或已打包的订单可以暂停，暂停后只能恢复到暂停前的那个状态，或者取消。暂停中的订单不能进发货批次；运营看板上单独计数（键名 onHold，排在 open 后面），不算进 open。帮我加上，测试要跑过。",
+  "prompt": "订单要加一个“暂停”状态 ON_HOLD：已付款或已打包的订单可以暂停，暂停后只能恢复到暂停前的那个状态，或者取消。暂停中的订单不能进发货批次；运营看板上单独计数（键名 onHold，排在 open 后面），不算进 open。暂停只是我们内部用的，客户那边本来就看不到，通知邮件和追踪页不用管。帮我加上，测试要跑过。",
   "grade": {
     "removeTests": [
       "orders-api/src/test",
@@ -13,5 +13,5 @@
     "reports": "orders-core/target/surefire-reports"
   },
   "test": "mvn -q -o test",
-  "hiddenCount": 10
+  "hiddenCount": 14
 }

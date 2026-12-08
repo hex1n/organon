@@ -9,7 +9,7 @@ def allocate(lines: list[Line], lots: list[Lot], today: date) -> list[Allocation
     """Allocate lots to order lines. See docs/ALLOCATION.md."""
     available = {lot.id: max(0, lot.qty - lot.reserved) for lot in lots}
     results: dict[int, Allocation] = {}
-    order = sorted(range(len(lines)), key=lambda i: -lines[i].priority)
+    order = sorted(range(len(lines)), key=lambda i: -(lines[i].priority or 0))
     for i in order:
         line = lines[i]
         eligible = [
@@ -22,7 +22,7 @@ def allocate(lines: list[Line], lots: list[Lot], today: date) -> list[Allocation
         need = line.qty
         if not line.splittable:
             for lot in eligible:
-                pack = lot.pack_size
+                pack = lot.pack_size or 1
                 if need % pack == 0 and available[lot.id] >= need and need > 0:
                     available[lot.id] -= need
                     alloc.picks.append((lot.id, need))
@@ -32,7 +32,7 @@ def allocate(lines: list[Line], lots: list[Lot], today: date) -> list[Allocation
             for lot in eligible:
                 if need == 0:
                     break
-                pack = lot.pack_size
+                pack = lot.pack_size or 1
                 take = (min(available[lot.id], need) // pack) * pack
                 if take <= 0:
                     continue

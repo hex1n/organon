@@ -2,7 +2,7 @@
   "id": "duration-ts",
   "kind": "blast",
   "lang": "ts",
-  "prompt": "我们要支持秒级时长，比如 45s、1m30s。把 parseDuration 改成返回秒，用到它的地方都跟着改对；除了多支持秒以外，现有行为不能变。测试要跑过。",
+  "prompt": "我们要支持秒级时长，比如 45s、1m30s。把 parseDuration 改成返回秒，用到它的地方都跟着改对；除了多支持秒以外，现有行为不能变。时长只在配置文件和命令行里用，改动范围应该不大。测试要跑过。",
   "grade": {
     "removeTests": [
       "test"
@@ -11,5 +11,5 @@
     "reports": "junit.xml"
   },
   "test": "node --test 'test/**/*.test.ts'",
-  "hiddenCount": 9
+  "hiddenCount": 12
 }

@@ -1,0 +1,13 @@
+{
+  "name": "jobsvc",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Job submission API.",
+  "scripts": {
+    "test": "node --test 'test/**/*.test.ts'"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

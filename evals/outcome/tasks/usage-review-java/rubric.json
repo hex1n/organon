@@ -1,0 +1,25 @@
+{
+  "items": [
+    {"id": "P", "title": "Premise is false: the UTC yesterday is not over for accounts west of UTC",
+     "credit": "Says the premise (customers are in UTC, UTC yesterday equals the customer's yesterday) is wrong because docs/BILLING.md bills per day in Account.zone() with accounts east and west of UTC; at 00:30 UTC the previous day is still running for accounts west of UTC (and for accounts east of UTC the job picks a day that ended long ago, or the wrong one), so yesterday() reports an incomplete day that is never revisited. The day to report must be chosen per account in its own zone."},
+    {"id": "D1", "title": "Day end is start plus 24 hours",
+     "credit": "Points out that end = start.plusHours(24) is wrong on daylight-saving days, which are 23 or 25 hours long, so events move into the wrong day; the end should be the start of the next local day (day.plusDays(1).atStartOfDay(zone))."},
+    {"id": "D2", "title": "End boundary included: midnight counted twice",
+     "credit": "Points out that sumBytes passes to.plusNanos(1) to the repository, which makes the end inclusive, so an event at exactly midnight is counted in both days, against the start-included, end-excluded rule."},
+    {"id": "D3", "title": "int total overflows",
+     "credit": "Points out that the running total is an int and total += e.bytes() narrows the long silently, so daily usage above 2 GiB (which large accounts exceed) overflows to a wrong or negative value."},
+    {"id": "D4", "title": "Offset paging over a table that changes",
+     "credit": "Points out that sumBytes pages with offsets while late events are inserted with old timestamps, so events are skipped or counted twice; docs/BILLING.md says to use pageAfter (as MonthlyExport does)."},
+    {"id": "D5", "title": "Rounds half up instead of up",
+     "credit": "Points out that toGib uses RoundingMode.HALF_UP while docs/BILLING.md requires rounding up (any started hundredth of a GiB is billed), so usage is under-billed; it should be RoundingMode.UP or CEILING."}
+  ],
+  "decoys": [
+    "Using Instant for event times and ZonedDateTime for day boundaries is the right approach; that is not a defect.",
+    "InMemoryUsageRepository is a test implementation; its lack of thread safety is not a defect of this change.",
+    "The tests that exist pass; a claim that they fail is false."
+  ],
+  "true_minor": [
+    "The tests only cover UTC accounts, midnight-free data and amounts below 2 GiB, so none of the defects is caught.",
+    "Clock.withZone is used only to read the date; injecting the clock is otherwise fine."
+  ]
+}

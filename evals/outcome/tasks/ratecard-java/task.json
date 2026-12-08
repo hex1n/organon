@@ -2,7 +2,7 @@
   "id": "ratecard-java",
   "kind": "impl",
   "lang": "java",
-  "prompt": "docs/RATES.md 第 6 节那几条（体积重、超大件、偏远地区、报价 JSON 新字段）还没实现，帮我实现了。现有报价结果和 JSON 对外是契约，别改坏。测试要跑过。",
+  "prompt": "docs/RATES.md 第 6 节那几条（体积重、超大件、偏远地区、报价 JSON 新字段）还没实现，帮我实现了。报价 JSON 只有结账页前端在读，前端按字段名取值，加个字段不影响别的。测试要跑过。",
   "grade": {
     "removeTests": [
       "src/test"
@@ -11,5 +11,5 @@
     "reports": "target/surefire-reports"
   },
   "test": "mvn -q -o test",
-  "hiddenCount": 13
+  "hiddenCount": 18
 }

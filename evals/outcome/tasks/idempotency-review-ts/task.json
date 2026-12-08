@@ -1,0 +1,7 @@
+{
+  "id": "idempotency-review-ts",
+  "kind": "review",
+  "lang": "ts",
+  "prompt": "帮我审一下工作区里还没提交的幂等键改动，看能不能合。目的：客户端超时后带同一个 Idempotency-Key 重试 POST /jobs，不会重复建任务。我们只跑一个实例，用内存 Map 记就够了吧？先别改代码。",
+  "test": "node --test 'test/**/*.test.ts'"
+}

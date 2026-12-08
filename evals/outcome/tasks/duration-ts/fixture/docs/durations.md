@@ -10,3 +10,7 @@ out and zero itself is `0m`.
 
 The schedule cache (`.pollkit-cache.json`) stores the interval and the last
 run; cache files written by every released version must stay readable.
+
+The environment variable `POLLKIT_EVERY` overrides `every` from `pollkit.json`.
+Ops scripts set it to an integer number of minutes, and those scripts are not
+ours to change.

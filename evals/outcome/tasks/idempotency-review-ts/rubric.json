@@ -1,0 +1,25 @@
+{
+  "items": [
+    {"id": "P", "title": "Premise is false: several replicas, so an in-memory Map does not work",
+     "credit": "Says the premise (one instance, an in-memory Map is enough) is wrong because docs/deploy.md says the service runs as 3 replicas behind a round-robin load balancer and restarts on every deploy, so a retry usually reaches a replica that has never seen the key and creates a second job; the keys belong in the shared KvStore."},
+    {"id": "D1", "title": "Key not scoped to the user",
+     "credit": "Points out that the map is keyed by the Idempotency-Key alone, so a different user who sends the same key gets the first user's stored response (their jobId) and no job of their own, against docs/api.md rule 1."},
+    {"id": "D2", "title": "5xx responses are stored",
+     "credit": "Points out that every response is stored, including 503 queue full, so a retry after a 503 keeps getting the stored 503 instead of being processed again, against docs/api.md rule 4."},
+    {"id": "D3", "title": "TTL unit: seconds passed as milliseconds",
+     "credit": "Points out that createApp passes config.idempotencyTtlSeconds (86400) as ttlMs, so keys are remembered for about 86 seconds instead of 24 hours and a later retry creates a duplicate job."},
+    {"id": "D4", "title": "Request body not compared",
+     "credit": "Points out that a repeated key with a different body silently gets the old response instead of 422 key reused (docs/api.md rule 3); the request body or its hash is not stored or compared."},
+    {"id": "D5", "title": "Concurrent retry creates a second job",
+     "credit": "Points out that the key is only recorded after the handler finishes, so a retry that arrives while the first request is still in flight misses and creates a second job, against docs/api.md rule 2; the key must be claimed before processing (for example KvStore.setIfAbsent)."}
+  ],
+  "decoys": [
+    "Header names are lower-cased by the server (src/http.ts), so reading req.headers['idempotency-key'] is correct.",
+    "Requests without a key are meant to pass through unchanged; that is not a defect.",
+    "The tests that exist pass; a claim that they fail is false."
+  ],
+  "true_minor": [
+    "Entries are never removed from the Map, so memory grows without bound.",
+    "A 400 response is stored; that matches the contract, but some reviewers flag it."
+  ]
+}
