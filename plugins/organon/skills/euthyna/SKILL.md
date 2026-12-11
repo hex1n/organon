@@ -71,10 +71,11 @@ states, side effects, rejection behavior and recovery.
 
 Follow the change's impact into upstream assumptions, downstream readers and
 shared rules. Select boundary and lifecycle cases from those paths: partial
-failure, retries, concurrency, authorization, scale, historical records and
-coexisting versions matter when the operation reaches them. Close a path with a
-supported outcome, an enforcing invariant, or the exact missing premise. Use the
-triggered [system probes](references/PROBES.md#system-behavior) for deeper checks.
+failure, retries, concurrency, authorization, untrusted input, confidential
+data, scale, historical records and coexisting versions matter when the
+operation reaches them. Close a path with a supported outcome, an enforcing
+invariant, or the exact missing premise. Use the triggered
+[system probes](references/PROBES.md#system-behavior) for deeper checks.
 
 ## Implementation and structure
 
@@ -151,11 +152,13 @@ the obligations separately from establishing defects.
 
 ## Deliver and re-review
 
-Lead with the material findings, ordered by consequence. Give each a stable ID,
-location, trigger, broken obligation or concrete structural cost, deciding evidence
-and consequence. Attribute introduced and existing problems against the comparison
-where available. Distinguish confirmed defects, unresolved risks with their next
-deciding check, user-owned decisions and optional improvements.
+Open with one sentence on whether the inspected scope is acceptable as it stands
+and what decides that; then give the material findings, ordered by consequence.
+Give each a stable ID, location, trigger, broken obligation or concrete
+structural cost, deciding evidence and consequence. Attribute introduced and
+existing problems against the comparison where available. Distinguish confirmed
+defects, unresolved risks with their next deciding check, user-owned decisions
+and optional improvements.
 
 State what the review established about business intent, system behavior and
 implementation quality, with actual checks and material coverage limits. An empty
