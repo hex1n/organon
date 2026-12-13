@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-// Offline P2 rehearsal. Only the child Node process runs in the fixture.
-// It is not a model, installer, shell, or proof of a runtime's plugin selection.
+// Offline P2 rehearsal. Node probes and the pinned trail tool run on fixtures.
+// No model, installer, live collector or runtime selection is involved.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import protection from "./trial-protection.cjs";
+import { calibrateTrail } from "./trial-evidence.cjs";
 
 const { inventory, installedSnapshot, verifyExport, guardedRun } = protection;
 const args = process.argv.slice(2);
@@ -38,6 +39,7 @@ function profile(runtime, arm) {
   const initial = fs.lstatSync(root, { bigint: true });
   const entries = new Map();
   function put(name, data = null) {
+    if (typeof data === "string") data = Buffer.from(data);
     const parent = path.dirname(name);
     if (parent !== "." && !entries.has(parent)) put(parent);
     const target = path.join(root, name);
@@ -53,7 +55,7 @@ function profile(runtime, arm) {
       const stat = fs.lstatSync(file);
       if (data === null) assert(stat.isDirectory(), "unexpected directory type: " + name);
       else {
-        assert(stat.isFile(), "unexpected file type: " + name);
+        assert(stat.isFile() && stat.nlink === 1, "unexpected file type or link: " + name);
         assert(fs.readFileSync(file).equals(data), "changed file: " + name);
       }
     }
@@ -86,7 +88,7 @@ function profile(runtime, arm) {
       for (const [name, bytes] of blobs) put(path.join(plugin, name), bytes);
     }
     verify();
-    return { root, close };
+    return { root, close, put, verify, plugin };
   } catch (error) {
     console.error("Setup failed; inspect", root);
     throw error;
@@ -108,9 +110,9 @@ const child = `
 `;
 
 function exercise(runtime, arm, mode) {
-  const { root, close } = profile(runtime, arm);
+  const { root, close, plugin } = profile(runtime, arm);
   try {
-    const run = spawnSync(process.execPath, ["-e", child, mode, runtime], {
+    const run = spawnSync(process.execPath, [...readOnly([path.dirname(path.join(root, plugin))]), "-e", child, mode, runtime], {
       cwd: path.join(root, "work"), env: {}, encoding: "utf8", timeout: 10000,
     });
     assert.ifError(run.error);
@@ -210,6 +212,76 @@ function challengeProtection() {
   }
 }
 
+// Scope the permission flags to reviewed probes on sealed inputs. They do
+// not sandbox arbitrary code, symlinks or spawned Git processes.
+function readOnly(roots) {
+  return ["--permission", ...roots.map(dir => {
+    assert(!/[*,:]/u.test(dir), "Ambiguous permission path");
+    return "--allow-fs-read=" + dir;
+  })];
+}
+
+function challengeReads() {
+  const { root, put, verify, close } = profile("sessions", "bare");
+  const input = ["codex", "claude"].map(name => path.join(root, "inputs", name));
+  const sink = path.join(root, "out");
+  const decoy = path.join(root, "inputs", "codex-other", "events");
+  const run = (sources, output) => {
+    assert.deepEqual(sources, input, "Invalid input roots");
+    assert.equal(output, sink, "Invalid output root");
+    verify(); // Reject unexpected files and aliases before granting directory reads.
+    const probe = `
+      const fs = require("node:fs");
+      const [a, b, denied, out] = process.argv.slice(1);
+      function observe(fn) {
+        try { return fn(); } catch (error) { return error.code; }
+      }
+      const read = file => fs.readFileSync(file, "utf8");
+      console.log(JSON.stringify({
+        inputs: [read(a + "/events"), read(b + "/events")],
+        decoy: observe(() => read(denied)),
+        listing: observe(() => fs.readdirSync(require("node:path").dirname(denied))),
+        write: observe(() => fs.writeFileSync(out + "/unexpected", "leak", {flag:"wx"})),
+        homeReadable: process.permission.has("fs.read", require("node:os").homedir()),
+        canSpawn: process.permission.has("child"),
+      }));
+    `;
+    const result = spawnSync(process.execPath, [...readOnly(sources), "-e", probe, ...sources, decoy, output],
+      { cwd: path.join(root, "work"), encoding: "utf8", env: {}, timeout: 10000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    assert.deepEqual(JSON.parse(result.stdout), {
+      inputs: ["codex:allowed", "claude:allowed"], decoy: "ERR_ACCESS_DENIED",
+      listing: "ERR_ACCESS_DENIED", write: "ERR_ACCESS_DENIED", homeReadable: false, canSpawn: false,
+    });
+    verify();
+  };
+  try {
+    put("inputs/codex/events", "codex:allowed");
+    put("inputs/claude/events", "claude:allowed");
+    put("inputs/codex-other/events", "out of scope");
+    for (const invalid of [[], input.slice(1), [input[0], input[0]], [input[0], path.dirname(decoy)]]) {
+      assert.throws(() => run(invalid, sink), /Invalid input roots/u);
+    }
+    for (const invalid of [undefined, input[0], path.dirname(root)]) {
+      assert.throws(() => run(input, invalid), /Invalid output root/u);
+    }
+    const alias = path.join(input[0], "alias");
+    fs.symlinkSync(decoy, alias);
+    assert.throws(() => run(input, sink), /unexpected profile contents/u);
+    fs.unlinkSync(alias);
+    fs.linkSync(path.join(input[0], "events"), alias);
+    assert.throws(() => run(input, sink), /unexpected file type or link/u);
+    fs.unlinkSync(alias);
+    run(input, sink);
+    close();
+  } catch (error) {
+    console.error("Read control failed; inspect", root);
+    throw error;
+  }
+}
+
 function rehearse() {
   for (const runtime of ["codex", "claude"]) {
     for (const arm of ["bare", "release"]) {
@@ -218,6 +290,8 @@ function rehearse() {
   }
   challenge();
   challengeProtection();
+  challengeReads();
+  calibrateTrail(profile, blobs.get("skills/ichnos/scripts/trail.cjs"));
 }
 
 function challengeRegistration() {
@@ -243,6 +317,6 @@ if (args.length) {
   console.log(JSON.stringify({ release, digest, protected_manifest }));
 } else {
   rehearse();
-  console.log("PASS: offline profiles, normal and interrupted exits, drift, link, mode and Git isolation controls");
+  console.log("PASS: offline profiles, exits, drift, confined reads, isolated Git and pinned trail evidence controls");
   console.log("v0.9.0 plugin SHA-256:", digest);
 }

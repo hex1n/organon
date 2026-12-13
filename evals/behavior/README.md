@@ -19,13 +19,28 @@ The probe does not combine fields from different events or use a separate stderr
 
 Run `node scripts/contract-trial-isolation.mjs` on a POSIX host with Node 24+
 and the [v0.9.0 commit](../../architecture/overview.md#推进与恢复) in local Git history.
-The default run exports pinned Git blobs to private directories outside any Git worktree.
+The default run exports pinned Git blobs to private directories outside existing worktrees.
 It checks the empty and release layouts for a Codex cache and a Claude Code
-marketplace. Each run uses a new temporary directory and a Node child with
-no inherited credentials. It never starts either agent.
+marketplace. Each run uses a private temporary directory and child processes
+without inherited credentials. It never starts an agent or collects sessions.
+
+The [P2 checks](../../architecture/decisions/ADR-009.md) also exercise two boundaries:
+
+- A read-only Node probe reads both synthetic inputs. It must fail to read or
+  list an adjacent decoy, write a file or obtain child-process permission.
+  The parent rejects missing, overlapping or substituted roots and links.
+  An empty environment alone does not isolate the user's home directory.
+- The pinned trail tool runs against a self-contained Git repository and an
+  export without Git metadata. The check compares exact counts and diagnostics
+  for commits, paths, URLs, malformed rows and corrections. Only the tilde cases
+  replace the Node home resolver, inside read-only children. A successful
+  command with unchecked evidence does not prove a commit exists.
+
+These checks rely on sealed fixtures and known code. They do not sandbox
+arbitrary programs or verify a candidate collector, installer or migrated tool.
 
 The owner verifies the file list and bytes before cleanup, including after
-the child receives SIGTERM. Two negative controls change a skill without
+the child receives SIGTERM. Two layout controls change a skill without
 changing its version and add an unexpected plugin link. On a real mismatch,
 inspect the reported directory before retrying. If the owner itself stops,
 check for its leftover directory in the system temporary folder. Do not
@@ -45,7 +60,7 @@ and the two flags, not file contents. Missing paths are part of the baseline.
 The check compares the two snapshots even if the child fails. Any difference
 stops the trial. Do not attribute a difference to the trial or to another user
 without evidence. Never automatically restore the live files. A clean comparison
-cannot exclude temporary changes between observations.
+cannot exclude reads or temporary changes between observations.
 
 This is a filesystem check only. It does not establish live discovery,
 authorization, cross-runtime rollback or the [behavioral comparison](../../architecture/decisions/ADR-010.md).
