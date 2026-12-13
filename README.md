@@ -63,7 +63,7 @@ for the distribution vocabulary.
 
 | Skill | Focus | Purpose |
 | --- | --- | --- |
-| [`arche`](plugins/organon/skills/arche/) | plan | Plan or decide from the root problem: separate constraints from assumptions, compare mechanisms, and return the current-best path with its failure condition and next check; also answers whether to build at all and challenges to a recommendation just given. |
+| [`arche`](plugins/organon/skills/arche/) | design & decision | Design systems from first principles. Compare options against goals and constraints, recommend one, and explain when it fails and what to check next. Reconsider a recommendation or turn a settled design into an implementation plan. |
 | [`diairesis`](plugins/organon/skills/diairesis/) | slicing | Cut a settled design into persisted implementation slices: an index plus one file per slice with a stable ID, dependencies, write scope, base branch, verification and an empty implementation record in implementation order. Implementation stays with `tekton`. |
 | [`dokimasia`](plugins/organon/skills/dokimasia/) | review | Independently falsify one completed design or plan revision: review-only ends after one complete round with GO, NO_GO, or SUSPENDED; on request, review-and-revise iterates on the exact final revision until every required reviewer returns GO or the review suspends. Depth follows the candidate's risk and decides reviewer strength. |
 | [`historia`](plugins/organon/skills/historia/) | investigate | Evidence-backed investigation whose deliverable is written findings, not a fix: what is true, why behavior occurs, which option the evidence supports. |
@@ -81,7 +81,7 @@ survive only in history and in install links made before the rename; see
 
 | Skill | Former name | Original sense | Why it fits |
 | --- | --- | --- | --- |
-| `arche` (ἀρχή) | `first-principles-planner` | origin; first principle | plans from the root problem |
+| `arche` (ἀρχή) | `first-principles-planner` | origin; first principle | derives designs and decisions from goals and constraints |
 | `diairesis` (διαίρεσις) | — (new) | division; Plato's method of cutting a whole at its natural joints | a settled design is cut into slices that can each be built and verified on their own |
 | `dokimasia` (δοκιμασία) | `assayer` | Athenian scrutiny of an official before taking office; its verb also named the testing of coin | a plan is falsified before it is built |
 | `tekton` (τέκτων) | `arborist` | builder, carpenter; the root of *architect* | builds to contract: new code that holds up, existing code whose callers, data, and tests stay intact |
@@ -101,12 +101,15 @@ Each skill encodes a small number of established methods rather than a house
 style. Knowing which ones explains why a skill insists on a step, and where to
 look when extending it.
 
-### `arche`
+### `arche` — First-Principles Design & Decision
 
 - **First-principles reasoning:** separate true constraints from conventions and unverified assumptions, then work from the root problem.
 - **Five Whys (Toyota):** for a single solution-shaped ask; a system traces its business, technical, historical, and operational roots instead.
 - **Open choices:** preserve confirmed goals. Compare reuse, process changes and the simplest sufficient design; include the status quo only when change itself is optional.
 - **System model:** derive responsibilities, state ownership and handoff guarantees from the outcome before selecting components.
+- **[Architecture design](plugins/organon/skills/arche/ARCHITECTURE.md):** derive boundaries from what must change independently or survive a failure. Distinguish code dependencies, runtime calls and write authority. Test each critical constraint with an allowed change and a violation.
+- **[System design](plugins/organon/skills/arche/SYSTEM-DESIGN.md):** show the overall flow and expand only the contracts that need detail. Test freshness, delivery and failover against the same guarantee. Account for team capacity, deadlines and existing infrastructure. Compare simple options directly.
+- **[Formal ADRs](plugins/organon/skills/arche/ADR.md):** check earlier decisions and rejected alternatives. Distinguish plan IDs from project records, recommendations from approval, and approval from an effective replacement.
 - **Option tournament and inversion (Jacobi, popularized by Munger):** compare mechanisms. Even outside a tournament, test cross-component guarantees against failure and recovery, and identify what remains unsolved.
 - **Decision changes:** track dependencies by the guarantees each choice needs. Distinguish evidence against today's design from future changes that warrant revisiting it.
 - **Pre-registration (experimental science) with an explicit stopping rule (Simon's satisficing):** the Bestness Check writes down fit criteria, closest alternative, defeat condition, and marginal-gain stop before recommending.

@@ -1,14 +1,14 @@
 ---
 name: arche
 description: >
-  Plan or decide from the root problem: compare mechanisms and return the
-  current-best path with its failure condition and next check. Use while options
-  are still open, including short asks: 最佳方案 / 方案选型 / 选哪个 / A 还是 B /
-  哪个更好 / 该设多少 / 要不要做（ROI）; turning a design into an implementation
-  plan; and a challenge to a recommendation just given.
+  Design systems and resolve open choices from first principles: 第一性原理 /
+  最佳设计 / 系统设计 / 架构设计 / 重新设计 / 最佳方案 / 方案选型 / A 还是 B /
+  该设多少 / 值不值得做. Compare options against goals and constraints.
+  Give a recommendation, its failure condition and the next check.
+  Revisit it (还有更好的方案吗) or turn a settled design into an implementation plan.
 ---
 
-# Arche — First-Principles Planner
+# Arche — First-Principles Design & Decision
 
 Choose the best available path to the user's goal under the actual constraints.
 Treat a proposal as an option until the user confirms it.
@@ -31,13 +31,22 @@ If no change is best, explain why and what would change the decision.
 
 Estimate returns only on request or when decision-relevant.
 Compare the observed baseline with the least expensive credible alternative.
-Include delivery and maintenance costs.
+Compare delivery and maintenance costs against team capacity, experience, deadlines and available infrastructure.
 State assumptions and decisive unknowns instead of unsupported figures.
 
 ## Compare mechanisms
 
-For a system or mechanism, derive the [System Model](REFERENCE.md#system-model) before you compare [Option Categories](REFERENCE.md#option-categories).
-Compare the simplest complete mechanism with the strongest credible alternative under the same obligations.
+For a local choice with known obligations, compare the options directly.
+For a formal architecture decision record (ADR), follow [Formal ADR](ADR.md#formal-adr).
+Use design guides only for unresolved design questions.
+For architecture, system design, coupled choices or changes across boundaries, derive one [System Model](REFERENCE.md#system-model).
+Select the checks that can change the recommendation:
+
+- For structure, dependencies or change isolation, use [Architecture](ARCHITECTURE.md#structural-decisions).
+- For system design, runtime contracts, capacity, access or recovery, use [System Design](SYSTEM-DESIGN.md#design-questions).
+- When both matter, use both guides. Test the proposed boundaries against the same operation and failure.
+
+Compare the simplest complete mechanism with its strongest [alternative](REFERENCE.md#option-categories) under the same obligations.
 Explain any sole viable option.
 
 Justify extra state, coordination or layers by a specific gap in results, operating limits or cost.
@@ -45,22 +54,7 @@ Include work that shifts to callers or operators.
 State when the preferred option fails. Identify what remains unsolved.
 For close or coupled choices, use [Bestness Check](REFERENCE.md#bestness-check).
 
-For quantitative guarantees, show the decisive inequality, units and evidence for each bound.
-A minimum interval between starts does not set a maximum wait.
-Check each question separately:
-
-- Did a stage exceed its limit?
-- Do the available bounds still prove the overall guarantee?
-- Did the actual elapsed time exceed the total limit?
-
-Measure from start to successful completion.
-Count each interval once. Do not count overlapping time twice.
-Faster stages can offset a delay even if the original budgets leave no margin.
-Sample maxima and percentiles can reveal a failure but cannot prove a hard upper bound.
-
-For each bound, identify what guarantees success by the deadline.
-A timeout signals failure. It cannot guarantee completion.
-
+For quantitative guarantees, use [Bounds](REFERENCE.md#bounds) to separate proof from observed performance.
 For quantitative or cross-boundary guarantees, apply the [Inversion Test](REFERENCE.md#inversion-test) to the complete path and each proposed correction.
 For assumptions that can change, specify [Revisit Triggers](REFERENCE.md#revisit-triggers).
 
@@ -83,8 +77,8 @@ If a source framework defines the requirements:
 Use the user's language and respect the requested length.
 Give the recommendation, decisive evidence, closest alternative, failure condition and next check.
 Distinguish facts, assumptions and proposals.
-For separate decisions, use [Decision Synthesis](REFERENCE.md#decision-synthesis) for stable IDs and dependencies across revisions.
-For a single choice, answer directly without a template or decision numbers.
+For separate plan decisions, use [Decision Synthesis](REFERENCE.md#decision-synthesis) for stable IDs and dependencies across revisions.
+For a single choice without a requested format, answer directly without a template or decision numbers.
 
 Before you reject the user's approach, explain when it would work.
 Give a practical path if the user still chooses it.
@@ -111,6 +105,6 @@ A request to convert a plan does not imply risk acceptance. Apply the same limit
 
 Reply in chat by default.
 Save an artifact for an explicit file request, a supplied path or a required handoff to named work.
-For saved output, use [Artifact Location](REFERENCE.md#artifact-location) and [Plan File Output](REFERENCE.md#plan-file-output).
+For saved output, use [Artifact Location](REFERENCE.md#artifact-location). For plans, also use [Plan File Output](REFERENCE.md#plan-file-output).
 For diagrams or interactive comparisons, use [Decision Views](REFERENCE.md#decision-views).
 For localized routes or labels, use [Localized Rules](REFERENCE.md#localized-request-and-output-rules).

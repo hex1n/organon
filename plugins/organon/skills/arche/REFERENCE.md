@@ -6,7 +6,7 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 - Localized Request and Output Rules: localized routing signals, examples, and labels
 - Problem Archaeology: root trace, problem statement, assumption audit, constraint provenance
-- Solution Reconstruction: system model, option categories, independent drafts, end-to-end inversion test
+- Solution Reconstruction: system model, option categories, independent drafts, bounds and end-to-end inversion test
 - Bestness Check: fit criteria, closest alternative, stop point
 - Decision Synthesis: reviewable choices, dependencies, revisions and revisit triggers
 - Plan Synthesis: responsibilities, transition and acceptance evidence
@@ -128,12 +128,14 @@ Give conditional recommendations instead of silently rejecting an alternative.
 
 ### System Model
 
-Start with the outcome, not the proposed API. Check relevant prior decisions
-and contracts against their original assumptions. Keep confirmed requirements
-and corrections distinct from proposed mechanisms. Surface conflicts rather
-than silently replacing an accepted decision. Use only constraints that could
-change the design, such as peak load, latency, recovery time, data boundaries
-or operator capacity. Identify the source of a decisive limit or mark it unknown.
+Start with the outcome, not the proposed API. Separate confirmed requirements and corrections from proposed mechanisms.
+
+For existing systems, find the applicable design records and contracts in the available project sources.
+Follow replacement links to the current decision. Check why the team rejected earlier alternatives.
+Report conflicts and missing evidence. Reconsider an alternative only if its rejection reason no longer applies.
+
+Keep constraints that could change the design, such as peak load, latency, recovery time, data boundaries or operator capacity.
+Identify the source of a decisive limit or mark it unknown.
 
 For each material operation, identify its subject, rule owner, input scope, result and consumer.
 Trace inputs from existing entry points through each transition.
@@ -202,6 +204,22 @@ A fixed rubric limits bias toward the original idea.
 
 Use this procedure to generate options, not to review a completed plan.
 
+### Bounds
+
+Show the decisive inequality, units and evidence for each bound.
+A minimum interval between starts does not set a maximum wait.
+Sample maxima and percentiles can reveal a failure but cannot prove a hard upper bound.
+Identify what guarantees successful completion by the deadline.
+A timeout signals failure. It cannot guarantee completion.
+
+Check each question separately:
+
+- Did a stage exceed its limit?
+- Do the available bounds still prove the overall guarantee?
+- Did the actual elapsed time exceed the total limit?
+
+Faster stages can offset a delay even if the original budgets leave no margin.
+
 ### Inversion Test
 
 What would make the leading design the worst choice? What part of the
@@ -212,10 +230,10 @@ Trace the normal path. Challenge the weakest handoff with a partial commit, conc
 Check what each party observes, what survives and how recovery achieves the outcome.
 If identical observations require different actions, identify the missing capability or the requirement that must change.
 
-For a limit, specify the start event, observable end and applicable conditions.
+For a time limit, measure from the start event to observable success under the specified conditions.
 Preserve the direction of each inequality.
 Distinguish the available budget from the mechanism that enforces it.
-Include every serial delay, queue and publication step.
+Count each serial delay, queue and publication step once.
 Allow overlap only if dependencies permit it and the bounds hold under contention.
 
 Check a possible worst-case schedule against the target.
@@ -269,7 +287,7 @@ Number decisions, not alternatives, components or implementation steps.
 Reuse established IDs. For new architecture proposals, default to plan-local
 IDs such as `ADR-001` unless another convention applies. Avoid collisions
 with project records. Mark proposals separately from confirmed decisions.
-A number neither creates a formal record nor authorizes implementation.
+A plan ID neither reserves a [formal ADR](ADR.md#formal-adr) number nor authorizes implementation.
 
 For each choice, explain its advantage over the closest alternative.
 Describe what becomes easier or harder.
@@ -367,11 +385,10 @@ For saved Markdown artifacts, select the first applicable location:
 
 1. The path that the user supplies.
 2. The existing workspace documentation area for that artifact type, not the skill name.
-3. A new workspace directory: `docs/plans/` for architecture or implementation plans, or `docs/decisions/` for decision memos.
+3. A new workspace directory: `docs/plans/` for plans, `docs/decisions/` for decision memos or `docs/adr/` for formal ADRs.
 4. The environment's designated user-facing output directory.
 5. The OS temporary directory. Return the full path and explain why no workspace location was available.
 
-Use plan or decision areas such as `docs/plans/` and `docs/decisions/` by default.
 Write to ADRs, issues, memory or canonical project documents only on request or at a supplied path.
 
 Use `YYYY-MM-DD-topic.md` for new plans by default.
