@@ -4,6 +4,10 @@ Execution details for the conditional workflows in
 [AGENTS.md](AGENTS.md). Source ownership, required checks and completion rules
 remain there.
 
+For English instructions in all Organon skills, use the
+[controlled English profile](CONTROLLED-ENGLISH.md). The repository gate runs
+its mechanical checks. Review meaning and behavior separately.
+
 ## Trigger trials
 
 For changes to skill selection or invocation boundaries, use verbatim user

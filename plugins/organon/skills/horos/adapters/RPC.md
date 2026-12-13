@@ -7,16 +7,16 @@ RPC path. Use project facts rather than assumed framework defaults.
 
 + A published interface definition (protobuf, Thrift, an IDL) is the first source when kept current.
 + Otherwise find service interfaces and implementations. One interface method normally maps to one remote operation.
-+ Use framework markers as search anchors, not as defaults: SOFABoot `@SofaService`, Dubbo `@DubboService`, gRPC `.proto` stubs, or the project's equivalent export mechanism.
++ Use framework markers as search anchors, not defaults. Examples include SOFABoot `@SofaService`, Dubbo `@DubboService`, gRPC `.proto` stubs, or the project's equivalent export mechanism.
 + Discover naming and file layout from the target project. Common names such as `*Facade.java`, `*Service.java`, and `*Impl.java` are search seeds only.
 + Completion criterion: interface, implementation, operation method, and model classes are all located in the target project.
 
 ## Address And Envelope
 
-+ Operation identifier: if the method has a gateway or dispatch annotation whose value is the external operation key, use that value; otherwise use service interface plus method name.
++ Operation identifier: use the external operation key if a gateway or dispatch annotation on the method specifies it. Otherwise use service interface plus method name.
 + Base endpoint: read configuration, gateway setup, README, or deployment docs. If it remains unknown, name the missing source.
-+ Request envelope: if calls go through a gateway dispatch object, read the outer request object that carries operation identifier and business payload.
-+ Response envelope: read the common wrapper returned by the interface or implementation, including success flag, code, message, data, trace id, or equivalent fields.
++ Request envelope: if a gateway dispatch object routes calls, read the outer request object. Identify the operation identifier and business payload.
++ Response envelope: read the common wrapper the interface or implementation returns. Check success flag, code, message, data, trace id, or equivalent fields.
 + RPC request fields live in the request object or envelope. Omit the Position column unless the verified transport envelope needs it.
 
 ## Auth
@@ -28,11 +28,7 @@ If auth cannot be established, mark it `unconfirmed` and name the missing source
 
 ## Requiredness
 
-Inspect active entry validation, validation groups, schema presence semantics,
-custom assertions and defaults. `@Valid` cascades into a present object;
-it does not require non-null. Record intended requirements separately from enforcement
-discrepancies. If the active validation path cannot be established, mark the
-field `unconfirmed`.
+Inspect active entry validation, validation groups, schema presence semantics, custom assertions and defaults. `@Valid` cascades into a present object. It does not require non-null. Record intended requirements separately from enforcement discrepancies. If you cannot establish the active validation path, mark the field `unconfirmed`.
 
 ## ID Type
 

@@ -10,12 +10,10 @@ description: >
 
 # Diairesis — Implementation Slices
 
-Deliver a slice set that another session or runtime can implement without this
-conversation: each slice verifiable on its own, in an order that respects
-their dependencies, and a record section in each slice for the implementer to
-fill.
-The design itself is an input; when it is still open, settle it before cutting.
-Implementing the slices is separate work.
+Start from a settled design. If choices remain open, settle them before you cut slices.
+Another session or runtime must be able to implement each slice without this conversation.
+Order slices by dependency. Give each an independent check and an empty record for the implementer.
+Implementation is separate work.
 
 ## Write the slice set
 
@@ -26,26 +24,25 @@ convention or a path the user names takes precedence. Use the
 
 Cut along the work's own joints:
 
-- A slice delivers an observable behavior end to end through the layers it
-  needs, verifiable on its own: small enough for one fresh context, large
-  enough to be worth its own context and review. A change of a few
-  lines joins the slice it serves; most designs cut into a handful of slices.
+- Deliver observable behavior through every necessary layer. Each slice must fit one fresh context and justify its own review.
+  Include small edits with the behavior they serve. Most designs need only a few slices.
 - Prefactoring the change needs comes first, as its own slice. A wide
   mechanical change (a rename, a retyped shared symbol) is one slice of its own.
-- A shared contract (interface, DTO, schema, configuration key, build
-  descriptor) belongs to exactly one slice, the earliest that needs it; later
-  slices depend on it.
-- IDs are stable: a new or split slice takes a new ID; a dropped one keeps its
-  number as removed.
+- Assign each shared contract (interface, DTO, schema, configuration key or build descriptor) to the earliest slice that needs it.
+  Later consumers depend on that single owner.
+- Keep IDs stable. Give new and split slices fresh IDs. Mark removed IDs as removed.
 
-Each slice names its basis (decision IDs, not restated rules), dependencies,
-repository and base branch, files it writes and what stays untouched,
-interfaces it consumes and produces, behavior to keep or change, and
-verification as scenarios with exact commands and expected results. It ends
-with an empty implementation record. The index lists the slices with
-dependencies and write scope in implementation order, states hard ordering
-such as deployment order, points to shared conventions, and maps every
-decision of the design to a slice or a named non-goal.
+For each slice, specify:
+
+- Decision IDs instead of repeated rules, dependencies, repository and base branch
+- Files to change and what stays untouched
+- Interfaces consumed and produced, behavior to preserve or change
+- Verification scenarios, exact commands and expected results
+- An empty implementation record at the end
+
+In the index, list dependencies and write scope in implementation order.
+State hard constraints such as deployment order. Link shared conventions.
+Map every design decision to a slice or named non-goal.
 
 Before writing the files, show the breakdown (ID, goal, dependencies, write
 scope, order) and adjust granularity and edges with the user. When

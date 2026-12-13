@@ -1,0 +1,10 @@
+{
+  "profile": "1.0.0",
+  "sha256": {
+    "PROFILE.md": "6be7c613d50b441e9d7e576ecf3fcc6d69cc61b96f258748218c4a20d28bc8e6",
+    "cases.json": "7272cf87739779e37bc9f1320599676a0a2043cf25fbc6c79191c6f1e4c2fa90",
+    "checker.cjs": "64d0140f2170741a4d5a2cb0cb6b802549901a1370ebcba94a6517ec0b3ac9c6",
+    "checker.py": "8fdb560db5ddb65d590e5c06e3877e2fea0d932023102745861b5607a075d2a4",
+    "rules.json": "db4323d5cfa8209e92d81d3f085cf9901fdfbfe42bcf96a00506fb165aaa6ebe"
+  }
+}

@@ -9,56 +9,92 @@ description: >
 
 # Dokimasia — Plan Review
 
-Falsify one completed design, plan, or proposed artifact. A plain review is
-`review_mode: review-only`: inspect and report, keeping the candidate unchanged.
-An explicit request to revise or review until passing selects
-`review-and-revise` and authorizes edits only to that candidate. Product
-implementation remains outside this skill.
+Look for evidence that disproves one completed design, plan or proposed artifact.
+Use `review_mode: review-only` by default. Keep the candidate unchanged.
+If the user explicitly requests revision or review until acceptance, use `review-and-revise`.
+Edit only that candidate. Do not implement the product.
+
+## Parent reply
+
+Start every final reply with these two plain lines, even for a short or localized reply.
+Keep the explanation within the user's length limit. Link the complete report when necessary and permitted.
+Replace each placeholder with one value. Keep headings and Markdown out of these lines.
+
+```text
+technical_verdict: <GO | NO_GO | SUSPENDED | NONE>
+candidate_sha256: <verified lowercase hex | UNVERIFIED>
+```
+
+Select the first applicable verdict:
+
+- `NONE`: No candidate exists or the user withdrew the review.
+- `SUSPENDED`: A [stop condition](#close-or-continue) applies, even if a defect seems obvious.
+- `NO_GO`: The review confirms a material defect. Reviewers and the ledger use `NO-GO`.
+- `GO`: Every requirement of the [Exact Gate](#exact-gate) holds.
+
+If no verdict applies yet, continue the review within its budget.
+Explain the result below the two lines. Label preliminary observations separately.
+If the candidate is absent, ask for it. Do not invent receipts or costs.
 
 ## Review scope
 
-Review the candidate against the requested outcome and constraints. If the
-candidate is missing, ask for it. A technical review needs no investment
-decision. Assess costs or benefits when requested or when the design relies
-on them. Preserve user decisions, including a decision to defer implementation.
+Assess the candidate against the requested outcome and constraints.
+Preserve user decisions, including a decision to defer implementation.
+Assess costs or benefits only on request or if the design depends on them.
+A technical review requires no investment decision.
 
-If asked whether work can proceed, distinguish technical readiness from
-the user's actual authorization for this revision and scope. Report missing
-approval separately. Neither a plan nor technical GO grants permission to act.
+If the user asks whether work can start, distinguish technical readiness from authorization for this revision and scope.
+Report missing approval separately. Neither a plan nor technical GO grants permission to act.
 
 ## Exact Gate
 
-Before dispatch, freeze:
+### Verify the revision
 
-- candidate and content hash; original request, intended outcome, confirmed
-  choices, and versions or recoverable snapshots of material authority sources;
-- mode, scope, constraints and rubric;
-- author identity, depth and its basis, required reviewers and their independence
-  classes; at full depth, the reviewer assigned the release walk;
-- resolved budget and a ledger for attempts, results, validations and dispositions.
+If the review is already blocked, calculate the digest only on separate request.
+Before dispatch, use a permitted tool to calculate the SHA-256 digest.
 
-Required reviewers use read-only fresh contexts; the author cannot be one.
-Shallow depth needs one reviewer and is eligible only for a reversible plan with
-no data-destruction, external-interface, permission or funds path. Otherwise,
-including uncertain eligibility, use full depth with at least two distinct
-reviewer sessions and separate briefs. A second model joins only on the user's
-explicit request; freeze that selection as the reviewer's class.
+- For a file, use the original bytes.
+- For chat, use the agreed text in UTF-8. Do not add a newline.
 
-Resolve the budget from the user's limit, a calibrated default, or explicitly
-user-authorized `unbounded`. A bounded budget records its observable unit,
-positive threshold and basis. Calibrate depth, expected rounds and default budget
-from irreversibility, blast radius and value; check that the budget can cover the
-candidate. Missing budget never means unbounded.
+Report only the digest that the tool returns. Do not trust a supplied value without verification.
+If no verified digest exists, report `UNVERIFIED` and the reason.
+If no calculation ran, say so. If a call failed, cite the call and error.
+Without a verified digest, do not dispatch reviewers or record a revision.
 
-The rubric covers outcome fit, coherence, feasibility, compatibility, migration/rollback,
-verification and scope. Add dimensions for claims these do not reach, such as
-source fidelity or inventory completeness. Existing-system claims need authority
-evidence or become verification gaps. At full depth, one reviewer first walks
-the release as written: the step that makes it live, the signal that shows it
-failed, the rollback and its duration, and what rollback cannot restore; then
-performs the full-rubric review.
+### Prepare the review
 
-GO requires all of the following:
+Before dispatch, freeze these inputs:
+
+- Candidate, verified digest, original request, intended outcome and confirmed choices
+- Versions or recoverable snapshots of the sources that govern the outcome
+- Mode, scope, constraints and rubric
+- Author, review depth and rationale, required reviewers and independence classes
+- Reviewer for the release analysis at full depth
+- Budget and review ledger for attempts, results, validations and dispositions
+
+For the first round, use a fresh read-only context for each required reviewer. Exclude the author.
+Use one reviewer at shallow depth only for a reversible plan without these risks:
+
+- Data destruction
+- Effects on external interfaces
+- Effects on permissions or funds
+
+Otherwise, or if eligibility is uncertain, use full depth with at least two distinct reviewer sessions and separate briefs.
+Use a second model only on explicit user request. Record that choice as the reviewer's independence class.
+
+Use the user's limit or a calibrated default.
+Use `unbounded` only with explicit user authorization.
+For a finite budget, record the observable unit, positive threshold and rationale.
+Base depth, expected rounds and default budget on reversibility, scope of impact and value.
+Check that the budget covers the candidate.
+
+Include outcome fit, coherence, feasibility, compatibility, migration, rollback, verification and scope in the rubric.
+Add criteria for other claims such as source fidelity or completeness.
+Record a verification gap for each unsupported claim about the existing system.
+At full depth, assign one reviewer to examine the release as written before the complete review.
+Require the activation step, failure signal, rollback procedure, duration and limits of recovery.
+
+### Requirements for GO
 
 ```text
 every required reviewer returned a complete GO on the same current revision
@@ -68,100 +104,93 @@ verification gaps satisfy their closure or outside-scope deferral contract
 active reviewer invocations = 0; no material change after those reviews
 ```
 
-A material candidate edit invalidates prior GO. Changed authority evidence
-invalidates affected conclusions even if the candidate hash is unchanged.
-Post-GO translations or reformats are `derived-unreviewed` unless byte-identical.
+A material edit invalidates prior GO.
+If a governing source changes, reassess affected conclusions even if the digest stays the same.
+After GO, mark translations or format changes `derived-unreviewed` unless the bytes match.
 
 ## Evidence Loop
 
 ### Review
 
-Give each first-pass reviewer the frozen request, outcome authority, candidate,
-constraints, rubric and evidence scope, without the author's reasoning.
-The reviewer returns in-band and writes
-neither the candidate nor review records.
-Use [the compact packet](REFERENCE.md#compact-review-packet) for long or remote
-transfer and [invocation handling](REFERENCE.md#runtime-and-invocation) for
-runtime binding, retries, unavailable reviewers or helper agents.
+Give each initial reviewer the frozen request, governing sources, candidate, constraints, rubric and evidence scope.
+Exclude the author's rationale.
+For long or remote transfers, use [the compact packet](REFERENCE.md#compact-review-packet).
+For runtime selection, retries or unavailable reviewers, see [invocation handling](REFERENCE.md#runtime-and-invocation).
+For helpers, also check [their scope](REFERENCE.md#helper-agents).
 
-Default to a complete review of every frozen dimension and all severities,
-including findings beyond the first blocker. Only review-and-revise may use the
-optional [blocker sweep](REVISION.md#blocker-sweep) before that complete review.
-Return [the reviewer payload](REFERENCE.md#reviewer-return) with stable finding IDs
-and explicit coverage; the parent preserves these fields without inferring or
-upgrading them.
+Reviewers return [the reviewer payload](REFERENCE.md#reviewer-return) directly with stable IDs and explicit coverage.
+Reviewers do not write the candidate or the review records.
+The parent must preserve the returned fields without additions or upgrades.
+Check every criterion and severity, even after the first blocker.
+Only in `review-and-revise`, consider a [blocker sweep](REVISION.md#blocker-sweep) before the complete review.
 
-Derive expectations from the original request and governing sources, then check
-whether the proposed mechanism can produce that outcome under the actual
-constraints. Internal consistency and agreement with the candidate's own tests
-establish no independent expectation. Preserve confirmed product and scope
-choices; missing outcome authority is a verification gap.
+Derive expectations from the request and governing sources.
+Check whether the mechanism can produce the outcome under the actual constraints.
+Internal consistency and the candidate's own tests do not establish independent expectations.
+Preserve confirmed product and scope choices. If no source establishes the required outcome, record a verification gap.
 
-Trace guarantees through the assumptions each boundary must preserve. A local
-check proves only its own premises; missing connections are verification gaps.
-Judge claims and rebuttals under the same execution context, preconditions,
-policy scope and authority priority. Contradictory failure, partial-success or
-fallback outcomes for the same condition remain a blocker until authority settles
-the behavior.
+Trace the assumptions that each boundary must preserve.
+A local check cannot prove the entire guarantee. Record missing links as verification gaps.
+Use the same context, preconditions, policy scope and authority order for claims and rebuttals.
+Treat conflicting failure, partial success or fallback outcomes under identical conditions as blockers until a governing source resolves them.
 
-Use one finding per independently actionable root cause. Merge symptoms sharing
-evidence, owner and remediation, retaining affected sections and the highest
-severity. Split when owner, remediation or disposition can differ; group gaps by
-missing authority and next check. Classify by consequence, independently of cost:
+Record one finding per independent root cause.
+Merge symptoms only with common evidence, owner and remedy. Keep affected sections and the highest severity.
+Split findings if the owner, remedy or disposition can differ.
+Group gaps by the missing source and next check.
+Classify by consequence, not cost:
 
-- `blocker`: unsafe, wrong, unexecutable or unverifiable result;
-- `should_fix`: material execution, compatibility, migration/rollback,
-  acceptance-evidence or decision defect;
-- `optional`: non-material wording, readability, precision or convenience;
-- `verification_gap`: missing evidence, with its missing check, scope and reason.
+- `blocker`: Unsafe, incorrect, impossible or unverifiable result
+- `should_fix`: Material defect in execution, compatibility, migration, rollback, acceptance evidence or decisions
+- `optional`: Minor issue of clarity, precision or convenience
+- `verification_gap`: Missing evidence with the required check, scope and reason
 
 ### Disclose and validate
 
-Immediately after every attempted invocation, record its
-[round receipt](REFERENCE.md#round-receipt), including failures. Before remediation,
-disclose the complete verdict and every finding with ID, severity, claim, evidence,
-affected section and any missing check. Use a linked complete report when too long
-for chat; counts or summaries do not replace it.
+After each attempted invocation, immediately record its [round receipt](REFERENCE.md#round-receipt), even on failure.
+Before any correction, disclose the complete verdict and all findings.
+Include each ID, severity, claim, evidence, affected section and missing check.
+If the full report exceeds the chat limit, link it. Counts and summaries cannot replace it.
 
-The parent independently validates the whole round in one evidence pass against
-the frozen candidate, rubric and authority. Disclose one `confirmed`, `challenged`
-or `needs_evidence` result per finding, with `parent_evidence_and_reason`; preserve
-the reviewer's claim separately. A challenge stays open until the reviewer accepts
-the evidence-backed rebuttal. A `needs_evidence` finding stays open at its
-returned severity; only a later reviewer return can restate it as a gap.
-When a rebuttal adds no evidence or narrows no disagreement, preserve both claims
-and suspend the disputed gate.
+The parent independently checks the whole round against the frozen candidate, rubric and governing sources in one pass.
+Preserve each reviewer's claim separately.
+Disclose `confirmed`, `challenged` or `needs_evidence` with `parent_evidence_and_reason` for each finding.
+Keep challenges open until the reviewer accepts an evidence-based rebuttal.
+Keep `needs_evidence` open at its original severity.
+Only a subsequent reviewer response can change it to a gap.
 
-Assign each finding an owner and disposition: `fix`, `rebut`, `accept-risk`
-(optional only), `defer-gap` (outside closing scope, owner and next check), or
-`needs-input`. A proposed remedy is not an applied fix. Preserve original gap
-payloads and follow [gap closure](REFERENCE.md#verification-gap-closure) when
-resolving or deferring one.
+If a rebuttal adds no evidence or narrows no disagreement, retain both claims.
+In that case, suspend the disputed gate.
 
-Review-only ends with the complete validated review and proposed remedies:
-NO_GO for confirmed material defects, SUSPENDED for undecidable correctness,
-or GO through the Exact Gate. It can settle non-editing dispositions without
-changing the candidate. For authorized revisions, read
-[REVISION.md](REVISION.md) before editing or scheduling another revision round.
+Assign an owner and one disposition to each finding:
+
+- `fix`, `rebut` or `needs-input`
+- `accept-risk` for optional findings only
+- `defer-gap` only outside the scope of closure, with an owner and next check
+
+A proposed correction is not an applied correction.
+Preserve original gap payloads. For resolution or deferral, follow [gap closure](REFERENCE.md#verification-gap-closure).
+For review only, deliver validated findings and proposed remedies without edits.
+For authorized revisions, read [REVISION.md](REVISION.md) before edits or another round.
 
 ### Close or continue
 
-Suspend for an unavailable required reviewer, unresolved disagreement, exhausted
-budget or a missing user decision needed to judge the candidate.
+Suspend an active review if any condition applies:
 
-Before reporting GO, run `node <skill>/scripts/validate-review-ledger.cjs <ledger>`
-when Node is available.
+- No verified digest is available.
+- A required reviewer cannot participate.
+- Correctness remains undecidable or a disagreement remains unresolved.
+- The budget expires before the review finishes.
+- A necessary user decision is missing.
 
-Every delivery includes the exact final revision and the revision each reviewer
-last read, reviewers and independence,
-rounds and per-round model/cost, complete findings and parent validations,
-dispositions, remaining gaps and next action. Choose chat or saved records under
-[Review Artifacts](REFERENCE.md#review-artifacts). Report one technical verdict:
+Before GO, verify the final bytes against the reviewed digest.
+If Node is available, run `node <skill>/scripts/validate-review-ledger.cjs <ledger>` before GO.
+A consistent ledger does not verify the candidate bytes.
 
-```text
-technical_verdict: GO | NO_GO | SUSPENDED | NONE
-```
+Use [Review Artifacts](REFERENCE.md#review-artifacts) to choose chat or saved records.
+After the [parent reply](#parent-reply) header, give the applicable details:
 
-Use `NO_GO` for delivery; reviewer returns and the ledger keep `NO-GO`.
-Use `NONE` only when review never started or the user withdrew the request;
-state why. Budget exhaustion during review means `SUSPENDED`, never GO.
+- Final revision, each reviewer's last revision and independence class
+- Rounds, models and costs per round
+- Complete findings, parent validations and dispositions
+- Remaining gaps and next action

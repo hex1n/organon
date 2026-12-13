@@ -9,58 +9,53 @@ description: >
 
 # Euthyna — Code Review
 
-Judge whether the code fulfills a justified business intent, preserves affected
-system obligations, and expresses its rules with reasonable implementation cost.
+Check that the code meets a justified business goal and preserves system obligations. Assess the cost of expressing those rules.
 
 ## Establish what correct means
 
-Start with the user's objective, confirmed decisions and relevant business or
-interface rules. Separate the desired outcome, the proposed approach and the
-implementation: faithfully implementing an approach does not establish that it
-achieves the objective. Existing code and agreeing tests describe behavior;
-derive expectations from an independent source.
+Start with the user's objective, confirmed decisions and relevant business or interface rules.
+Separate the outcome, approach and implementation. A faithful implementation need not achieve the goal.
+Code and matching tests describe behavior. Derive expectations independently.
 
-Identify the subjects, operations, rules and observable success/failure conditions
-the change affects, including obligations it must preserve. Explain unresolved
-business assumptions and conflicts with their sources. Investigate discoverable
-facts; leave a genuine policy choice with the user while reviewing the independent
-parts. With no specification, use supported caller/data contracts and state what
-business intent remains unknown.
+Identify the affected subjects, operations, rules, observable success and failure conditions, and obligations to preserve.
+Explain unresolved business assumptions and conflicts. Cite their sources.
+Investigate discoverable facts. Leave policy choices to the user while you review independent parts.
+Without a specification, use supported caller and data contracts. State which business intent remains unknown.
 
-Your first message, before any tool call on the code or its sources (a git
-status or a quick look counts), is a brief starting point in chat in the user's
-language, built from the request: the intent as stated, the outcomes and
-preserved obligations to judge, the comparison scope, the sources you will check
-and material open assumptions. Update it when investigation changes its basis,
-distinguishing confirmed rules from reconstruction.
+Before any tool call on code or sources, send a brief first message in the user's language.
+Even a quick look or `git status` counts. From the request, state:
+
+- Stated intent, outcomes and obligations to preserve
+- Comparison scope and sources to check
+- Material open assumptions
+
+If the basis changes, update the user. Distinguish confirmed rules from reconstruction.
 
 ## Enter a fresh review context
 
-Coordinate two fresh reviewers on the current model: **Business and system
-behavior** and **Implementation and structure**. Give each the request, relevant
-source material, code scope and its perspective below. Each derives expectations
-before reading the other's conclusions. Keep builder reasoning and proposed
-findings outside their initial context. An assigned reviewer performs its
-perspective directly; it does not restart this coordination workflow.
+Coordinate two fresh reviewers on the current model: **Business and system behavior** and **Implementation and structure**.
+Give each the request, relevant sources, code scope and its perspective below.
+Exclude builder reasoning and proposed findings. Each reviewer derives expectations before reading the other's conclusions.
+Assigned reviewers perform their perspective directly. They do not restart coordination.
 
-Use the requested comparison. Otherwise compare a branch with its main-branch
-merge-base, a commit with its parent, or working-tree changes with HEAD, including
-in-scope untracked files. For a component review, inspect its current snapshot.
-Inspect beyond changed lines along affected contracts. Preserve the reviewed
-sources; run experiments in a separate copy within existing authorization.
+Use the requested comparison. Otherwise compare:
 
-Honor a deliberately narrower review request. When delegation is unavailable,
-perform both perspectives as separate passes and disclose the lost independence;
-a user- or repository-required independent review remains unmet. Keep the scope
-stable across readers and checks; changed inputs reopen affected conclusions.
+- Branch against its merge base with the main branch
+- Commit against its parent
+- Working tree against HEAD, including relevant untracked files
+
+For a component, inspect its current snapshot. Follow affected contracts beyond changed lines.
+Preserve the reviewed sources. Run authorized experiments in a separate copy.
+
+Honor narrower requests. If delegation is unavailable, make separate passes for both perspectives. Disclose the loss of independence.
+Any user or repository requirement for independent review remains unmet.
+Keep scope stable across readers and checks. If inputs change, reopen affected conclusions.
 
 ## Business and system behavior
 
-Reconstruct the business operation: who acts on what, under which conditions,
-which rule owns the decision, and what results and effects should follow. Check
-whether the chosen approach can achieve that intent under the actual business
-facts. Expose an unsupported assumption or contradiction; distinguish it from a
-confirmed choice that requires the user's decision to change.
+Identify the actor, subject, conditions, deciding rule, expected results and effects of each business operation.
+Check whether the approach can achieve the intended outcome under actual conditions.
+Distinguish unsupported assumptions and contradictions from confirmed choices that only the user can change.
 
 Trace supported inputs through decisions, transformations, stored state and
 effects to affected callers and consumers. For affected write-back paths,
@@ -69,46 +64,39 @@ contracts still hold. Check each distinct outcome, including unchanged branches
 receiving new inputs. Correct final values also require valid intermediate
 states, side effects, rejection behavior and recovery.
 
-Follow the change's impact into upstream assumptions, downstream readers and
-shared rules. Select boundary and lifecycle cases from those paths: partial
-failure, retries, concurrency, authorization, untrusted input, confidential
-data, scale, historical records and coexisting versions matter when the
-operation reaches them. Close a path with a supported outcome, an enforcing
-invariant, or the exact missing premise. Use the triggered
-[system probes](references/PROBES.md#system-behavior) for deeper checks.
+Follow upstream assumptions, downstream readers and shared rules. Select relevant boundary and lifecycle cases:
+
+- Partial failure, retries, concurrency and authorization
+- Untrusted input, confidential data and scale
+- Historical records and coexisting versions
+
+Close each path with a supported outcome, enforcing invariant or exact missing premise.
+For deeper checks, use the applicable [system probes](references/PROBES.md#system-behavior).
 
 ## Implementation and structure
 
-Independently check how the code represents the business subjects and rules.
-Locate each invariant's owner, the knowledge callers must carry, and the actual
-dependency direction. That knowledge includes each implementation you had to
-open to predict what an interface does; cite those reads as evidence. Judge
-structural requirements in executable relationships; matching values, renamed
-types and explanatory comments alone do not establish that responsibilities
-moved or became simpler.
+Independently examine how code represents business subjects and rules.
+Identify each invariant's owner, caller obligations and actual dependency direction.
+Cite each implementation you had to read to predict interface behavior. Callers need that knowledge too.
+Judge structure through executable relationships. Matching values, renamed types and comments alone cannot prove simpler or transferred responsibilities.
 
-Investigate smells as hypotheses about concrete cost: duplicated rule ownership,
-contradictory state, needless coordination, speculative abstraction or complexity
-transferred to callers. Describe a supported change or failure that exposes the
-cost and compare a simpler implementation under the same obligations. A syntax
-preference or smell label alone is insufficient.
+Treat apparent design problems as hypotheses about cost.
+Check for duplicate rule owners, contradictory state, needless coordination, speculative abstractions and complexity transferred to callers.
+Identify a supported change or failure that exposes the cost. Compare a simpler implementation under the same obligations.
+A label or syntax preference alone is insufficient.
 
-For defensive code, trace the real entry that can violate the invariant, its
-authoritative owner and the behavior the guard protects. Check whether it enforces
-a necessary boundary, repeats an established guarantee, hides a broken contract,
-or compensates for a representation that permits contradictory state. Inspect
-the owning test's ability to distinguish those explanations. Use the triggered
-[implementation probes](references/PROBES.md#implementation-and-tests).
+For each guard, trace the actual entry that can violate the invariant. Identify the owner and protected behavior.
+Does the guard enforce a boundary, repeat a guarantee, hide a broken contract or compensate for contradictory states?
+Check whether the owning test distinguishes these explanations.
+Use the applicable [implementation probes](references/PROBES.md#implementation-and-tests).
 
 ## Resolve decisive questions
 
-For each concern, connect the expected obligation to a supported trigger, causal
-path and consequence. Carry joint constraints from actual producers to consumers;
-a constructible input alone does not prove a reachable defect. Seek evidence that
-defeats the concern, including upstream invariants and downstream effects. Source
-reasoning can establish a complete path; an unverified material premise stays an
-explicit risk. A structural finding needs a concrete ownership or maintenance
-consequence, even when outputs currently agree.
+Connect each obligation to a supported trigger, causal path and consequence.
+Trace joint constraints from actual producers to consumers. A possible input alone does not establish reachability.
+Seek contrary evidence, including upstream invariants and downstream effects.
+Source analysis can establish a complete path. Report each unverified material premise as a risk.
+Even with identical outputs, a structural finding needs a concrete ownership or maintenance consequence.
 
 Reuse evidence while its premises remain applicable. Run the smallest authorized
 experiment that distinguishes competing explanations about a remaining material
@@ -118,31 +106,28 @@ core and derive expected observations independently of candidate predicates.
 Respect fixture provenance and observe effects at the boundary the claim
 concerns. A setup failure establishes no business defect.
 
-Use ablation when necessity is disputed: remove or simplify the suspect guard,
-branch, state or layer in the validation copy, then compare required behavior and
-caller duties. Passing existing tests alone leaves redundancy unproven. A test
-passing both versions may protect behavior; try a plausible wrong implementation
-when its ability to detect the relevant fault is uncertain. Separate an observed
-result from the broader claim the experiment cannot establish.
+If necessity is disputed, remove or simplify the guard, branch, state or layer in the validation copy.
+Compare required behavior and caller duties. Passing tests alone cannot prove redundancy.
+A test can protect behavior across both versions. If its sensitivity is unclear, try a plausible faulty implementation.
+Separate observations from broader claims the experiment cannot establish.
 
 ## Independently falsify material conclusions
 
-After both independent returns, have each reviewer try to falsify the other's
-material conclusions: claims that affect acceptance, business scope or a required
-remedy. If a reviewer cannot be resumed, give a fresh reviewer on the current
-model its returned findings and the same sources, and disclose the replacement.
-Challenge agreement and favorable judgments as well as reported defects.
-Test business authority, reachability, invariant ownership and claimed structural
-cost against the strongest supported alternative explanation. For additional
-challenges of favorable judgments, use existing coverage to prioritize unresolved
-premises whose failure could change the verdict.
+After both returns, ask each reviewer to challenge the other's conclusions about acceptance, business scope or required remedies.
+If a reviewer cannot resume, give a fresh reviewer on the current model its findings and the same sources.
+Disclose the replacement.
 
-For a decisive conclusion based on a shared unchecked premise, or where a wrong
-verdict could cause serious business or system harm, obtain a fresh falsifier on
-the current model. Supply the claim, its necessary premises and relevant raw
-sources at the same reviewed scope, within existing access constraints. The
-falsifier tests the claim without restarting the full review or inheriting an
-expected verdict.
+Challenge agreement and favorable judgments too.
+Test business authority, reachability, invariant ownership and structural cost against the strongest supported alternative explanation.
+For further challenges to favorable judgments, use existing coverage to prioritize unresolved premises that could change the verdict.
+
+For decisive conclusions, obtain a fresh falsifier on the current model if either condition applies:
+
+- The conclusion relies on a shared unchecked premise.
+- A wrong verdict could cause serious business or system harm.
+
+Within existing access limits, provide the claim, necessary premises and relevant raw sources at the same scope.
+The falsifier tests the claim without an expected verdict or a new full review.
 
 Resolve each challenged conclusion as defeated, still supported by named
 evidence, or unresolved with its deciding gap. Finding no counterexample alone
@@ -152,22 +137,16 @@ the obligations separately from establishing defects.
 
 ## Deliver and re-review
 
-Open with one sentence on whether the inspected scope is acceptable as it stands
-and what decides that; then give the material findings, ordered by consequence.
-Give each a stable ID, location, trigger, broken obligation or concrete
-structural cost, deciding evidence and consequence. Attribute introduced and
-existing problems against the comparison where available. Distinguish confirmed
-defects, unresolved risks with their next deciding check, user-owned decisions
-and optional improvements.
+Open with one sentence on whether the inspected scope is acceptable now and why.
+Order material findings by consequence. Include each stable ID, location, trigger, broken obligation or structural cost, deciding evidence and consequence.
+Where possible, use the comparison to distinguish introduced and existing problems.
+Separate confirmed defects, unresolved risks with their next check, user decisions and optional improvements.
 
-State what the review established about business intent, system behavior and
-implementation quality, with actual checks and material coverage limits. An empty
-finding list is valid. Acceptance applies only to inspected scope with no open
-material defect or risk; missing business authority limits the affected claim.
-Return concise prose in the user's language and honor requested output formats.
-Review reports findings; repair work needs its own authorization.
+Report conclusions on business intent, system behavior and implementation quality. Include actual checks and material coverage limits.
+An empty finding list is valid. Accept only inspected scope with no open material defect or risk.
+Missing business authority limits the affected claim.
+Use concise prose in the user's language and requested format. Repairs require separate authorization.
 
-On re-review, answer each prior concern on the current code and inspect the
-repair's effects. Close a concern with evidence that its mechanism is removed or
-its premise was false; deferral, deletion and repair claims alone do not establish
-resolution.
+On re-review, answer each prior concern against current code. Check the effects of repairs.
+Close a concern only with evidence that its mechanism is gone or its premise was false.
+Deferral, deletion or a repair claim alone cannot establish resolution.

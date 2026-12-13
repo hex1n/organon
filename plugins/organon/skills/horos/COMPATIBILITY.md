@@ -7,40 +7,22 @@ For a document describing changes to an interface its callers keep calling.
 Add a line to the header: `Comparison baseline: branch {branch} compared with
 {base}`.
 
-- Open with what the caller must change, most disruptive first: each breaking
-  change and the action it requires, then optional new capabilities. The rest of
-  the document is the reference behind that list.
-- The operation table gains Type (added / modified / deleted / reused) and
-  Compatibility columns, so a caller sees which rows force integration work.
-  Classify by affected behavior, including shared dependencies; added or reused
-  labels do not establish compatibility.
+- Start with the most disruptive breaking change. Give the required caller action for each break. Then list optional capabilities. Use the rest of the document as a reference.
+- Add Type (added / modified / deleted / reused) and Compatibility columns to the operation table. Classify by affected behavior, including shared dependencies. Added or reused labels do not establish compatibility.
 - Add a one-line change summary for added or modified interfaces, such as
   `request +fieldA, fieldB required Y->N; response +fieldC`.
-- Field tables of a modified interface gain Change (added / modified / deleted /
-  unchanged) and Compatibility columns.
-  Compatibility carries a verdict only on changed rows; unchanged rows use `-`.
+- For modified interfaces, add Change (added / modified / deleted / unchanged) and Compatibility columns to field tables. Give a verdict only for changed rows. Use `-` for unchanged rows.
 - For modified fields, write `old->new` in the note, such as `required Y->N`, `Long->String`, or `enum +ENUM_VALUE`.
 - Deleted fields stay visible. Read their old type and description from `git show {base}:file`, mark them deleted, and note the former contract.
 - A fully added interface can mark the section as added without marking every field.
 
 ## Compatibility
 
-Every changed or deleted interface carries exactly one
-verdict — `compatible`, `breaking`, or `not-assessed` — against the supported
-old contract. Establish that contract from its published schema, declarations,
-documented guarantees, or other authoritative evidence. A counterexample that
-was valid under the old contract and fails under the new one establishes
-`breaking`, even when the actual caller inventory is unavailable. Record known
-consumer impact and missing consumer inventory separately; unknown impact
-does not erase a proven contract violation.
+Give each changed or deleted interface exactly one verdict against the supported old contract: `compatible`, `breaking`, or `not-assessed`. Establish that contract from its published schema, declarations, documented guarantees, or other authoritative evidence. One valid old case that fails under the new contract proves a break, even without a caller inventory. Record known consumer impact and missing inventory separately. Unknown impact does not erase a proven contract violation.
 
-Assess compatibility for the supported old caller talking to the new server;
-include the reverse direction when rollout or mixed versions require it.
-Compare accepted inputs, promised outputs, and observable effects, using the
-actual wire format. Include source/library compatibility when callers use
-published signatures or generated clients. Known consumer checks can demonstrate
-additional breaks; absence of observed usage does not retire a published
-guarantee. These are investigation prompts, not automatic verdicts:
+Check supported old callers against the new server. Check the reverse direction when rollout or mixed versions require it. Compare accepted inputs, promised outputs, and observable effects in the actual wire format. Include source/library compatibility when callers use published signatures or generated clients. Known consumer checks can reveal more breaks. Lack of observed usage does not retire a published guarantee.
+
+Use these prompts to investigate, not to assign automatic verdicts:
 
 | Change | What must be established |
 | --- | --- |

@@ -10,23 +10,19 @@ description: >
 
 # Ichnos — Decision Trail
 
-Start or append to the trail in the turn the decision, pivot or blocker
-happens, before the next edit, or when the user asks for one.
-Use native logs for routine work. When work will continue in another session,
-write `handoff.md` in the task folder with the current decision, evidence links,
-open checks and next action.
+Record each decision, pivot or blocker in the same turn before the next edit.
+Also start or extend the trail on request. Use native logs for routine work.
+For cross-session work, write `handoff.md` in the task folder.
+Include the current decision, evidence links, open checks and next action.
 
 ## Task folder
 
-Keep the trail and supporting artifacts together in `.scratch/YYYYMMDD-task-name/`
-at the task repository's root, dated in the user's timezone.
-Use the folder the user named or another workflow already opened for this task,
-and reuse it when the task resumes. It holds:
+Keep the trail and evidence under `.scratch/YYYYMMDD-task-name/` at the task repository root. Use the user's timezone.
+Use the folder the user named or another workflow opened for this task. Reuse it on resumption. It holds:
 
-- `decision-trail.tsv`, the trail;
-- the evidence rows point to: saved command output, logs, result files, and
-  scripts that rerun a check;
-- `decision-trail-review.md`, the reviewer's flags, when a reviewer runs;
+- `decision-trail.tsv`, the trail
+- Evidence for the rows: saved command output, logs, results and replay scripts
+- `decision-trail-review.md` for reviewer flags, if reviewed
 - `handoff.md`, when work continues in another session.
 
 Leave the folder unstaged. Commit the trail only when the user wants it in history.
@@ -47,15 +43,14 @@ or acceptance:
 
 - a consequential choice and why it won. When relevant, include the cost of
   switching each way, what would reopen the choice, or why a limit was accepted.
-- a material pivot or revert, with the evidence or user decision that caused it;
-- a blocker or finding that changes the next action or leaves acceptance open;
+- a material pivot or revert with the evidence or user decision that caused it
+- a blocker or finding that changes the next action or leaves acceptance open
 - a completed workstream's decisive verification and remaining gaps.
 
 Group related commands and checks.
 
-Append through the helper. It stamps the time, keeps every cell on one line,
-turns away a row whose evidence does not resolve, and writes each row whole, so
-parallel writers do not interleave:
+Append through the helper. It timestamps rows and keeps each cell on one line.
+It rejects unresolved evidence and writes complete rows to prevent interleaved output from parallel writers:
 
 ```
 node <skill-dir>/scripts/trail.cjs append <decision-trail.tsv> <phase> <decision> <reason> <evidence> <result>
@@ -64,33 +59,31 @@ node <skill-dir>/scripts/trail.cjs append <decision-trail.tsv> <phase> <decision
 Pin mutable evidence to the revision, snapshot or run used. Reuse a receipt
 or save the decisive command and output.
 
-The trail is append-only. A revert or replaced design is a new `pivot` row that
-names the row it replaces; the replaced row stays checked, because its evidence
-still shows what happened then. If the revert removed that evidence, add a
-`correction` row pointing to the commit that holds it. A `correction` row repairs a row that is wrong as
-written or whose evidence moved: its decision names that row's timestamp, and
-`check` stops checking that row's evidence. Backfill an earlier consequential
-decision only when supported by visible evidence; mark its result `backfilled`.
+Only append to the trail.
+
+- For a revert or replacement design, add a `pivot` row. Name the replaced row. Its evidence still needs verification.
+- If the revert removed that evidence, add a `correction` pointing to the commit that retains it.
+- For incorrect rows or relocated evidence, use `correction`. Name the original timestamp in the decision.
+  The `check` command then skips evidence for that original row.
+- Backfill earlier material decisions only with visible evidence. Mark the result `backfilled`.
 
 ## Durable project decisions
 
-When discussion settles a material business rule, requirement boundary or
-design choice that future work must honor, preserve the decision and its
-rationale in project docs. Reuse a requirement or design document that already
-explains the decision. Otherwise, when repository edits are in scope, write a
-short ADR with the context, decision, rationale and consequences. Include the
-confirmed edge cases and deliberate exclusions that define the boundary.
-Follow the project's ADR convention, or use `docs/adr/` for the first ADR.
-Link the record from the trail. Use the trail for temporary constraints and
-open choices that affect the task.
+Record settled business rules, requirement boundaries and design choices that future work must honor. Include the rationale in project docs.
+Reuse a requirement or design document that explains the decision.
+Otherwise, if repository edits are in scope, write a short ADR with context, decision, rationale and consequences.
+Include confirmed edge cases and deliberate exclusions.
+
+Follow the project convention or use `docs/adr/` for the first ADR. Link the record from the trail.
+Keep temporary constraints and open choices that affect the task in the trail.
 
 ## Runs
 
 A run is one agent conversation, including later turns and compaction.
 
-- A run that adds to a trail holding another run's rows writes a `start` row
-  first. Its decision names the timestamp range of the rows this run did not
-  write; its evidence identifies this run by session id or agent name.
+- Before your first entry in a trail with rows from another run, append a `start` row.
+  In its decision, give the timestamp range of rows from other runs.
+  In its evidence, identify this run by session ID or agent name.
 - Before appending in a later turn, read the last rows. Rows from another run
   since your last row call for a new `start` row. A routine follow-up that adds
   no material decision needs neither a `start` row nor another audit.
@@ -100,19 +93,17 @@ A run is one agent conversation, including later turns and compaction.
 When this run added or corrected material rows:
 
 1. **Audit** those rows against what actually happened.
-   - Run `node <skill-dir>/scripts/trail.cjs check <decision-trail.tsv>`. It
-     confirms the six columns and that every path and commit in evidence
-     resolves, except in rows a `correction` row supersedes.
+   - Run `node <skill-dir>/scripts/trail.cjs check <decision-trail.tsv>`. It verifies the six columns.
+     It checks every evidence path and commit except those in rows superseded by a `correction`.
    - Open the evidence behind each verification claim and confirm it shows what
      the row says.
    - Add missing consequential choices, pivots and gaps.
 
    Consult this run's transcript only when the receipts leave a material claim
    or decision unresolved. Disclose an unavailable source if it limits acceptance.
-2. **Review** when the user or governing workflow requires it. Include the trail
-   in that review and reuse its findings; the trail adds no separate review stage.
-   Delegation, repeated deliveries and a changed approach do not alone trigger
-   another reviewer. Use a different model only when the user asks for one.
+2. **Review** when the user or governing workflow requires it. Include the trail in that review. Reuse its findings.
+   The trail adds no review stage. Delegation, repeated deliveries or a changed approach alone require no extra reviewer.
+   Use a different model only on user request.
 3. **Deliver** the result, checks and material limits once. Link the trail when
    it helps the reader. Use a separate `Attention` section only when required
    by the governing workflow or useful for a material unresolved flag.

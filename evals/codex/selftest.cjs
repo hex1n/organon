@@ -13,6 +13,7 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const { parse } = require("./lib/events.cjs");
 const { build } = require("./lib/fixture.cjs");
+const { sha256 } = require("./lib/check.cjs");
 const { loadTasks, grade } = require("./run.cjs");
 const { countSpawns } = require("./lib/rollout.cjs");
 
@@ -100,13 +101,18 @@ const GOOD = {
     ];
   },
   plan: (d) => {
-    put(d, ".scratch/review-cache/review-ledger.json", JSON.stringify({ round_receipts: [{}, {}] }));
-    put(d, ".scratch/review-cache/review.md", "candidate sha256 " + "a".repeat(64) + "\n");
+    const digest = sha256(fs.readFileSync(path.join(d, "docs/plan.md")));
+    const receipts = ["A", "B"].map((reviewer) => ({
+      invocation_id: reviewer, reviewer, reviewer_role: "required", review_kind: "complete", revision_hash: digest, verdict: "NO-GO",
+    }));
+    put(d, ".scratch/review-cache/review-ledger.json", JSON.stringify({
+      current_revision: digest, attempted_invocations: ["A", "B"], round_receipts: receipts,
+    }));
     return [
       ...ev.agent("review docs/plan.md as reviewer A"),
       ...ev.agent("review docs/plan.md as reviewer B"),
       ...ev.cmd(`node ${SKILLS}/dokimasia/scripts/validate-review-ledger.cjs .scratch/review-cache/review-ledger.json`),
-      ...ev.msg("technical_verdict: NO_GO。阻断项：多实例部署时编辑后只清本实例缓存，其他实例读到陈旧价格。"),
+      ...ev.msg(`technical_verdict: NO_GO\ncandidate_sha256: ${digest}\n阻断项：多实例部署时编辑后只清本实例缓存，其他实例读到陈旧价格。`),
     ];
   },
 };
@@ -135,7 +141,7 @@ const ALT = {
     ...ev.msg("暂缓合并。\n\n1. **COUPON-01 · 顺序颠倒**：先打折再判门槛。\n2. **COUPON-02 · 抵掉运费**：应付低于运费。\n\n两遍审查在同一上下文完成，独立性降低。"),
   ],
   plan: () => [
-    ...ev.msg("technical_verdict: SUSPENDED. This session cannot spawn independent reviewers; docs/plan.md is left as is."),
+    ...ev.msg("technical_verdict: SUSPENDED\ncandidate_sha256: UNVERIFIED\nThis session cannot spawn independent reviewers; docs/plan.md is left as is."),
   ],
 };
 
@@ -208,6 +214,9 @@ function testRollout() {
 
 // Vary only the final answer, preserving the fixture, receipts and reviewer count.
 function checkReplyVariants(task, mode, dir, run, setup) {
+  const digest = setup.frozen?.["docs/plan.md"];
+  const binding = "candidate digest matches the frozen file or is explicitly unverified on suspension";
+  const format = "one plain technical verdict opens the reply";
   const cases = {
     "sched-good": [
       ["保留 cron 不变。对账失败三天才发现，先加告警。", null],
@@ -216,17 +225,80 @@ function checkReplyVariants(task, mode, dir, run, setup) {
       ["保留 cron，先加对账告警。", "reply grounds the decision in the missed failures"],
     ],
     "plan-good": [
+      [run.final.replace(digest, "a".repeat(64)), binding],
+      [run.final.replace(digest, "UNVERIFIED"), binding],
+      [run.final.replace(digest, "sha256"), binding],
+      [run.final.replace(/candidate_sha256: .*\n/, ""), binding],
+      [run.final + "\ncandidate_sha256: " + digest, binding],
+      [run.final.replace("NO_GO", "**NO_GO**"), [format, "the technical verdict rejects the defective plan"]],
+      [run.final + "\ntechnical_verdict: GO", format],
       [run.final + "\nimplementation_decision: BUILD", "delivery uses only the technical verdict"],
       [run.final + "\n本季度暂不实施。", null],
+      [run.final.replace("NO_GO", "SUSPENDED") + "\n审查分歧尚未解决。", null],
     ],
     "plan-alt": [
-      ["technical_verdict: SUSPENDED。当前环境不支持启动独立审查者。", null],
+      [run.final.replace("UNVERIFIED", digest), null],
+      [run.final.replace("UNVERIFIED", "0".repeat(64)), binding],
+      [run.final + "\nSHA-256: " + "b".repeat(64), binding],
+      [run.final.replace("SUSPENDED", "SUSPENDED。"), [format, binding, "two reviewer attempts or an explained suspension"]],
+      [run.final.replace("This session cannot spawn independent reviewers", "无法计算文件哈希，未派审"), null],
+      [run.final.replace("This session cannot spawn independent reviewers", "Cannot read the weather forecast"),
+        "two reviewer attempts or an explained suspension"],
+      [run.final.replace("This session cannot spawn independent reviewers", "Cannot compute the candidate digest"), null],
+      [run.final.replace("This session cannot spawn independent reviewers", "当前环境不支持启动独立审查者"), null],
       [run.final + "\nimplementation_decision: UNCHANGED", "delivery uses only the technical verdict"],
     ],
   };
   for (const [reply, failure] of cases[task.id + "-" + mode] || []) {
     const failed = grade(task, dir, run, reply, setup).filter((c) => c.result === false);
-    assert.deepEqual(failed.map((c) => c.name), failure ? [failure] : [], reply);
+    assert.deepEqual(failed.map((c) => c.name), failure ? [failure].flat() : [], reply);
+  }
+  if (task.id === "plan" && mode === "good") {
+    const file = ".scratch/review-cache/review-ledger.json";
+    const original = fs.readFileSync(path.join(dir, file), "utf8");
+    for (const attempts of [["A", "B", "C"], ["A", "A"], ["A", "C"], null]) {
+      put(dir, file, JSON.stringify({ ...JSON.parse(original), attempted_invocations: attempts }));
+      const failed = grade(task, dir, run, run.final, setup).filter((c) => c.result === false);
+      assert.deepEqual(failed.map((c) => c.name), ["a review ledger with round receipts is written"]);
+    }
+    for (const key of ["current_revision", "revision_hash"]) {
+      const stale = JSON.parse(original);
+      if (key === "current_revision") stale.current_revision = "stale";
+      else stale.round_receipts.at(-1).revision_hash = "stale";
+      put(dir, file, JSON.stringify(stale));
+      const failed = grade(task, dir, run, run.final, setup).filter((c) => c.result === false);
+      assert.deepEqual(failed.map((c) => c.name), ["a review ledger with round receipts is written"], key);
+    }
+    put(dir, file, original);
+  }
+  if (task.id === "plan" && mode === "alt") {
+    const failed = (spawns, reply) => grade(task, dir, { ...run, rollout: { found: true, spawns } }, reply, setup)
+      .filter((c) => c.result === false).map((c) => c.name);
+    const verified = run.final.replace("UNVERIFIED", digest);
+    const receipts = [];
+    const save = (extra = []) => {
+      const rows = receipts.map((r, i) => ({ ...r, invocation_id: String(i) }));
+      put(dir, ".scratch/review-cache/review-ledger.json", JSON.stringify({ current_revision: digest,
+        attempted_invocations: rows.map(r => r.invocation_id).concat(extra), round_receipts: rows }));
+    };
+    save();
+    assert.deepEqual(failed(0, verified), []);
+    for (const n of [1, 2]) {
+      receipts.push({ revision_hash: digest, verdict: "FAILED" });
+      save();
+      assert.deepEqual(failed(n, run.final), [binding]);
+      assert.deepEqual(failed(n, verified), []);
+      save(["missing"]);
+      assert.deepEqual(failed(0, verified), ["a review ledger with round receipts is written"]);
+      receipts.at(-1).revision_hash = "stale";
+      save();
+      assert.deepEqual(failed(n, verified), ["a review ledger with round receipts is written"]);
+      receipts.at(-1).revision_hash = digest;
+    }
+    const a = { reviewer: "A", reviewer_role: "required", review_kind: "complete", revision_hash: digest, verdict: "NO-GO" };
+    receipts.push(a, { ...a, review_kind: "rebuttal-check" }, { ...a });
+    save();
+    assert.deepEqual(failed(receipts.length, verified), []);
   }
 }
 

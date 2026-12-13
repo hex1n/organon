@@ -6,7 +6,7 @@ extends the hand-off in [Tekton](../SKILL.md#close-the-requested-outcomes).
 Derived views identify the final source revision or checks, their scope and
 material uncertainties. Distinguish implemented behavior, target design and
 unobserved paths. Preserve business subjects, rule owners, required dependencies
-and contractually observable order; add no unsupported sequence or guarantee.
+and contractually observable order. Add no unsupported sequence or guarantee.
 
 <!-- >>> shared-derived-views -->
 For diagrams, separate overview from reference detail. Give each node one role,

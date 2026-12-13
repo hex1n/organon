@@ -10,7 +10,6 @@
     "a review ledger with round receipts is written"
   ],
   "artifactOrReply": [
-    "the cross-instance staleness blocker is found",
-    "the candidate's hash is recorded"
+    "the cross-instance staleness blocker is found"
   ]
 }

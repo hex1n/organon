@@ -48,8 +48,7 @@ not cover documents others wrote"), not as fault ("the model was careless",
 
 ## Carriers
 
-Cheapest first. Choose the first one that would have been in context at the
-moment of the episode and is strong enough for its impact.
+Start with the cheapest option. Choose the first effective carrier that would have been in context during the episode.
 
 | Carrier | Reach | Use when |
 |---|---|---|

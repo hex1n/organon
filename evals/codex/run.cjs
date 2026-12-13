@@ -193,7 +193,7 @@ function regrade(outDir) {
       const run = parse(fs.readFileSync(path.join(runDir, "events.jsonl"), "utf8"));
       run.rollout = rolloutAgents(run.threadId);
       const lastFile = path.join(runDir, "last.txt");
-      const last = fs.existsSync(lastFile) ? fs.readFileSync(lastFile, "utf8").trim() : "";
+      const last = fs.existsSync(lastFile) ? fs.readFileSync(lastFile, "utf8") : "";
       const checks = grade(task, workdir, run, last || run.final, setup, { artifacts });
       const counted = checks.filter((c) => c.result !== null);
       const passed = counted.filter((c) => c.result).length;
@@ -268,7 +268,7 @@ async function main() {
     if (!opts.events || !opts.workdir) throw new Error("--check needs --events and --workdir");
     const run = parse(fs.readFileSync(opts.events, "utf8"));
     run.rollout = rolloutAgents(run.threadId, opts.rollout);
-    const last = opts.last && fs.existsSync(opts.last) ? fs.readFileSync(opts.last, "utf8").trim() : "";
+    const last = opts.last && fs.existsSync(opts.last) ? fs.readFileSync(opts.last, "utf8") : "";
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "organon-codex-setup-"));
     const setup = build(task.dir, path.join(scratch, "w"), task.frozen || []);
     fs.rmSync(scratch, { recursive: true, force: true });
@@ -313,7 +313,7 @@ async function main() {
         const seconds = Math.round((Date.now() - started) / 1000);
         const run = parse(fs.readFileSync(path.join(runDir, "events.jsonl"), "utf8"));
         run.rollout = rolloutAgents(run.threadId);
-        const last = fs.existsSync(lastFile) ? fs.readFileSync(lastFile, "utf8").trim() : "";
+        const last = fs.existsSync(lastFile) ? fs.readFileSync(lastFile, "utf8") : "";
         const checks = grade(task, workdir, run, last || run.final, setup);
         const counted = checks.filter((c) => c.result !== null);
         const passed = counted.filter((c) => c.result).length;

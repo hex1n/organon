@@ -17,7 +17,7 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 ## Localized Request and Output Rules
 
-Use this section only when request language, route examples, or saved artifact labels need localized handling. Keep planner mechanics in `SKILL.md`; this section maps language-specific signals and labels.
+Use this section only when request language, route examples, or saved artifact labels need localized handling. Keep planner mechanics in `SKILL.md`. This section maps language-specific signals and labels.
 
 ### Chinese Routing Signals
 
@@ -30,10 +30,10 @@ Use this section only when request language, route examples, or saved artifact l
 ### Chinese Route Examples
 
 - `是否应该替换 X?` / `还有更好的吗?` / `最佳了吗?` -> Planner.
-- `先不写代码，给最佳方案` / `给一个架构演进方案` -> Planner; `给最佳方案` selects the route, `先不写代码` only bounds scope.
-- `深度分析为什么失败` -> Research-first; plan only if the user asks for a fix path.
+- `先不写代码，给最佳方案` / `给一个架构演进方案` -> Planner. `给最佳方案` selects the route, `先不写代码` only bounds scope.
+- `深度分析为什么失败` -> Research-first. Plan only if the user asks for a fix path.
 - `把方案转成实施计划` -> use the settled-work conversion rule in `SKILL.md`.
-- `审查这个方案有没有问题` -> use a review skill; re-plan only if asked.
+- `审查这个方案有没有问题` -> use a review skill. Re-plan only if asked.
 
 ### Chinese Output Labels
 
@@ -100,14 +100,14 @@ P95 below 500ms without sacrificing data freshness."
 
 ### Assumption Audit
 
-State only load-bearing assumptions. A short inline account can suffice; for multiple interacting assumptions, use:
+State only assumptions that can affect the choice.
+For several related assumptions, use this table:
 
 | # | Assumption | Type | If wrong... | Verification |
 |---|---|---|---|---|
 
-Phase gate: if an assumption can change the root problem or eliminate the
-recommended approach, verify it before solution design, or ask one focused
-question with a recommended default.
+Before design, verify any assumption that could change the problem or rule out the recommendation.
+If verification is impossible, ask one focused question with a recommended default.
 
 ### Constraint Provenance
 
@@ -115,14 +115,14 @@ Separate the required outcome, the domain facts it relies on, and the proposed
 system behavior. Explain how the latter two establish the outcome. Facts about
 the environment are assumptions to verify, not guarantees created by the design.
 
-Establish what the current request holds fixed and what it opens for selection.
-A source document may mix requirements, confirmed choices, and proposals. For a
-mechanism that decides the recommendation, trace the user's choice or governing
-contract rather than inheriting the document's label. Preserve what the user
-actually confirmed, including agent proposals, at its original scope and
-conditions. Compare complete alternatives for choices still open. Where
-authority remains unclear, give conditional recommendations with the deciding
-assumption visible instead of silently eliminating an alternative.
+Identify what the user fixed and what remains open.
+Sources can mix requirements, confirmed choices and proposals.
+For decisive mechanisms, trace the user's decision or governing contract. Do not rely on a document label.
+Preserve the scope and conditions of each confirmed choice, including proposals the user accepted.
+
+For open choices, compare complete alternatives.
+If authority remains unclear, state the decisive assumption.
+Give conditional recommendations instead of silently rejecting an alternative.
 
 ## Solution Reconstruction
 
@@ -135,19 +135,19 @@ than silently replacing an accepted decision. Use only constraints that could
 change the design, such as peak load, latency, recovery time, data boundaries
 or operator capacity. Identify the source of a decisive limit or mark it unknown.
 
-For each consequential operation, identify the business subject, rule owner,
-input scope, result and consumer. Trace existing entry points and transitions
-to check how inputs arise and which consumer assumptions a change would break.
-Distinguish permission from obligation. For interacting conditions, show which
-operation each governs, whether failure rejects the request or skips that
-operation, and which validations, results and effects still apply on early exit.
+For each material operation, identify its subject, rule owner, input scope, result and consumer.
+Trace inputs from existing entry points through each transition.
+Identify consumer assumptions that the change could invalidate.
+Distinguish permission from obligation.
 
-For a system, sketch the critical flow before listing decisions. Follow an
-input to an observable result. At each handoff, what does the receiver need
-and what does the sender actually promise? For state that matters, show who
-can change it, the authoritative copy, when it becomes visible, how long it
-survives and who recovers it after interruption. Include the human owner
-where recovery depends on one. A short inline sketch usually suffices.
+For each condition, identify the operation it controls.
+Does failure reject the request or skip only that operation?
+Which checks, results and effects still apply after an early exit?
+
+Before you list system decisions, sketch the critical path from input to observable result.
+Compare each receiver's needs with the sender's guarantees.
+For each important state, identify the authoritative copy, permitted writers, visibility, lifetime and recovery owner.
+Include the human owner if recovery depends on that person. A short sketch usually suffices.
 
 Derive dependencies and observable ordering from those obligations. Keep
 subjects, rules and relationships recognizable, even when a single query or
@@ -162,11 +162,10 @@ Allocate operations to available capabilities under the same required
 outcomes, assumptions and operating conditions. Stronger guarantees are
 additional scope, not grounds for rejecting a sufficient path. Different
 concepts or lifetimes alone do not require separate stores or services.
-Distinguish facts that must survive from information that can be derived
-again; justify retaining the latter by its cost or use.
+Distinguish durable facts from information that the system can derive again.
+Justify storage of derived information by its cost or use.
 
-Compare how each approach works, what favors it, the cost or failure it
-introduces and the evidence for or against it.
+Compare each mechanism, favorable conditions, new costs or failures and evidence for or against it.
 
 ### Independent Context
 
@@ -177,56 +176,54 @@ external review service only when the user explicitly requests one.
 
 ### Independent Option Tournament
 
-Use this when the independent-draft trigger in `SKILL.md` applies; the compact
-in-context comparison stays the default.
+Use this procedure only for the triggers in `SKILL.md`.
+Otherwise compare options in the main context.
+Different mechanism families reduce the risk of similar drafts.
+A fixed rubric limits bias toward the original idea.
 
-Options drafted in one context anchor on the first idea; independent drafts buy
-real mechanism diversity. Two biases must be closed by construction: same-model
-drafters converge unless each is assigned a different mechanism family, and the
-judge favors its own prior unless the rubric is fixed before any draft exists.
+1. In the main context, trace the root problem.
+   Record the problem, constraints, conventions and unverified assumptions.
+   For a mechanism, include the required business operations and relationships.
+2. Before any draft exists, record the criteria from [Bestness Check](#bestness-check).
+3. Identify distinct mechanism families with [Option Categories](#option-categories).
+   Assign each family to a different [independent context](#independent-context).
+4. Give each author only the problem, constraint analysis and assigned family.
+   Request a short option card, not a complete plan.
+   Each card describes the mechanism, favorable conditions, failures, costs, risks and evidence.
+5. In the main context, assess every card against the recorded criteria only.
+   If a new criterion is necessary, record the change and its reason.
+   Reassess every card against the revised rubric.
+   Disclose the change in the report.
+6. Apply the [Inversion Test](#inversion-test) to the preferred option.
+   One [independent context](#independent-context) may propose failures from only the problem, constraint analysis and preferred card.
+   The main context decides which failures the design can prevent or mitigate.
+7. Report the result with the recommendation chain and Bestness Check.
+   Identify the strongest other card as the closest alternative.
 
-1. **Prepare in the main context**: finish the root trace and constraint
-   split; write the problem statement and the full constraint split (true
-   constraints, conventions, unverified assumptions, and the business shape
-   when the plan builds a mechanism). Drafters start with no other context —
-   step 4 lists everything they receive.
-2. **Pre-register the rubric**: write the Bestness Check fit criteria before
-   any draft exists. They are the judging rubric and stay fixed.
-3. **Assign mechanism families**: enumerate fundamentally different mechanism
-   families (per Option Categories) and assign one per drafter, each an
-   [independent context](#independent-context).
-4. **Collect option cards**: each drafter receives the problem statement, the
-   constraint split, and its assigned family, and returns an option card —
-   mechanism, conditions that favor it, failure mode/cost/risk, supporting
-   evidence. A card, not a full plan, so candidates stay comparable and cheap
-   to judge.
-5. **Judge in the main context** against the pre-registered criteria only. A
-   criterion discovered mid-judging never decides in place: add it through a
-   recorded rubric amendment with its reason, re-judge every card against the
-   amended rubric, and name the amendment in the report. Run the
-   [inversion test](#inversion-test) on the winner: the main context rules on whether each failure is
-   mitigable, and may hand failure-hypothesis generation to one red team in an
-   [independent context](#independent-context) (input: problem statement,
-   constraint split, winning card) — the context that crowned the winner is
-   the least motivated to break it.
-6. **Report** the winner through the normal recommendation chain and Bestness
-   Check, naming the strongest losing card as the closest alternative.
-
-This escalation diversifies option *generation*. Reviewing an already-drafted
-plan belongs to a review skill, not to more tournament rounds.
+Use this procedure to generate options, not to review a completed plan.
 
 ### Inversion Test
 
 What would make the leading design the worst choice? What part of the
 original problem would remain even if it worked?
 
-For a guarantee that crosses boundaries, test the assembled design, not
-each choice in isolation. Walk the normal path, then challenge the handoff
-most likely to break the guarantee: a partial commit, concurrent change,
-lost acknowledgement or retry. Trace what each party can observe, what
-survives and how recovery reaches the promised result. If indistinguishable
-states require different actions, name the missing capability or the
-requirement that must change. Local success cannot prove the end result.
+For guarantees across boundaries, check the complete design.
+Trace the normal path. Challenge the weakest handoff with a partial commit, concurrent change, lost acknowledgment or retry.
+Check what each party observes, what survives and how recovery achieves the outcome.
+If identical observations require different actions, identify the missing capability or the requirement that must change.
+
+For a limit, specify the start event, observable end and applicable conditions.
+Preserve the direction of each inequality.
+Distinguish the available budget from the mechanism that enforces it.
+Include every serial delay, queue and publication step.
+Allow overlap only if dependencies permit it and the bounds hold under contention.
+
+Check a possible worst-case schedule against the target.
+State assumptions about capacity and batches.
+An upper bound above the target alone does not prove a failure.
+A possible schedule that misses the target disproves the guarantee.
+Check the enforcement mechanism under load.
+Distinguish evidence of a guarantee from a search for counterexamples.
 
 Show the decisive scenario and an observable check that would expose a
 wrong design. Distinguish a predicted outcome from a test actually run.
@@ -250,7 +247,7 @@ confirms their instinct, validate it with evidence.
 ### Bestness Check
 
 Use this to resolve close or coupled tradeoffs that the compact comparison in
-`SKILL.md` cannot settle. It expands that comparison; it adds no fixed output
+`SKILL.md` cannot settle. It expands that comparison. It adds no fixed output
 template or second acceptance pass.
 
 Answer these five checks compactly:
@@ -271,59 +268,57 @@ Number decisions, not alternatives, components or implementation steps.
 
 Reuse established IDs. For new architecture proposals, default to plan-local
 IDs such as `ADR-001` unless another convention applies. Avoid collisions
-with project records. Mark proposals separately from confirmed decisions;
-numbering neither creates a formal record nor authorizes implementation.
+with project records. Mark proposals separately from confirmed decisions.
+A number neither creates a formal record nor authorizes implementation.
 
-For each choice, explain why it beats the closest alternative, what gets
-easier or harder and the cheapest check that could reverse it. Cite the ID
-and the guarantee a dependent choice needs, not just the technology providing
-it. State shared reasoning and checks once.
+For each choice, explain its advantage over the closest alternative.
+Describe what becomes easier or harder.
+Name the least expensive check that could reverse the choice.
+For dependencies, cite the decision ID and required guarantee, not just the technology.
+State shared reasons and checks once.
 
-Keep IDs with their questions; never renumber or recycle them. On revision,
-trace changed guarantees through direct and indirect dependents. Retain
-choices whose prerequisites still hold, even if their provider changes.
-Flag blocked decisions and recheck the combined outcome at affected boundaries.
+Keep each ID with its question. Do not renumber or reuse IDs.
+When a guarantee changes, trace its direct and indirect dependents.
+If the prerequisites still hold, retain the decision even if the provider changes.
+Flag blocked decisions. Check the combined outcome again at each affected boundary.
 
 ### Revisit Triggers
 
-Distinguish evidence that would disprove the design today from a future
-change that would reopen a choice. Where an assumption may change, name
-the observable signal, the limit or new requirement it would reveal and
-which prerequisite of which decision would change. Use a confirmed target
-or state what to measure.
+Distinguish present counterevidence from future changes that would reopen a choice.
+For each assumption that can change, identify the observable signal and the limit or new requirement it reveals.
+Name the affected decision and prerequisite. Use a confirmed target or state what to measure.
+
 A trigger calls for reassessment, not a predetermined migration or a reason
 to build speculative capacity now.
 
 ## Plan Synthesis
 
-For a requested plan, state the scope and evidence needed to judge the decision:
+State the plan's scope and evidence:
 
 - What changes, including likely files/modules when known
 - How the business operations map to responsibilities, flow and state lifetime, preserving input/result dependencies through physical execution choices
 - Effort estimates only when requested or decision-relevant, tied to identifiable work and explicit assumptions
 - Code examples only when the mechanism is non-obvious
 
-The plan names its next verification step: the cheapest check that could flip
-the decision or reshape the chosen mechanism — a fact to confirm, a log to
-read, a measurement to run; a thin spike only when nothing cheaper can
-falsify it, with its flip condition stated before it runs.
-When a check settles a choice, carry its distinguishing scenario, observed
-result and resulting decision with the receipt into the implementation
-handoff. Distinguish confirmed structural choices and user corrections from
-open mechanisms. State what the final implementation still needs to prove.
+Name the cheapest check that could overturn the choice or reshape the mechanism.
+Prototype only if cheaper checks cannot falsify it.
+State the reversal condition before prototyping.
 
-An implementation plan names the observations that establish the target outcome and
-distinguish a plausible wrong implementation. Include relevant interactions with
-retained rules, and state what must remain true across valid implementation
-choices. Structural acceptance follows the required relationships, not incidental
-names or syntax. These are observations to make, not a task breakdown. Order-sensitive
-hazards (a change that must land before another to stay safe) are named as
-constraints; cutting the settled plan into persisted slices and sequencing them
-is separate work after the plan settles.
+Hand off the decisive scenario, observed result, decision and receipt.
+Separate confirmed structural choices and user corrections from open choices.
+Specify what the implementation must still prove.
 
-For a bounded choice, summarize changed responsibilities, dependencies,
-transition and acceptance. When estimating, include verification, migration
-and recovery costs where relevant; separate optional work from required scope.
+Identify observations that distinguish success from a plausible implementation error.
+Include interactions with retained rules and obligations across valid implementations.
+Check required relationships, not incidental names or syntax.
+State necessary order constraints. Leave the task breakdown and sequence of work for later.
+
+For a bounded choice, summarize changed responsibilities, dependencies, transition and acceptance.
+Include relevant verification, migration and recovery costs in estimates.
+Separate optional work from required scope.
+
+If the old data cannot support a safe rollback, identify the missing recovery evidence.
+Do not assume that an old copy contains later writes.
 
 Lead with the recommendation, acceptance evidence and next check.
 Put analysis after that content. State each piece of reasoning once.
@@ -360,7 +355,7 @@ interactions used in the explanation and state what remains unverified.
 ## Evidence Conventions
 
 - `verified`: source evidence whose identity and relevant version/environment have been established, including still-applicable prior receipts.
-- `derived`: a conclusion supported by identified premises and an explicit reasoning chain; retain any uncertainty in those premises.
+- `derived`: a conclusion supported by identified premises and an explicit reasoning chain. Retain any uncertainty in those premises.
 - `? unverified`: a recalled claim, assumption, or premise whose support has not been checked.
 - Quantify decision-relevant claims when evidence supports them.
 - Present tradeoffs honestly. Do not force a pick when constraints do not
@@ -368,41 +363,33 @@ interactions used in the explanation and state what remains unverified.
 
 ## Artifact Location
 
-For saved Markdown artifacts:
+For saved Markdown artifacts, select the first applicable location:
 
-1. Use the user-provided path when present.
-2. Else use the target workspace's existing docs taxonomy when one exists,
-   matching the artifact's type rather than the skill name.
-3. Else create and use a type-specific directory under the target workspace:
-   `docs/plans/` for implementation/architecture plans, or `docs/decisions/`
-   for explicitly saved decision/tradeoff memos.
-4. Else use the environment's designated user-facing output directory when one
-   exists.
-5. Else use the OS temp directory and return the full path, explicitly noting
-   why no workspace docs location was available.
+1. The path that the user supplies.
+2. The existing workspace documentation area for that artifact type, not the skill name.
+3. A new workspace directory: `docs/plans/` for architecture or implementation plans, or `docs/decisions/` for decision memos.
+4. The environment's designated user-facing output directory.
+5. The OS temporary directory. Return the full path and explain why no workspace location was available.
 
-Do not write into ADRs, issue files, memory files, or canonical project docs by
-default. Planner artifacts belong in clearly labeled planning or decision areas
-such as `docs/plans/` or `docs/decisions/`; use canonical repo locations only
-when the user asks to persist the artifact there or provides a target path.
+Use plan or decision areas such as `docs/plans/` and `docs/decisions/` by default.
+Write to ADRs, issues, memory or canonical project documents only on request or at a supplied path.
 
-Name saved planner artifacts with `YYYY-MM-DD-topic.md` by default. Prefer
-updating the same file for the same topic on the same day; add `-2` or `-HHmm`
-only when multiple same-day artifacts must coexist, preferring `-HHmm` for
-time-sensitive snapshots such as runtime/current-state checks. Do not add
-dates to canonical docs such as `CONTEXT.md`, ADRs, or project profiles.
+Use `YYYY-MM-DD-topic.md` for new plans by default.
+Update the same file for the same topic and date.
+If multiple artifacts must coexist, add `-2` or use `-HHmm` for time-sensitive snapshots.
+Do not date canonical files such as `CONTEXT.md`, ADRs or project profiles.
 
 ## Plan File Output
 
-When saving a plan:
+When you save a plan, write or update the artifact first.
+Start with the decision, acceptance evidence and next check. Put supporting analysis after them.
 
-1. Write/update the artifact first.
-2. Lead with the decision, acceptance evidence and next check. For a handoff,
-   link the sources for settled constraints and the evidence needed to resume.
-   Use paths or URLs the recipient can resolve. For a command-based check,
-   verify the full invocation against the target revision's docs or code.
-   A runnable step includes required arguments, prerequisites and inputs the
-   recipient must supply. If the invocation is unverified, make inspecting
-   the named source the next action and leave the run command unspecified.
-   Place supporting analysis afterward.
-3. Chat response gives only summary, path and unresolved risks.
+For a handoff, link the sources for confirmed constraints and the evidence needed to resume.
+Use paths or URLs the recipient can resolve.
+
+For a command-based check, verify the full command against the target revision's documentation or code.
+
+- If verified, include all required arguments, prerequisites and inputs the recipient must supply.
+- Otherwise, name the source to inspect next. Do not supply a run command.
+
+After you save the plan, give only the summary, path and unresolved risks in chat.

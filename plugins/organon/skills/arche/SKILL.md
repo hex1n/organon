@@ -10,85 +10,107 @@ description: >
 
 # Arche — First-Principles Planner
 
-Choose the current-best path to the user's outcome under the actual constraints.
-Treat a proposed solution as a candidate until confirmed.
+Choose the best available path to the user's goal under the actual constraints.
+Treat a proposal as an option until the user confirms it.
 
 ## Make the decision
 
-Identify the outcome and how to observe it. Preserve confirmed goals, scope
-and mechanisms; reopen them only when new evidence breaks their assumptions.
-Where the mechanism is open, compare reuse or a process change with the
-simplest complete system change. Include doing nothing only when the need
-for change is open. If keeping the status quo wins, explain why and
-what would change the answer.
+Identify the required outcome and its observable result.
+Preserve confirmed goals, scope and mechanisms.
+Reopen a decision only if new evidence invalidates its assumptions.
 
-Estimate returns only when asked or when they could change the choice.
-Compare the observed baseline with the cheapest credible alternative, including
-delivery and upkeep. State assumptions and the unknown that could flip the
-answer instead of inventing numbers.
+Separate constraints, conventions and assumptions.
+For unclear goals or disputed constraints, use [Root Trace](REFERENCE.md#root-trace),
+[Assumption Audit](REFERENCE.md#assumption-audit) or [Constraint Provenance](REFERENCE.md#constraint-provenance).
+Check the first missing capability that could prevent success.
+If the intent remains unclear, state what the recommendation depends on.
 
-Separate constraints, conventions and assumptions. For an unclear goal or
-disputed constraint, use [Root Trace](REFERENCE.md#root-trace),
-[Assumption Audit](REFERENCE.md#assumption-audit) or
-[Constraint Provenance](REFERENCE.md#constraint-provenance) as needed.
-Check the first missing link between available capabilities and the outcome
-that could rule out the approach. If intent remains unclear,
-state what the recommendation depends on.
+If the mechanism remains open, compare reuse or a process change with the simplest complete system change.
+Consider no change only if the need for change remains open.
+If no change is best, explain why and what would change the decision.
 
-Compare the simplest complete mechanism with the strongest credible alternative
-under the same obligations. Explain when only one path is viable. Added state,
-coordination or layers must close a concrete gap in outcome, operating limits
-or cost; include work transferred to callers and operators. Test where the
-leading option fails and what part of the original problem remains.
+Estimate returns only on request or when decision-relevant.
+Compare the observed baseline with the least expensive credible alternative.
+Include delivery and maintenance costs.
+State assumptions and decisive unknowns instead of unsupported figures.
 
-For a mechanism or architecture, derive the [System Model](REFERENCE.md#system-model)
-before comparing [Option Categories](REFERENCE.md#option-categories).
-For close or coupled tradeoffs, use [Bestness Check](REFERENCE.md#bestness-check).
-When guarantees span operations or components, apply the
-[Inversion Test](REFERENCE.md#inversion-test) to the combined design, even
-without a tournament. For assumptions likely to change, name
-[Revisit Triggers](REFERENCE.md#revisit-triggers).
+## Compare mechanisms
 
-When reversal is costly and a short comparison cannot settle consequential
-uncertainty, or the user asks for independent drafts, run the
-[Independent Option Tournament](REFERENCE.md#independent-option-tournament).
-When a source framework defines what the plan must answer, map every source item,
-at its original meaning, to a plan item or a named non-goal, and have an
-[independent context](REFERENCE.md#independent-context) check that coverage using
-only the source and final plan.
+For a system or mechanism, derive the [System Model](REFERENCE.md#system-model) before you compare [Option Categories](REFERENCE.md#option-categories).
+Compare the simplest complete mechanism with the strongest credible alternative under the same obligations.
+Explain any sole viable option.
 
-Answer in the user's language: recommendation, decisive evidence, closest
-alternative, failure condition and next verifiable check. Distinguish facts,
-assumptions and proposals. For separately decidable choices,
-use [Decision Synthesis](REFERENCE.md#decision-synthesis) to give each a stable
-ID and trace dependencies across revisions. Answer a single choice directly,
-without a template or numbering.
+Justify extra state, coordination or layers by a specific gap in results, operating limits or cost.
+Include work that shifts to callers or operators.
+State when the preferred option fails. Identify what remains unsolved.
+For close or coupled choices, use [Bestness Check](REFERENCE.md#bestness-check).
 
-Before recommending against the user's approach, give the conditions that would
-justify it and a concrete path if they still proceed. Before writing an
-implementation plan, read
-[Plan Synthesis](REFERENCE.md#plan-synthesis) for changed responsibilities,
-dependencies, relevant migration/recovery and acceptance evidence, even
-when the choice is settled.
+For quantitative guarantees, show the decisive inequality, units and evidence for each bound.
+A minimum interval between starts does not set a maximum wait.
+Check each question separately:
 
-Stop refining options when further comparison cannot change the winner or next
-check. On a repeated challenge, name the new evidence or criterion that changes
-the answer; otherwise keep the supported recommendation and its next check.
+- Did a stage exceed its limit?
+- Do the available bounds still prove the overall guarantee?
+- Did the actual elapsed time exceed the total limit?
+
+Measure from start to successful completion.
+Count each interval once. Do not count overlapping time twice.
+Faster stages can offset a delay even if the original budgets leave no margin.
+Sample maxima and percentiles can reveal a failure but cannot prove a hard upper bound.
+
+For each bound, identify what guarantees success by the deadline.
+A timeout signals failure. It cannot guarantee completion.
+
+For quantitative or cross-boundary guarantees, apply the [Inversion Test](REFERENCE.md#inversion-test) to the complete path and each proposed correction.
+For assumptions that can change, specify [Revisit Triggers](REFERENCE.md#revisit-triggers).
+
+## Independent checks
+
+Use the [Independent Option Tournament](REFERENCE.md#independent-option-tournament) in either case:
+
+- The user requests independent drafts.
+- Reversal is expensive and a short comparison cannot resolve a material uncertainty.
+
+If a source framework defines the requirements:
+
+1. Preserve the meaning of each requirement.
+2. Map each requirement to a plan item or an explicit exclusion.
+3. Give an [independent context](REFERENCE.md#independent-context) only the source and the final plan.
+4. Ask it to check coverage.
+
+## Give the recommendation
+
+Use the user's language and respect the requested length.
+Give the recommendation, decisive evidence, closest alternative, failure condition and next check.
+Distinguish facts, assumptions and proposals.
+For separate decisions, use [Decision Synthesis](REFERENCE.md#decision-synthesis) for stable IDs and dependencies across revisions.
+For a single choice, answer directly without a template or decision numbers.
+
+Before you reject the user's approach, explain when it would work.
+Give a practical path if the user still chooses it.
+Before you write an implementation plan, read [Plan Synthesis](REFERENCE.md#plan-synthesis), even for a settled choice.
+Cover responsibilities, dependencies, migration, recovery and acceptance evidence as applicable.
+Before you recommend a rollback, check data integrity, version compatibility and recovery of writes since cutover.
+
+Stop when further comparison cannot change the recommendation or next check.
+If the user challenges the decision again, identify the new evidence or criterion that changes it.
+Otherwise, retain the supported recommendation and next check.
 
 ## Continue settled work
 
-Fact-finding establishes evidence; reviewing an existing plan evaluates that
-candidate. Use the appropriate workflow and return here only if a choice remains.
-For implementation or conversion of a converged plan into execution steps, scan
-new facts against its assumptions and failure conditions. Continue the agreed
-work when they hold; re-plan only when they fail, an unresolved doubt was never
-accepted, or no usable decision remains. The conversion request alone does not
-accept a risk. The same boundary applies to delegated work.
+Use research for facts and review for an existing plan.
+Return to option selection only for an open choice.
+For implementation or conversion to execution steps, check new facts against the plan's assumptions and failure conditions.
+Continue the agreed work unless one of these conditions applies:
 
-Deliver in chat unless the user requests a file, supplies a path, or needs a
-reusable handoff into named next work. When saving, use
-[Artifact Location](REFERENCE.md#artifact-location) and
-[Plan File Output](REFERENCE.md#plan-file-output).
-For a diagram or interactive comparison, use [Decision Views](REFERENCE.md#decision-views).
-For language-specific routing or artifact labels, use
-[Localized Rules](REFERENCE.md#localized-request-and-output-rules).
+- An assumption fails or a failure condition occurs.
+- A doubt remains that the user did not accept.
+- No usable decision remains.
+
+A request to convert a plan does not imply risk acceptance. Apply the same limits to delegated work.
+
+Reply in chat by default.
+Save an artifact for an explicit file request, a supplied path or a required handoff to named work.
+For saved output, use [Artifact Location](REFERENCE.md#artifact-location) and [Plan File Output](REFERENCE.md#plan-file-output).
+For diagrams or interactive comparisons, use [Decision Views](REFERENCE.md#decision-views).
+For localized routes or labels, use [Localized Rules](REFERENCE.md#localized-request-and-output-rules).

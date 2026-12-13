@@ -1,52 +1,54 @@
 # Review-and-revise
 
-Read only for authorized candidate edits or another revision round. Entering this
-mode, at the start or after a review-only verdict, freezes the
-[Exact Gate](SKILL.md#exact-gate) for the loop with a budget counted in complete
-rounds: three at full depth and two at shallow depth, unless calibration or the
-user sets another. Two is the least that lets a fix be re-reviewed.
+Use this procedure only for authorized candidate edits or another review round.
+On entry, freeze the [Exact Gate](SKILL.md#exact-gate), even after a review-only verdict.
+Unless the user or calibration sets another limit, allow three complete rounds at full depth or two at shallow depth.
+A correction and its recheck require at least two rounds.
 
 ## Revise from evidence
 
-Batch compatible fixes. Verify every added or sharpened existing-system claim
-against its source and cite its locator. When a mechanism is disproven, re-derive
-it from authority and existing domain records instead of patching its unsupported
-premise. Keep the revision limited to the finding's actual scope.
+Group compatible corrections.
+Verify each new or stronger claim about an existing system against its source.
+Cite the exact location.
+If evidence disproves a mechanism, derive its replacement from governing sources and domain records.
+Limit each revision to the relevant finding.
 
-Hash the new candidate or return evidence-backed rebuttals to their reviewers.
-If a fix would change a confirmed choice or exceed the authorized scope,
-leave it proposed and ask for a decision. A revised plan cannot carry
-approval for a different scope.
-Use a [focused recheck](REFERENCE.md#focused-recheck) only for eligible contained
-edits.
+If a correction changes a confirmed choice or exceeds authorization, propose it without edits.
+Ask for a decision. Approval for another scope does not transfer.
+Calculate the new candidate digest or return evidence-based rebuttals to the reviewers.
+Use a [focused recheck](REFERENCE.md#focused-recheck) only for eligible, limited edits.
 
 ## Blocker sweep
 
-For a large candidate with unsettled foundational
-assumptions or interacting failure paths, an initial blocker sweep may save work;
-record that reason. It examines every rubric dimension for blockers and verification
-gaps, deferring independent should-fix and optional findings. Return the
-[reviewer payload](REFERENCE.md#reviewer-return) with that coverage. Once no blocker
-or decision-blocking gap remains, run a complete review on the same revision.
+For a large candidate, consider an initial sweep if core assumptions remain open or failure paths interact.
+Record the reason.
+Check all criteria for blockers and verification gaps.
+Defer separate `should_fix` and optional findings.
+Return the [reviewer payload](REFERENCE.md#reviewer-return) with that coverage.
+After all blockers and decision-blocking gaps close, request a complete review of the same revision.
 
 ## Re-review and stop
 
-Send the complete revised candidate and ledger for re-review in each required
-reviewer's existing session, which already holds the evidence it verified.
-When that session cannot be resumed, give a new session of the same independence
-class that reviewer's prior findings and the same materials; its round receipt
-carries the new session handle.
-Mid-loop, a reviewer that has returned GO or optional-only findings on
-consecutive revisions may pause while still-falsifying lanes continue. The
-closing round includes every required reviewer on the exact final bytes, all
-dimensions and severities; a justified non-GO does not end the search for other
-findings.
+Send the complete revised candidate and review ledger to each required reviewer's existing session.
+If that session is unavailable:
 
-The frozen budget authorizes its rounds: continue while the review request
-remains active and the next round can close a gate-blocking finding or change a
-technical verdict, and return to the user at a stop condition.
-A round whose gate-blocking findings all target text the previous revision added
-is churn: the revision, not the candidate, is generating the work. Suspend after
-two churn rounds in a row, when the same blocker survives three consecutive
-revisions, or under [the shared stop conditions](SKILL.md#close-or-continue).
-If a confirmed material defect is no longer worth fixing, suspend or withdraw.
+1. Use a new session of the same independence class.
+2. Supply the same materials and that reviewer's prior findings.
+3. Record the new session handle in the receipt.
+
+Between rounds, a reviewer can pause after GO or only optional findings on consecutive revisions.
+Other reviewers continue their work.
+Before closure, each required reviewer must check the exact final bytes against every criterion and severity.
+Even after a justified non-GO result, check for other findings.
+
+Within the frozen budget, continue only while the request remains active.
+Continue only if another round could resolve a closure blocker or change the technical verdict.
+If all findings that prevent closure concern only text from the last revision, count one churn round.
+Suspend in any of these cases:
+
+- Two consecutive churn rounds occur.
+- The same blocker survives three consecutive revisions.
+- A [shared stop condition](SKILL.md#close-or-continue) applies.
+
+If a confirmed material defect no longer warrants correction, suspend or withdraw.
+At a stop condition, return to the user.

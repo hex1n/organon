@@ -2,26 +2,31 @@
 
 ## Review Artifacts
 
-A short review needing no saved output or continuation may keep its complete
-ledger and findings in chat.
-Save when requested, needed for repair/re-review, or needed for complete disclosure
-too long for chat. Use the user's path, otherwise an unused
-`.scratch/review-YYYYMMDD-topic/` under the target repository; reuse it for that
-series's later rounds. Keep records separate from the candidate.
+For short reviews without follow-up or required files, keep the full review ledger and findings in chat.
+Save records on request, for corrections or rechecks, or for reports beyond the chat limit.
+Use the user's path or an unused `.scratch/review-YYYYMMDD-topic/` in the target repository.
+Reuse the same directory for later rounds. Keep the records separate from the candidate.
 
-The parent owns `review-ledger.json`, the authoritative record of attempts,
-receipts, reviewer payloads, validations and dispositions. `review.md` presents
-the current outcomes and complete findings with parent validations, linking the
-ledger and exact candidate instead of copying its JSON. Before replacing a round's
-report, archive it as `review-r1.md`, `review-r2.md`, etc.; retain original claims,
-later parent judgments and prior payloads. Link a long reviewer report before
-remediation, then supplement it with validations rather than rewriting its claims.
+The parent owns `review-ledger.json`, the authoritative record of attempts, receipts, reviewer payloads, validations and dispositions.
+In `review.md`, give current results, all findings and parent validations.
+Link the ledger and exact candidate instead of copying JSON.
 
-Retain evidence needed to verify or resume the review, including recoverable
-candidate/authority snapshots when a path or hash cannot retrieve their bytes.
+Before replacement, archive each report as `review-r1.md`, `review-r2.md` and so on.
+Preserve original claims, subsequent judgments and all prior payloads.
+For a long report, provide the link before corrections. Add validations without altering the original claims.
+
+For a verified digest, identify the exact input, method and observed result.
+Preserve line endings. Do not add or remove a final newline.
+Pass candidate content as data, not executable shell text.
+
+Use one digest for `current_revision` and that revision's receipts and reports.
+Bind prior rounds to their original bytes. If no attempt ran, say so without creating a receipt.
+
+Keep the evidence necessary to verify or resume the review.
+If a path or digest cannot retrieve the original bytes, keep recoverable snapshots of the candidate and governing sources.
 Create `evidence/` or `diagnostics/` only for an actual evidence, launch-failure or
 requested-replay need. Full transcripts and startup scripts are not routine
-deliverables; keep minimal host receipts where needed to verify invocation/cost.
+deliverables. Keep minimal host receipts where needed to verify invocation/cost.
 Preserve existing audit records and the only reproduction evidence.
 
 Optional views identify their source, scope and uncertainties, preserving reviewer
@@ -47,26 +52,35 @@ interactions used in the explanation and state what remains unverified.
 
 ## Compact Review Packet
 
-For a long candidate, send one readable artifact: original request, intended
-outcome and its authority sources, confirmed choices, candidate path or exact
-text, hash, constraints, rubric, evidence scope, review kind/mode and, for a recheck,
-the finding ledger. The parent may materialize a chat-only candidate where writes
-are permitted. For remote review, send exact text once and reuse that reviewer
-session for rechecks; exclude the parent transcript. Repository disclosure needs
-its own authorization. Without it, use supplied evidence or suspend the lane,
-keeping evidence-dependent criteria visible.
+For a long candidate, send one readable packet:
+
+- Original request, intended outcome, governing sources and confirmed choices
+- Candidate path or exact text, verified digest and constraints
+- Rubric, evidence scope, review kind and mode
+- Review ledger for a recheck
+
+With write permission, the parent can save chat candidates to files.
+For remote reviews, send the exact text once. Reuse that session for rechecks.
+Exclude the parent transcript.
+
+Repository disclosure requires separate authorization.
+Without it, use supplied evidence or suspend that review.
+Keep criteria with missing evidence visible.
 
 ## Runtime And Invocation
 
 Bind frozen `fresh-context` reviewers to the runtime's read-only agent capability
 and explicitly selected `second-model` reviewers to that capability. Record identity,
 independence, disclosure boundary and availability failures. Helpers default to
-zero; [Helper Agents](#helper-agents) defines their eligible scope.
+zero. [Helper Agents](#helper-agents) defines their eligible scope.
 
-Use a persistent invocation handle. Before retrying, query the invocation/session,
-recover results, settle descendants and establish that no invocation for this
-reviewer/revision remains active. Unknown state suspends the lane. Each retry gets
-a new handle and receipt.
+Use a persistent invocation handle. Before each retry:
+
+1. Check the invocation and session. Recover available results.
+2. Resolve all descendant invocations.
+3. If any status remains unknown, suspend that review lane.
+4. Confirm that no invocation remains active for this reviewer and revision.
+5. Retry with a new handle and receipt.
 
 An unavailable explicitly selected second-model reviewer permits at most one
 diagnostic fresh-context round. Keep its frozen identity, use
@@ -99,16 +113,20 @@ A complete return covers every frozen rubric dimension and all four severities.
 A blocker sweep covers the rubric with blocker and verification-gap severities
 only. Each gap states `gap_scope: decision_blocking | outside_closing_scope` and
 an evidence-backed reason. CONDITIONAL-GO means GO once the returned findings are
-fixed; every gate counts it as non-GO. GO may have empty finding arrays, while
+fixed. Every gate counts it as non-GO. GO may have empty finding arrays, while
 non-GO needs a finding.
 
 ## Focused Recheck
 
-A focused recheck can close findings between revisions, never the gate. It needs
-finding-contained edits; unchanged goal, constraints, rubric, risk, dependencies,
-permissions and public interfaces; before/after hashes and cross-impact statement;
-and reviewer confirmation that the edit stayed within that scope. Uncertainty or
-cross-cutting impact requires a complete review.
+A focused recheck can close findings between revisions, but not the gate.
+Use it only under all these conditions:
+
+- The edit affects only the specified finding.
+- The goal, constraints, rubric, risk, dependencies, permissions and public interfaces stay the same.
+- The record includes both revision digests and the effects on other areas.
+- The reviewer confirms that the edit stayed within scope.
+
+If the effect is uncertain or crosses boundaries, require a complete review.
 
 ## Round Receipt
 
@@ -116,32 +134,34 @@ A receipt precedes parent validation and covers timed-out, cancelled and discard
 attempts too. Take the fields and closed vocabularies from `round_receipts` in
 [review-ledger-schema.json](review-ledger-schema.json), not a copied field list.
 
-Prefer runtime counters. Otherwise measure exact submitted/returned characters
-and elapsed wall-clock; use non-negative deltas for cumulative counters. The six
-caller-observable measurements are required; unavailable provider telemetry is not
-zero and cannot erase them. Provider token categories are optional. Show per-round
-revision, kind, runtime/model, verdict, calls, input/output characters, wall time,
-sessions, retries and measurement precision.
+Prefer runtime counters. If unavailable, measure exact input and output character counts and elapsed wall time.
+For cumulative counters, use non-negative differences.
+
+Per round, report revision, kind, runtime, model, verdict and measurement precision.
+Include all six caller measurements: calls, input characters, output characters, wall time, sessions and retries.
+Provider token categories are optional. Missing telemetry is not zero. It cannot replace caller measurements.
 
 ## Review-Ledger Checker
 
 The schema owns field types and vocabularies. Keep its collection fields explicit
 arrays and maintain these relationships:
 
-- `attempted_invocations` and `round_receipts` match one-to-one. Returned GO,
-  CONDITIONAL-GO and NO-GO receipts each have one `round_reports` manifest with
-  matching invocation, revision, verdict and kind, `reviewer_output_disclosed: true`,
-  complete finding IDs/payloads and reviewer-returned coverage.
+- Match `attempted_invocations` and `round_receipts` one to one.
+  For each GO, CONDITIONAL-GO or NO-GO receipt, supply one `round_reports` manifest.
+  Match its invocation, revision, verdict and kind.
+  Include all finding IDs, payloads and reviewer coverage.
+  Set `reviewer_output_disclosed: true` after disclosure.
+
 - Each payload maps to one ledger finding and back through `source_invocation_id`.
-  Key each record by (`source_invocation_id`, `id`); preserve repeated IDs and
+  Key each record by (`source_invocation_id`, `id`). Preserve repeated IDs and
   each round's original payload.
-  Keep its claim, evidence, affected section, severity and gap scope intact;
-  store parent validation and `parent_validation_disclosed: true` separately.
+  Keep its claim, evidence, affected section, severity and gap scope intact.
+  Store parent validation and `parent_validation_disclosed: true` separately.
 - `final_reviewer_verdicts` contains exactly one current complete GO per required
   reviewer, bound to its required receipt and full-rubric/all-severity report.
   Older and intermediate verdicts stay in receipt history. Full-depth closing
   receipts use distinct session handles. An explicitly selected second-model
-  reviewer closes in that class; a diagnostic cannot close for it.
+  reviewer closes in that class. A diagnostic cannot close for it.
 - Preserve the frozen author, depth, reviewer classes, rubric and resolved budget.
   A stronger independence lane is acceptable. Legacy `second_model_availability`
   does not decide the gate.
@@ -154,11 +174,16 @@ structure and links rather than the truth of evidence.
 
 Keep the original payload, revision, source invocation and gap scope unchanged.
 Update owner, validation/evidence, disposition and closed state separately.
-Resolution uses `confirmed` + `fix` for supplied evidence, or `challenged` +
-`rebut` with `reviewer_rebuttal_accepted: true`. Either needs a later complete GO
-from the originating reviewer on the current revision, with its receipt after the
-original gap. Evidence alone can leave the candidate hash unchanged; a candidate
-edit cannot. Parent validation establishes what the resolving evidence proves.
+Parent validation establishes what the evidence proves.
+Evidence alone need not change the digest. Candidate edits do.
+
+To resolve a gap:
+
+- Supplied evidence: `confirmed` + `fix`.
+- Accepted rebuttal: `challenged` + `rebut` with `reviewer_rebuttal_accepted: true`.
+
+Both require a later complete GO from the original reviewer on the current revision.
+The receipt must follow the original gap.
 
 An unresolved `outside_closing_scope` gap may instead use `confirmed`, `defer-gap`,
 owner, next check and `closed: true`. This closes its disposition only: report the

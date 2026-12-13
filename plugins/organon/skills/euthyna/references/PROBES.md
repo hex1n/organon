@@ -1,55 +1,47 @@
 # Review Probes
 
-Read the sections the operation or change reaches. These questions support the
-two perspectives in [SKILL.md](../SKILL.md); use their answers to establish a
-consequence or an explicit unknown. They are neither a finding quota nor a
-mandatory checklist for every review.
+Read the sections relevant to the operation or change. These questions support both perspectives in [SKILL.md](../SKILL.md).
+Use answers to establish consequences or explicit unknowns. They do not set a finding quota or mandatory checklist.
 
 ## System behavior
 
-**Selection and calculation:** distinguish the population selected from the
-records used to calculate its result. Trace identity, units, precision, time,
-ordering and aggregation grain through transformations. At the edges supported
-inputs reach, check empty and absent values, inclusive versus exclusive range
-ends, and conversions that overflow, truncate or coerce. For alignment work,
-compare equivalent inputs/state and preserve the target's semantic distinctions;
-include affected outputs and retained branches, even after the first mismatch.
+**Selection and calculation:** distinguish the selected population from the records used to calculate its result.
+Trace identity, units, precision, time, order and aggregation grain through transformations.
+At supported boundaries, check empty and absent values, inclusive and exclusive ends, overflow, truncation and coercion.
+For alignment, compare equivalent inputs and state. Preserve the target's semantic distinctions.
+Even after a mismatch, include affected outputs and retained branches.
 
-**State and effects:** where prior events change permitted actions, reconstruct
-the implicit state machine across its guards, writers and readers. Keep independent
-dimensions separate: local processing completion need not mean external success.
-Trace reachable transitions from their trigger and guard through writes, effects,
-commit and observation. Follow partial writes, messages, external calls and cleanup
-through failure, retry, cancellation and restart; establish what survives, which
-repetitions can duplicate effects, and which entry can recover it. Judge missing or
-forbidden transitions against the owning
-contract, including deliberate terminal states. In concurrent paths, find the
-actual enforcement point and test an allowed interleaving that could break it.
+**State and effects:** if prior events change which actions are allowed, reconstruct the state machine across guards, writers and readers.
+Separate independent dimensions. Local completion need not imply external success.
+Trace each reachable transition from trigger and guard through writes, effects, commit and observation.
 
-**Access and shared scope:** carry actor, object and tenant identity to the
-effectful operation, taking identity from what the system authenticated rather
-than from a field the caller supplies. Where a client attaches credentials
-automatically, a state-changing request also needs proof that the application
-originated it. Trace widened query scopes, shared caches and asynchronous work;
-an earlier check protects the effect only while its assumptions remain valid.
+Follow partial writes, messages, external calls and cleanup through failure, retry, cancellation and restart.
+Identify what survives, which retries can duplicate effects and which entry can recover.
+Judge missing or forbidden transitions against the contract, including deliberate terminal states.
+For concurrency, locate actual enforcement. Test a permitted interleaving that could break it.
 
-**Untrusted input and secrets:** follow each value a caller or external system
-controls, including one stored earlier, to where it is interpreted: a query or
-command string, markup or template output, a deserializer, a file path, an
-outbound request target or redirect. Judge the control at that sink (parameter
-binding, encoding for the output context, an allowlist, a resolved path confined
-to its root) against the value as it arrives there; a check at an earlier layer
-covers only the entries that pass through it. In the other direction, follow
-credentials, tokens, keys and personal data to where the change stores or emits
-them: source, configuration, fixtures, logs, error messages and responses.
+**Access and shared scope:** trace authenticated actor, object and tenant identity to the operation that produces the effect.
+Do not substitute caller fields for authenticated identity.
+If clients attach credentials automatically, require proof that the application originated each state change.
+Trace wider query scopes, shared caches and asynchronous work. Earlier checks apply only while their assumptions hold.
 
-**Scale and resources:** establish the supported cardinality and resource
-lifetime, then check what grows with them: a query or remote call issued per
-item of a loop; a query, loop or in-memory collection without a bound or page; a
-filter or join the store cannot serve from an index at that size; nested scans
-whose work multiplies; connections, handles, locks or tasks left unreleased on
-failure and early-return paths. State the cardinality or lifetime that makes the
-cost material; a pattern the business rule keeps small is not a finding.
+**Untrusted input and secrets:** trace caller and external values, including stored values, to their point of interpretation.
+Check queries, commands, markup, templates, deserializers, paths, outbound targets and redirects.
+Evaluate controls against the value that arrives there. Check parameter binding, context-specific encoding, allowlists and resolved path containment as applicable.
+Earlier checks cover only entries that pass through them.
+
+Trace credentials, tokens, keys and personal data to storage and output.
+Include source, configuration, fixtures, logs, errors and responses.
+
+**Scale and resources:** establish supported cardinality and resource lifetime. Check for:
+
+- Queries or remote calls per item
+- Unbounded queries, loops or collections without pagination
+- Filters or joins without usable indexes at that scale
+- Nested scans that multiply work
+- Connections, handles, locks or tasks left open after failures or early returns
+
+State which scale or lifetime makes the cost material. A pattern bounded by a small business limit is not a finding.
 
 **Stored data and versions:** identify existing shapes from actual writers,
 schema history or available records. Follow old data into new readers and new
@@ -57,10 +49,9 @@ writes into retained readers. Where deployment permits mixed versions, include
 their coexistence, migration ordering and rollback compatibility. Distinguish a
 guarantee for new writes from an invariant established for historical rows.
 
-**Errors and defaults:** trace catches, retries, fallback values and skipped
-operations to the caller and affected stores. A default may turn an unknown,
-stale or partial result into apparent success. A later rejection cannot undo an
-earlier effect; inspect the actual rollback and recovery boundary.
+**Errors and defaults:** trace catches, retries, fallback values and skipped operations to the caller and affected stores.
+A default can disguise unknown, stale or partial results as success.
+A later rejection cannot undo an earlier effect. Check actual rollback and recovery boundaries.
 
 ## Implementation and tests
 
@@ -82,23 +73,19 @@ removing it under the same requirements, including costs transferred to callers
 and operators. Check resolved dependencies and effective configuration when
 their semantics decide the behavior.
 
-**Test oracles:** for each obligation the change adds or alters, locate the
-test that fails when it is broken; report an obligation no rerunnable check
-guards as a coverage gap, weighed by the cost of that failure. Derive expected
-values from business rules or supported data, then trace assertions into the
-real production branch. Distinguish exact values
-from formatted output, final state from call counts, and failure behavior from
-setup errors. Limit test conclusions to the decisive behavior actually exercised.
-If a fake omits boundary semantics the claim needs, resolve that gap with other
-applicable evidence or leave the claim unverified. Fakes must reject unprepared
-reads. Where provenance rules permit constructed cases, name their derivation and
-limits.
+**Test oracles:** for each new or changed obligation, find a test that fails on violation.
+If no repeatable check protects it, report a coverage gap proportional to the failure cost.
+Derive expected values from business rules or supported data. Trace assertions into the production branch.
+Distinguish exact values from formatted output, final state from call counts and failure behavior from setup errors.
+Limit conclusions to behavior actually exercised.
 
-**Ablation and mutation:** state the disputed necessity or plausible mistake
-before changing the validation copy. Preserve required observations and vary the
-deciding mechanism. A second guard producing the same rejection can hide an
-untested first guard; deletion passing tests can reveal either redundancy or a
-missing oracle.
+If a fake omits necessary boundary semantics, obtain other applicable evidence or leave the claim unverified.
+Fakes must reject unprepared reads. If provenance rules permit constructed cases, state their derivation and limits.
+
+**Ablation and mutation:** before changing the validation copy, state the disputed necessity or plausible mistake.
+Preserve required observations. Vary the deciding mechanism.
+A second guard can mask an untested first guard with the same rejection.
+Passing tests after deletion can indicate redundancy or a missing oracle.
 
 **Comments and contracts:** compare names, documented claims and preserved
 comments with current signatures, behavior and remaining work. A stated precondition

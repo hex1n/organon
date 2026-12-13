@@ -1,6 +1,6 @@
 # {Interface or Feature} API Documentation
 
-> Scope: {interfaces or business chain covered; N operations}.
+> Scope: {interfaces or business chain covered}, {N operations}.
 > Protocol: `{rpc|http}`. Updated: {date}.
 
 Remove the sections the scope does not need.
@@ -13,8 +13,8 @@ Everything every call shares, written once from verified project conventions:
 
 + RPC: dispatch or gateway endpoint, request envelope, and response envelope.
 + HTTP: base URL, context path, response wrapper, and credential position.
-+ Auth, pagination, failure handling, ID and time formats.
-+ Examples in this document are illustrative; real IDs and values come from the caller's data.
++ Auth, pagination, failure handling, ID and time formats. For unknown handling, write only `unconfirmed`. Do not prescribe a fallback.
++ Examples are illustrative. Use real IDs and values from the caller's data.
 
 ---
 
@@ -68,7 +68,7 @@ it and link to Types. Otherwise:
 
 Add a response example when the shape is not obvious from the table.
 
-**Errors**: only those specific to this interface; shared handling is in Conventions.
+**Errors**: Include only interface-specific errors. See Conventions for shared handling.
 
 | Error code / HTTP status | Message | Meaning |
 | --- | --- | --- |
@@ -104,5 +104,4 @@ If enum values come from a lookup interface, point to that interface instead of 
 Cross-interface rules the caller follows: call order, fallback behavior,
 parameter priority.
 
-Add an interaction diagram only when it clarifies the caller's contract; read
-[DERIVED-VIEWS.md](DERIVED-VIEWS.md) before drawing one.
+Add an interaction diagram only when it clarifies the caller's contract. Read [DERIVED-VIEWS.md](DERIVED-VIEWS.md) before drawing one.

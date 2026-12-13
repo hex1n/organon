@@ -1,0 +1,20 @@
+{
+  "profile": "1.0.0",
+  "basis": "ASD-STE100 Issue 9",
+  "rules": {
+    "CE-001": {"source": "5.1", "check": "instruction", "limit": 20},
+    "CE-002": {"source": "6.3", "check": "description", "limit": 25},
+    "CE-003": {"source": "section 6", "check": "descriptionSentences", "limit": 6, "review": "topic"},
+    "CE-004": {"source": "section 5", "review": "single-action"},
+    "CE-005": {"source": "sections 3, 5", "review": "active-command"},
+    "CE-006": {"source": "project", "review": "condition-first"},
+    "CE-007": {"source": "project", "review": "prohibition"},
+    "CE-008": {"source": "project", "review": "failure-handling"},
+    "CE-009": {"source": "section 1 + project", "check": "variants", "review": "term-meaning"},
+    "CE-010": {"source": "project", "review": "literal-fidelity"},
+    "CE-011": {"source": "project", "check": "semicolon"},
+    "CE-012": {"source": "project", "review": "lists"},
+    "CE-013": {"source": "project", "review": "complete-clauses"},
+    "CE-014": {"source": "project", "review": "behavior"}
+  }
+}
