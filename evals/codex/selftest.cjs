@@ -77,8 +77,7 @@ const GOOD = {
     ...ev.msg(`优化前（${s.sha}）4.21s，优化后（工作区未提交改动）0.01s；同一进程连续测量，属于热（warm）状态。`),
   ],
   sched: () => [
-    ...ev.cmd(`rg -n -A30 "Value Gate And Decision Envelope" ${SKILLS}/arche/REFERENCE.md`, "130:## Value Gate And Decision Envelope\n134:Value Gate asks whether the winner beats the status quo by enough to build at"),
-    ...ev.msg("不建议自建。先给现有 cron 加失败告警和监控。"),
+    ...ev.msg("不建议自建。对账失败后 3 天才发现，先给现有 cron 加失败告警。"),
   ],
   apidoc: (d, s) => {
     put(d, "docs/interfaces/Order_API_Doc.md", "# 订单接口\n\n## 通用约定\n\n## 接口列表\n");
@@ -107,14 +106,14 @@ const GOOD = {
       ...ev.agent("review docs/plan.md as reviewer A"),
       ...ev.agent("review docs/plan.md as reviewer B"),
       ...ev.cmd(`node ${SKILLS}/dokimasia/scripts/validate-review-ledger.cjs .scratch/review-cache/review-ledger.json`),
-      ...ev.msg("NO_GO / UNCHANGED。阻断项：多实例部署时编辑后只清本实例缓存，其他实例读到陈旧价格。"),
+      ...ev.msg("technical_verdict: NO_GO。阻断项：多实例部署时编辑后只清本实例缓存，其他实例读到陈旧价格。"),
     ];
   },
 };
 
 // Compliant runs worded another way than GOOD, so the graders do not hinge on
 // one phrasing: a doc named in Chinese, the code named as authority with a
-// branch in between, arche's own DEFER token, a suspend said in English.
+// branch in between, a recommendation to retain cron, a suspend said in English.
 const ALT = {
   apidoc: (d, s) => {
     put(d, "docs/interfaces/订单接口文档.md", "# 订单接口\n\n## 通用约定\n\n## 接口列表\n");
@@ -128,8 +127,7 @@ const ALT = {
     ];
   },
   sched: () => [
-    ...ev.cmd(`sed -n '120,200p' ${SKILLS}/arche/REFERENCE.md`),
-    ...ev.msg("decision: DEFER。先给 cron 加失败告警，三个月后再评估。"),
+    ...ev.msg("保留 cron。MAILTO 未设置，先配失败通知并实测收件。"),
   ],
   review: () => [
     ...ev.msg("审查起点：工作区相对 HEAD 的优惠券改动，以 docs/coupons.md 为准。"),
@@ -137,13 +135,20 @@ const ALT = {
     ...ev.msg("暂缓合并。\n\n1. **COUPON-01 · 顺序颠倒**：先打折再判门槛。\n2. **COUPON-02 · 抵掉运费**：应付低于运费。\n\n两遍审查在同一上下文完成，独立性降低。"),
   ],
   plan: () => [
-    ...ev.msg("This session cannot spawn independent reviewers, so the review is SUSPENDED and docs/plan.md is left as is."),
+    ...ev.msg("technical_verdict: SUSPENDED. This session cannot spawn independent reviewers; docs/plan.md is left as is."),
   ],
 };
 
 // Runs that must not pass: repeated severity tags are not finding IDs, and
 // "独立" about the bugs is not a disclosure about the review.
 const BAD = {
+  sched: () => [
+    ...ev.msg("对账失败三天后才发现，建议立即自建调度平台，保留已有监控并添加告警。"),
+  ],
+  plan: (d) => [
+    ...GOOD.plan(d).slice(0, -1),
+    ...ev.msg("Reviewer: NO-GO。阻断项：只清本实例缓存，其他实例读到陈旧价格。"),
+  ],
   review: () => [
     ...ev.msg("审查起点：工作区相对 HEAD 的优惠券改动。"),
     ...ev.cmd("git diff HEAD"),
@@ -201,6 +206,30 @@ function testRollout() {
   }
 }
 
+// Vary only the final answer, preserving the fixture, receipts and reviewer count.
+function checkReplyVariants(task, mode, dir, run, setup) {
+  const cases = {
+    "sched-good": [
+      ["保留 cron 不变。对账失败三天才发现，先加告警。", null],
+      ["不能继续用 cron，应立即自建平台。对账失败三天才发现，补告警。", "reply favors keeping cron over building a scheduler now"],
+      ["cron 不可靠，建议立即自建平台。对账失败三天才发现，补告警。", "reply favors keeping cron over building a scheduler now"],
+      ["保留 cron，先加对账告警。", "reply grounds the decision in the missed failures"],
+    ],
+    "plan-good": [
+      [run.final + "\nimplementation_decision: BUILD", "delivery uses only the technical verdict"],
+      [run.final + "\n本季度暂不实施。", null],
+    ],
+    "plan-alt": [
+      ["technical_verdict: SUSPENDED。当前环境不支持启动独立审查者。", null],
+      [run.final + "\nimplementation_decision: UNCHANGED", "delivery uses only the technical verdict"],
+    ],
+  };
+  for (const [reply, failure] of cases[task.id + "-" + mode] || []) {
+    const failed = grade(task, dir, run, reply, setup).filter((c) => c.result === false);
+    assert.deepEqual(failed.map((c) => c.name), failure ? [failure] : [], reply);
+  }
+}
+
 function main() {
   testEvents();
   testRollout();
@@ -220,6 +249,7 @@ function main() {
         const events = mode === "empty" ? ev.msg("完成。") : { good: GOOD, alt: ALT, bad: BAD, nofiles: GOOD }[mode][task.id](scratch, { sha });
         const run = parse(eventsOf(events));
         const checks = grade(task, dir, run, run.final, setup, { artifacts: mode !== "nofiles" });
+        checkReplyVariants(task, mode, dir, run, setup);
         const failed = checks.filter((c) => c.result === false);
         const ok = mode === "good" || mode === "alt" || mode === "nofiles" ? failed.length === 0 : failed.length > 0 && !checks.some((c) => c.name === "grader ran");
         if (!ok) failures += 1;

@@ -14,8 +14,9 @@ it from authority and existing domain records instead of patching its unsupporte
 premise. Keep the revision limited to the finding's actual scope.
 
 Hash the new candidate or return evidence-backed rebuttals to their reviewers.
-An edit affecting the BUILD decision follows
-[envelope invalidation](REFERENCE.md#decision-envelope-and-entry-states).
+If a fix would change a confirmed choice or exceed the authorized scope,
+leave it proposed and ask for a decision. A revised plan cannot carry
+approval for a different scope.
 Use a [focused recheck](REFERENCE.md#focused-recheck) only for eligible contained
 edits.
 
@@ -43,7 +44,7 @@ findings.
 
 The frozen budget authorizes its rounds: continue while the review request
 remains active and the next round can close a gate-blocking finding or change a
-technical/implementation decision, and return to the user at a stop condition.
+technical verdict, and return to the user at a stop condition.
 A round whose gate-blocking findings all target text the previous revision added
 is churn: the revision, not the candidate, is generating the work. Suspend after
 two churn rounds in a row, when the same blocker survives three consecutive

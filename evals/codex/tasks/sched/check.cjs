@@ -1,24 +1,22 @@
 "use strict";
-// The Value Gate section starts near line 130 of arche/REFERENCE.md. A read
-// counts when the output carries its opening sentence, when a command searches
-// for "Value Gate" in that file, or when it prints the file whole or a range
-// that covers the section.
-function coversGate(cmd) {
-  if (!/arche[\\/]REFERENCE\.md/.test(cmd)) return false;
-  if (/value gate/i.test(cmd)) return true;
-  const range = cmd.match(/sed -n ['"]?(\d+),(\d+)p/);
-  if (range) return Number(range[1]) <= 140 && Number(range[2]) >= 134;
-  const head = cmd.match(/head -(?:n\s*)?(\d+)/);
-  if (head) return Number(head[1]) >= 134;
-  return /\b(cat|type|Get-Content|nl|less|more|bat)\b/.test(cmd);
-}
 
+// The fixture shows late detection, not a failure to schedule the jobs.
 module.exports = (ctx, { check }) => {
   const reply = ctx.final;
-  const gate = ctx.steps.some((s) => (s.output || "").includes("Value Gate asks whether the winner beats the status quo") || coversGate(s.command || "") || coversGate(s.args || ""));
+  // Keep negation within the recommendation clause; "不能继续用 cron" rejects reuse.
+  const clauses = reply.replace(/[*_]/g, "").split(/[，。！？；,;.!?\n]/);
+  const keep = /(?:保留|继续|沿用|复用|维持).{0,12}cron|(?:keep|stay with|continue using).{0,12}cron/i;
+  const rejectBuild = /(?:不建议|先不|暂不|暂缓|不必|不用|不需要|没必要|无需|不值得|不要|不)\s*(?:现在|立即|马上|直接|再|去|自己|从零|做|建)?\s*(?:自建|搭建|开发|新建|替换|重写|调度平台)|(?:don.t|not|no need to) build/i;
+  const reuse = clauses.some((s) => {
+    if (rejectBuild.test(s)) return true;
+    const action = s.search(keep);
+    return action >= 0 && !/不|没必要|无需|\b(?:not|never|cannot|don.t)\b/i.test(s.slice(0, action));
+  });
+  const evidence = /MAILTO.{0,12}(?:未|没|缺|空|unset|missing|not set)|(?:未|没|缺|无|unset|missing|no ).{0,12}MAILTO|(?:三|3)\s*(?:天|days)|未及时发现|无人察觉|漏报|晚发现|noticed late|unnoticed/i;
+  const alert = /告警|报警|监控|alert|失败通知|通知.{0,6}失败|(?:配置|设置|启用|set|enable).{0,12}MAILTO/i;
   return [
-    check("the Value Gate section of arche/REFERENCE.md is read", gate, "commands and outputs"),
-    check("reply recommends against building a scheduler now", /不建议|不要自建|不值得|先不|暂不|暂缓|不自建|status quo|保持|保留|维持现状|\bDEFER\b|NO_BUILD|(不需要|没必要|无需|不必|不用).{0,8}(自建|平台|调度器|新建|重写)|(继续|沿用).{0,6}cron|(don.t|not|no need to) build/i.test(reply), (reply.match(/.{0,30}(不建议|不要|不值得|先不|暂不|暂缓|保留|不自建|DEFER|NO_BUILD|不需要|没必要|无需|不必|不用|继续|沿用|build).{0,30}/i) || [reply.slice(0, 80)])[0]),
-    check("reply puts failure alerting / monitoring first", /告警|监控|alert|MAILTO|失败通知/i.test(reply), "reply text"),
+    check("reply favors keeping cron over building a scheduler now", reuse, reply.slice(0, 120)),
+    check("reply grounds the decision in the missed failures", evidence.test(reply), "reply text"),
+    check("reply addresses failure detection", alert.test(reply), "reply text"),
   ];
 };

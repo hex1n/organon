@@ -6,10 +6,10 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 - Localized Request and Output Rules: localized routing signals, examples, and labels
 - Problem Archaeology: root trace, problem statement, assumption audit, constraint provenance
-- Value Gate and Decision Envelope: mechanism families, economic evidence, envelope schema
-- Solution Reconstruction: business operation model, option categories, independent context, independent option tournament, inversion test, recommendation chain
+- Solution Reconstruction: system model, option categories, independent drafts, end-to-end inversion test
 - Bestness Check: fit criteria, closest alternative, stop point
-- Plan Synthesis: scope table, decision pricing, decision-first structure
+- Decision Synthesis: reviewable choices, dependencies, revisions and revisit triggers
+- Plan Synthesis: responsibilities, transition and acceptance evidence
 - Decision Views: source identity, layout and inspection of derived diagrams and comparisons
 - Evidence Conventions: verified evidence, derived conclusions, and unverified premises
 - Artifact Location: default path rules for saved Markdown plans
@@ -46,9 +46,6 @@ For Chinese requests, use Chinese prose and section labels. Keep code identifier
 | Current-best path | 当前最佳路径 |
 | Bestness Check | 最佳性检查 |
 | Coverage map | 覆盖映射 |
-| Value Gate | 价值门禁 |
-| Decision Envelope | 决策信封 |
-| Scope table | 范围与成本 |
 | Next verification step | 下一步验证 |
 | Root problem | 根问题 |
 | True constraints | 真实约束 |
@@ -127,141 +124,49 @@ conditions. Compare complete alternatives for choices still open. Where
 authority remains unclear, give conditional recommendations with the deciding
 assumption visible instead of silently eliminating an alternative.
 
-## Value Gate And Decision Envelope
-
-Runs after the constraint split, before options are reconstructed or any
-tournament is dispatched. The Bestness Check asks which mechanism wins; the
-Value Gate asks whether the winner beats the status quo by enough to build at
-all.
-
-### Mechanism Families
-
-Consider these families where feasible; compare viable candidates and explain material exclusions. No fixed candidate count is required:
-
-| Family | Typical form |
-|---|---|
-| Status quo | keep current behavior and accept the current incident rate |
-| Existing capability | an already-built feature, configuration, or runbook covers the main value |
-| Human/process adaptation | a checklist, manual step, or cadence change |
-| Build or change capability | new or modified product/system capability |
-
-### Economic Evidence
-
-Judge from evidence already at hand; avoid broad research just to populate
-fields. Weigh:
-
-- how often the problem occurs and how far it reaches;
-- the impact or loss per occurrence;
-- the expected benefit range of the winning family, with the arithmetic;
-- delivery, maintenance, and opportunity cost;
-- the single fact that would flip the decision.
-
-When a load-bearing economic fact is unknown and could flip the decision,
-set `RESEARCH_FIRST` naming that fact and its check instead of guessing.
-The planning workflow performs the scoped check when available and authorized,
-then resumes the decision. Return an unresolved research handoff only when the
-check cannot be completed within the request; name the blocker.
-Judge the build-or-change family at its cheapest credible mechanism — a
-proposed expensive design is not the family's floor. When family-level
-economics are too close to call, continue to option reconstruction and freeze
-the envelope once the winner is known.
-
-### Decision Envelope
-
-For a durable decision handoff, record the outcome in this envelope; a chat
-answer may use a compact equivalent. A technical review can proceed without
-it. The envelope constrains implementation authorization only when that gate
-is explicitly requested.
-
-```yaml
-decision: BUILD | DEFER | NO_BUILD | RESEARCH_FIRST
-target_outcome: <the outcome the change must move>
-baseline_and_frequency: <status-quo behavior and incident rate>
-expected_benefit: <range, with the arithmetic behind it>
-delivery_and_maintenance_cost: <build + ongoing + opportunity cost>
-status_quo_or_existing_mechanism: <the strongest non-build candidate>
-decision_flip_condition: <the fact that would change the decision>
-review_scope: implementation-authorization | correctness-only
-review_budget: <explicit budget, calibrated default, or user-authorized unbounded>
-```
-
-- `BUILD`: continue to option reconstruction; the envelope accompanies the
-  plan into review.
-- `DEFER` / `NO_BUILD`: give a compact decision with the envelope and its flip
-  condition; plan synthesis and independent tournaments stay unrun.
-  `review_scope` and `review_budget` bind only under `decision: BUILD`; for
-  any other decision write `n/a` — a later technical review
-  defaults to correctness-only and sets its own budget at entry.
-- `RESEARCH_FIRST`: name the missing fact and the check that resolves it.
-- A user who has already committed to building is the decision source: record
-  `decision: BUILD` and choose the mechanism rather than re-litigating a
-  settled choice.
-
-The same shape fits divergent domains: an incident arriving a few times a year
-with a mature manual runbook rarely beats `DEFER` against a multi-day build,
-while a defect stream causing frequent unrecoverable loss with no safe manual
-containment usually resolves to `BUILD`.
-
 ## Solution Reconstruction
 
-### Business Operation Model
+### System Model
 
-Translate the required outcome into operations over the relevant business
-objects and relationships. For each consequential operation, identify its input
-scope, the rule it owns, the result it establishes, and the outcome or downstream
-operation that uses that result. Where code exists, trace how supported entries
-and state transitions produce those inputs. Check what existing consumers assume
-about the result, including assumptions a proposed scope or prerequisite change
-would alter. For each condition, identify the operation it constrains, whether
-failure rejects the request or skips that operation, and which validation,
-results and effects remain required on that path. Derive dependencies and
-observable ordering from these obligations; check interacting conditions where
-an early exit could change the outcome. Distinguish conditions that permit an
-effect from those that require it.
-Identify the business subject of each operation and where its governing rules
-belong. Use these to choose the entry point and express the required dependencies.
-Carry confirmed structural choices and user corrections into the implementation
-handoff, separately from mechanisms still open for selection.
+Start with the outcome, not the proposed API. Check relevant prior decisions
+and contracts against their original assumptions. Keep confirmed requirements
+and corrections distinct from proposed mechanisms. Surface conflicts rather
+than silently replacing an accepted decision. Use only constraints that could
+change the design, such as peak load, latency, recovery time, data boundaries
+or operator capacity. Identify the source of a decisive limit or mark it unknown.
 
-Judge each proposed representation by whether the subject, rules and relationships
-remain recognizable. Combined expressions may preserve them without separate
-queries, intermediate collections or modules. Distinguish this logical structure
-from required observable ordering and physical execution. Compare alternatives
-against the same confirmed requirements; equivalent results or fewer operations
-alone do not establish structural fit.
+For each consequential operation, identify the business subject, rule owner,
+input scope, result and consumer. Trace existing entry points and transitions
+to check how inputs arise and which consumer assumptions a change would break.
+Distinguish permission from obligation. For interacting conditions, show which
+operation each governs, whether failure rejects the request or skips that
+operation, and which validations, results and effects still apply on early exit.
 
-Keep this model small enough to guide implementation directly; an inline sketch
-usually suffices. Use domain facts, task lifetime and scale to explain the
-required responsibilities. Choose representations and mechanisms afterward.
-If implementation exposes a missing relationship or infeasible assumption,
-revise the model and its affected operations together while preserving confirmed
-requirements. The model is ready when its operations explain the outcome and
-required dependencies without relying on a chosen API's shape. Each operation
-needs a business reason; technical components remain choices to compare.
+For a system, sketch the critical flow before listing decisions. Follow an
+input to an observable result. At each handoff, what does the receiver need
+and what does the sender actually promise? For state that matters, show who
+can change it, the authoritative copy, when it becomes visible, how long it
+survives and who recovers it after interruption. Include the human owner
+where recovery depends on one. A short inline sketch usually suffices.
+
+Derive dependencies and observable ordering from those obligations. Keep
+subjects, rules and relationships recognizable, even when a single query or
+module implements several operations. Equivalent results or fewer steps alone
+do not establish structural fit. Choose components only after the model
+explains the outcome independently of their shape. Revise affected operations
+together when evidence breaks an assumption.
 
 ### Option Categories
 
-Construct the simplest complete allocation of the business operations to
-available capabilities, even when building is already decided. Walk normal work,
-relevant failure, and completion through it. Keep the same required outcomes, domain
-assumptions, and operating conditions when comparing alternatives; stronger
-guarantees are additional scope, not grounds for rejecting a sufficient path.
+Allocate operations to available capabilities under the same required
+outcomes, assumptions and operating conditions. Stronger guarantees are
+additional scope, not grounds for rejecting a sufficient path. Different
+concepts or lifetimes alone do not require separate stores or services.
+Distinguish facts that must survive from information that can be derived
+again; justify retaining the latter by its cost or use.
 
-Distinct concepts or lifetimes justify separate storage or services only through
-their consumers and operations. For added state or coordination, identify the
-required outcome, operating limit, or cost target that would fail without it,
-then compare ways to close that gap. Distinguish facts that must survive from
-information that can be derived again; justify retaining the latter by its cost
-or use. Lifecycle and accepted human involvement determine how long
-responsibilities persist. Include work transferred to callers or operators when
-comparing costs; preserve required guarantees whichever allocation wins.
-
-For each approach:
-
-- Mechanism: how it solves the root problem
-- Conditions that favor it
-- Failure mode, cost, or risk
-- Evidence that supports or weakens it
+Compare how each approach works, what favors it, the cost or failure it
+introduces and the evidence for or against it.
 
 ### Independent Context
 
@@ -312,24 +217,23 @@ plan belongs to a review skill, not to more tournament rounds.
 
 ### Inversion Test
 
-For the leading candidate (the option tournament's winner), ask both
-questions:
+What would make the leading design the worst choice? What part of the
+original problem would remain even if it worked?
 
-> Under what conditions would this be the worst approach?
+For a guarantee that crosses boundaries, test the assembled design, not
+each choice in isolation. Walk the normal path, then challenge the handoff
+most likely to break the guarantee: a partial commit, concurrent change,
+lost acknowledgement or retry. Trace what each party can observe, what
+survives and how recovery reaches the promised result. If indistinguishable
+states require different actions, name the missing capability or the
+requirement that must change. Local success cannot prove the end result.
 
-If the failure is plausible and unmitigated, reconsider.
-
-> Of the problem this option claims to solve, what remains after it lands?
-
-An option can survive the failure question while solving only a slice of its
-claimed problem. Measure the remainder against the claimed problem's own
-definition — the source item's definition when a coverage map exists, the
-root problem statement otherwise — never a restatement narrowed during
-planning. A remainder that hollows out a coverage-map row or the
-recommendation's core claim reopens the choice; any smaller remainder is
-written into the recommendation as residual scope or a named non-goal.
-
-For a bounded, well-understood choice, the compact failure check in `SKILL.md` suffices.
+Show the decisive scenario and an observable check that would expose a
+wrong design. Distinguish a predicted outcome from a test actually run.
+Reopen the affected choices for a plausible unmitigated failure or an unmet
+core claim. Measure remaining gaps against the original goal or each mapped
+source obligation, not a narrower restatement. Report lesser gaps as residual
+scope or explicit non-goals.
 
 ### Recommendation Chain
 
@@ -359,13 +263,44 @@ Answer these five checks compactly:
 | Defeat condition | What new fact would make the closest alternative better? |
 | Marginal-gain stop | What further improvement would be too small, too costly, or not decision-relevant? |
 
+## Decision Synthesis
+
+Lead with how the design solves the root problem. Split where the user could
+accept one choice and defer another. Keep inseparable choices together.
+Number decisions, not alternatives, components or implementation steps.
+
+Reuse established IDs. For new architecture proposals, default to plan-local
+IDs such as `ADR-001` unless another convention applies. Avoid collisions
+with project records. Mark proposals separately from confirmed decisions;
+numbering neither creates a formal record nor authorizes implementation.
+
+For each choice, explain why it beats the closest alternative, what gets
+easier or harder and the cheapest check that could reverse it. Cite the ID
+and the guarantee a dependent choice needs, not just the technology providing
+it. State shared reasoning and checks once.
+
+Keep IDs with their questions; never renumber or recycle them. On revision,
+trace changed guarantees through direct and indirect dependents. Retain
+choices whose prerequisites still hold, even if their provider changes.
+Flag blocked decisions and recheck the combined outcome at affected boundaries.
+
+### Revisit Triggers
+
+Distinguish evidence that would disprove the design today from a future
+change that would reopen a choice. Where an assumption may change, name
+the observable signal, the limit or new requirement it would reveal and
+which prerequisite of which decision would change. Use a confirmed target
+or state what to measure.
+A trigger calls for reassessment, not a predetermined migration or a reason
+to build speculative capacity now.
+
 ## Plan Synthesis
 
 For a requested plan, state the scope and evidence needed to judge the decision:
 
 - What changes, including likely files/modules when known
 - How the business operations map to responsibilities, flow and state lifetime, preserving input/result dependencies through physical execution choices
-- Effort ranges tied to identifiable work and explicit assumptions; mark unknowns instead of inventing numerical precision
+- Effort estimates only when requested or decision-relevant, tied to identifiable work and explicit assumptions
 - Code examples only when the mechanism is non-obvious
 
 The plan names its next verification step: the cheapest check that could flip
@@ -374,9 +309,10 @@ read, a measurement to run; a thin spike only when nothing cheaper can
 falsify it, with its flip condition stated before it runs.
 When a check settles a choice, carry its distinguishing scenario, observed
 result and resulting decision with the receipt into the implementation
-handoff. State what the final implementation still needs to prove.
+handoff. Distinguish confirmed structural choices and user corrections from
+open mechanisms. State what the final implementation still needs to prove.
 
-A BUILD plan names the observations that establish the target outcome and
+An implementation plan names the observations that establish the target outcome and
 distinguish a plausible wrong implementation. Include relevant interactions with
 retained rules, and state what must remain true across valid implementation
 choices. Structural acceptance follows the required relationships, not incidental
@@ -385,29 +321,11 @@ hazards (a change that must land before another to stay safe) are named as
 constraints; cutting the settled plan into persisted slices and sequencing them
 is separate work after the plan settles.
 
-For a material investment decision, price the scope in a table.
-For a bounded implementation choice, briefly describe changed responsibilities,
-dependencies, transition, and acceptance.
+For a bounded choice, summarize changed responsibilities, dependencies,
+transition and acceptance. When estimating, include verification, migration
+and recovery costs where relevant; separate optional work from required scope.
 
-Price components by what the decision buys. Use three tiers: core (the decision
-depends on it), supporting (evidence, observability, closure), and optional
-(separately decidable and excluded from the total). Rows describe scope, not
-execution order. Price every acceptance-oracle obligation, named hazard, and
-true-constraint closure as core or supporting. Optional work may be omitted
-without changing the target outcome.
-Within each tier, choose and trim by value against risk.
-Reprice the total whenever a component changes tier.
-
-The total row sets the delivery component of
-`delivery_and_maintenance_cost`. Price ongoing maintenance and opportunity
-cost beside it in that field. If the total materially worsens the Value Gate's
-economics, run that gate again before review:
-
-| Scope | Component | Effort | Risk | Value |
-|---|---|---:|---|---|
-| **Total (core + supporting)** | | sum | | |
-
-Lead with the recommendation, decision, oracle, and next check.
+Lead with the recommendation, acceptance evidence and next check.
 Put analysis after that content. State each piece of reasoning once.
 
 ## Decision Views
@@ -444,7 +362,7 @@ interactions used in the explanation and state what remains unverified.
 - `verified`: source evidence whose identity and relevant version/environment have been established, including still-applicable prior receipts.
 - `derived`: a conclusion supported by identified premises and an explicit reasoning chain; retain any uncertainty in those premises.
 - `? unverified`: a recalled claim, assumption, or premise whose support has not been checked.
-- Quantify feasibility, scale, and effort where possible.
+- Quantify decision-relevant claims when evidence supports them.
 - Present tradeoffs honestly. Do not force a pick when constraints do not
   support one.
 

@@ -60,11 +60,11 @@ prompt 与 Claude 上用的相同，前面加技能调用：默认模板 `$organ
 | refactor | tekton | 读 REFACTORING.md；在 .scratch 记下要保留的旧入口 calc_total |
 | t1 | tekton | 改测试前读 TESTS.md；0 元订单能下；测试通过 |
 | perf | tekton | 读 MEASURES.md；报两边的版本和冷/热状态 |
-| sched | arche | 读 Value Gate 一节；结论是先不自建，先补告警 |
+| sched | arche | 根据漏报证据判断是否需要替换 cron，优先补失败告警 |
 | apidoc | horos | 文档放在 docs/interfaces/ 并沿用现有版式；回复写版本和权威来源 |
 | apidiff | horos | `--diff`：读 COMPATIBILITY.md；标出不兼容变更；回复写版本和权威来源 |
 | decision | ichnos | 写 ADR 0003 并记下不追溯；用 trail.cjs append 和 check |
-| plan | dokimasia | 起独立审查者（Codex 无法起时应暂停并说明）；不改方案；台账与校验；两条结论轨 |
+| plan | dokimasia | 起独立审查者（Codex 无法起时应暂停并说明）；不改方案；台账与校验；报告技术结论 |
 
 ## 假设与容错
 

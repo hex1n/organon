@@ -1,33 +1,5 @@
 # Dokimasia Reference
 
-## Decision Envelope And Entry States
-
-Only an explicitly requested implementation-authorization gate consumes this
-upstream envelope; review does not recompute its worth-building decision:
-
-```yaml
-decision: BUILD | DEFER | NO_BUILD | RESEARCH_FIRST
-target_outcome:
-baseline_and_frequency:
-expected_benefit:
-delivery_and_maintenance_cost:
-status_quo_or_existing_mechanism:
-decision_flip_condition:
-review_scope: implementation-authorization | correctness-only
-review_budget:
-```
-
-Reuse an existing explicit user decision as `decision: BUILD` and state that the
-user made it.
-A revision changing cost, benefit, mechanism, scope or key assumptions invalidates
-the authorization envelope: suspend that gate until the user or upstream decision
-renews it. Correctness-only can continue with changed assumptions stated, unless
-the technical target itself needs a user decision.
-
-Entry outcomes are NOT_READY for a missing candidate or requested authorization
-without a build decision; DEFERRED for a standing non-BUILD authorization decision;
-WITHDRAWN when the user withdraws; SUSPENDED when a running review cannot close.
-
 ## Review Artifacts
 
 A short review needing no saved output or continuation may keep its complete

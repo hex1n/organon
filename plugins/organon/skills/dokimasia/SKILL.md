@@ -15,18 +15,16 @@ An explicit request to revise or review until passing selects
 `review-and-revise` and authorizes edits only to that candidate. Product
 implementation remains outside this skill.
 
-## Entry Gate
+## Review scope
 
-Default to `review_scope: correctness-only`. Record any upstream investment
-decision as context; its absence or a non-BUILD decision does not block technical
-review or require confirmation. Technical GO grants no implementation authority.
+Review the candidate against the requested outcome and constraints. If the
+candidate is missing, ask for it. A technical review needs no investment
+decision. Assess costs or benefits when requested or when the design relies
+on them. Preserve user decisions, including a decision to defer implementation.
 
-Use `implementation-authorization` scope only when explicitly requested. Consume
-the existing upstream BUILD decision or the user's explicit decision to build;
-ask only for a missing user-owned decision. Without it, report NOT_READY, or
-DEFERRED for a standing non-BUILD decision. Read
-[the decision envelope and entry states](REFERENCE.md#decision-envelope-and-entry-states)
-for that branch. If no candidate exists, obtain one before review.
+If asked whether work can proceed, distinguish technical readiness from
+the user's actual authorization for this revision and scope. Report missing
+approval separately. Neither a plan nor technical GO grants permission to act.
 
 ## Exact Gate
 
@@ -34,7 +32,7 @@ Before dispatch, freeze:
 
 - candidate and content hash; original request, intended outcome, confirmed
   choices, and versions or recoverable snapshots of material authority sources;
-- mode, scope, constraints, any applicable upstream decision, and rubric;
+- mode, scope, constraints and rubric;
 - author identity, depth and its basis, required reviewers and their independence
   classes; at full depth, the reviewer assigned the release walk;
 - resolved budget and a ledger for attempts, results, validations and dispositions.
@@ -149,8 +147,7 @@ changing the candidate. For authorized revisions, read
 ### Close or continue
 
 Suspend for an unavailable required reviewer, unresolved disagreement, exhausted
-budget, required user input, or an invalidated implementation-authorization
-envelope.
+budget or a missing user decision needed to judge the candidate.
 
 Before reporting GO, run `node <skill>/scripts/validate-review-ledger.cjs <ledger>`
 when Node is available.
@@ -159,19 +156,12 @@ Every delivery includes the exact final revision and the revision each reviewer
 last read, reviewers and independence,
 rounds and per-round model/cost, complete findings and parent validations,
 dispositions, remaining gaps and next action. Choose chat or saved records under
-[Review Artifacts](REFERENCE.md#review-artifacts). Report both closed-vocabulary
-tracks, with prose qualifications kept separate:
+[Review Artifacts](REFERENCE.md#review-artifacts). Report one technical verdict:
 
 ```text
 technical_verdict: GO | NO_GO | SUSPENDED | NONE
-implementation_decision: BUILD | DEFER | NO_BUILD | UNCHANGED
 ```
 
-Only this delivery track writes `NO_GO`; reviewer returns and the ledger keep
-the reviewer vocabulary's `NO-GO`.
-
-Correctness-only always uses `UNCHANGED`, naming the standing decision or its
-absence. Authorization scope reports only a still-valid frozen decision; after
-invalidation use `UNCHANGED` and leave that gate unpassed pending renewal.
-`NONE` means review was not entered (NOT_READY or DEFERRED) or was WITHDRAWN.
-Budget exhaustion, deferral and withdrawal never establish technical GO.
+Use `NO_GO` for delivery; reviewer returns and the ledger keep `NO-GO`.
+Use `NONE` only when review never started or the user withdrew the request;
+state why. Budget exhaustion during review means `SUSPENDED`, never GO.

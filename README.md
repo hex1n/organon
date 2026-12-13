@@ -105,8 +105,10 @@ look when extending it.
 
 - **First-principles reasoning:** separate true constraints from conventions and unverified assumptions, then work from the root problem.
 - **Five Whys (Toyota):** for a single solution-shaped ask; a system traces its business, technical, historical, and operational roots instead.
-- **Value Gate:** the status quo is the baseline against existing capability, process adaptation, and system change, so design starts only when building is worth it.
-- **Option tournament and inversion (Jacobi, popularized by Munger):** compare fundamentally different mechanisms, then ask when the winner would be the worst approach and what remains unsolved after it lands.
+- **Open choices:** preserve confirmed goals. Compare reuse, process changes and the simplest sufficient design; include the status quo only when change itself is optional.
+- **System model:** derive responsibilities, state ownership and handoff guarantees from the outcome before selecting components.
+- **Option tournament and inversion (Jacobi, popularized by Munger):** compare mechanisms. Even outside a tournament, test cross-component guarantees against failure and recovery, and identify what remains unsolved.
+- **Decision changes:** track dependencies by the guarantees each choice needs. Distinguish evidence against today's design from future changes that warrant revisiting it.
 - **Pre-registration (experimental science) with an explicit stopping rule (Simon's satisficing):** the Bestness Check writes down fit criteria, closest alternative, defeat condition, and marginal-gain stop before recommending.
 
 ### `diairesis`
@@ -121,7 +123,7 @@ look when extending it.
 - **Fail-closed gating (safety engineering):** the exact gate refuses on anything missing or unreconciled; there is no approximate pass.
 - **Consequence-based severity:** fixed by consequence, never by review cost.
 - **Perspective-based reading (Basili):** at full depth one reviewer walks the candidate as the operator on call, the single perspective an A/B trial found worth its cost.
-- **Decision Envelope:** the technical verdict stays separate from the value decision, which review never recomputes.
+- **Review boundary:** one technical verdict for the exact revision. A passing review does not authorize implementation.
 
 ### `historia`
 
