@@ -29,15 +29,52 @@ function documents(folder) {
 }
 
 function catTarget(command, files) {
-  const text = command?.trim() ?? "";
+  if (typeof command !== "string") return undefined;
+  const text = command.trim();
   const inner = /^(?:\/[^ ]+\/)?(?:zsh|bash|sh) -l?c (['"])(.*)\1$/.exec(text)?.[2] ?? text;
   return files.find(f => [f, "'" + f + "'", '"' + f + '"'].some(arg => inner === "cat " + arg));
+}
+
+// Validate wire events before the summary parser drops events or merges item IDs.
+// Its broad kind heuristics cannot authorize an operation.
+function allowedCodexEvent(event, files) {
+  if (event.msg || event.data) return false;
+  switch (event.type) {
+    case "thread.started":
+    case "turn.started":
+    case "turn.completed":
+    case "turn.failed":
+      return !event.item;
+    case "error":
+      return !event.item && typeof event.message === "string";
+    case "item.started":
+    case "item.updated":
+    case "item.completed": {
+      const item = event.item;
+      if (item?.type === "command_execution") return Boolean(catTarget(item.command, files));
+      // Codex emits nonfatal startup diagnostics before turn.started.
+      if (item?.type === "error") return event.type === "item.completed" && typeof item.message === "string";
+      return ["agent_message", "assistant_message", "message", "reasoning", "todo_list", "plan_update"].includes(item?.type);
+    }
+    default:
+      return false;
+  }
 }
 
 // The Read tool can prefix each line with its number. Keep the entire ordered body.
 function normalize(text) {
   return text.replaceAll("\r\n", "\n").replace(/^[ \t]*\d+[→\t]/gm, "")
     .split("\n").map(line => line.trim()).filter(Boolean).join("\n");
+}
+
+// Never use merged steps for evidence: the parser retains output and exit codes across updates.
+function completedSkillRead(event, file, body) {
+  const item = event.item;
+  if (event.type !== "item.completed" || item?.type !== "command_execution") return false;
+  if (item.status !== undefined && item.status !== "completed") return false;
+  if ((item.exit_code ?? item.exitCode) !== 0 || catTarget(item.command, [file]) !== file) return false;
+  const output = item.aggregated_output ?? item.aggregatedOutput ?? item.formatted_output ?? item.output ?? item.stdout;
+  return typeof output === "string" && normalize(output).includes(body);
 }
 
 // A successful CLI exit or a mention of a skill is not load evidence.
@@ -50,17 +87,12 @@ function extract(runtime, skill, folder, events) {
   const observations = new Set();
   const lines = events.split(/\r?\n/).filter(s => s.trim()).map(s => JSON.parse(s));
   if (runtime === "codex") {
+    unexpected = lines.some(event => !allowedCodexEvent(event, files));
+    loaded = lines.some(event => completedSkillRead(event, file, body));
     const run = parse(events);
     answer = run.final;
     complete = lines.at(-1)?.type === "turn.completed" && !run.turnFailed && !run.parseErrors;
-    for (const step of run.steps) {
-      observations.add(step.type);
-      if (["file_change", "subagent", "tool", "web_search"].includes(step.kind)) unexpected = true;
-      if (step.kind !== "command") continue;
-      const target = catTarget(step.command, files);
-      if (!target) unexpected = true;
-      if (step.exitCode === 0 && target === file && normalize(step.output ?? "").includes(body)) loaded = true;
-    }
+    for (const step of run.steps) observations.add(step.type);
   } else {
     const reads = new Set();
     let plugin = false;

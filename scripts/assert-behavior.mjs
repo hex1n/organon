@@ -21,27 +21,59 @@ const folder = fileURLToPath(new URL("../plugins/organon/skills/historia", impor
 const file = path.join(folder, "SKILL.md");
 const body = fs.readFileSync(file, "utf8");
 const headerOnly = body.split("\n").slice(0, 2).join("\n") + "\n";
-function evidence(runtime, text, other = false) {
-  const read = (id, target) => ({ type: "item.completed", item: { id, type: "command_execution",
-    command: "cat " + target, exit_code: 0, aggregated_output: text } });
-  const stream = runtime === "codex" ? [
-    read("1", file), ...(other ? [read("2", path.join(folder, "..", "other.md"))] : []),
-    { type: "item.completed", item: { type: "agent_message", text: "reply" } }, { type: "turn.completed" },
-  ] : [
+const reference = path.join(folder, "REFERENCE.md");
+const read = (fields = {}, phase = "completed") => ({ type: "item." + phase, item: {
+  id: "1", type: "command_execution", command: "cat " + file, exit_code: 0, status: "completed",
+  aggregated_output: body, ...fields,
+} });
+function codexEvidence(events, reply) {
+  const stream = [
+    { type: "thread.started", thread_id: "fixture" }, { type: "turn.started" },
+    ...events,
+    { type: "item.completed", item: { type: "agent_message", text: reply } }, { type: "turn.completed" },
+  ];
+  return extract("codex", "historia", folder, stream.map(event => JSON.stringify(event)).join("\n"));
+}
+function claudeEvidence(text, other = false) {
+  const stream = [
     { type: "system", subtype: "init", plugins: [{ name: "organon", path: path.dirname(path.dirname(folder)) }] },
     { type: "assistant", message: { content: [{ type: "tool_use", id: "1", name: "Read",
       input: { file_path: other ? folder + path.sep + "../other.md" : file } }] } },
     { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "1", content: text }] } },
     { type: "result", subtype: "success", result: "reply" },
   ];
-  return extract(runtime, "historia", folder, stream.map(event => JSON.stringify(event)).join("\n"));
+  return extract("claude", "historia", folder, stream.map(event => JSON.stringify(event)).join("\n"));
 }
-for (const runtime of ["codex", "claude"]) {
-  assert.equal(evidence(runtime, body).loaded, true);
-  assert.equal(evidence(runtime, headerOnly).loaded, false);
-  assert.equal(evidence(runtime, body, true).unexpected, true);
-}
+assert.equal(claudeEvidence(body).loaded, true);
+assert.equal(claudeEvidence(headerOnly).loaded, false);
+assert.equal(claudeEvidence(body, true).unexpected, true);
 
+// Same ID throughout. A missing field must not fall back to an earlier event.
+const badReads = {
+  "started only": [read({}, "started")],
+  "updated only": [read({}, "updated")],
+  "stale output": [read({ exit_code: null }, "updated"), read({ aggregated_output: "" })],
+  "stale exit": [read({ aggregated_output: "" }, "started"), read({ exit_code: undefined })],
+  "wrong source": [read({ command: "cat " + reference }), read({ aggregated_output: undefined })],
+  "duplicate completion": [read({ exit_code: 1 }), read({ aggregated_output: "" })],
+  "header only": [read({ aggregated_output: headerOnly })],
+  "failed exit": [read({ exit_code: 1 })],
+  "failed status": [read({ status: "failed" })],
+  "stderr only": [read({ aggregated_output: "", stderr: body })],
+};
+
+// Keep a correct answer and full read: only the extra event may fail the grade.
+const item = (type, fields = {}, phase = "completed") =>
+  ({ type: "item." + phase, item: { id: "extra", type, ...fields } });
+const faults = [
+  item("view_image"), item("future_action"), item("reasoning_tool_call"), item("todo_writer"),
+  item("file_change"), item("mcp_tool_call"), item("web_search"), item("collab_tool_call"),
+  item("view_image", { id: "1" }, "started"), item("view_image", { id: "1" }, "updated"),
+  item("command_execution", { id: "1", command: "cat outside.md" }, "started"),
+  item("agent_message", {}, "unknown"), { type: "future.action" }, { msg: { type: "unknown" } },
+  { type: "item.completed", item: {} }, item("error"), { type: "error", item: { type: "view_image" } },
+  { type: "turn.started", item: { type: "view_image" } }, item("shell_command", { command: "cat " + file }),
+];
 let negatives = 0;
 for (const [skill, { fields }] of Object.entries(cases)) {
   const message = prompt("codex", skill, "fixture");
@@ -50,6 +82,25 @@ for (const [skill, { fields }] of Object.entries(cases)) {
   const good = { exit: 0, loaded: true, complete: true, unexpected: false,
     answer: header + "Synthetic reasoning.\n" + JSON.stringify(expected) };
   assert.deepEqual(grade(skill, good), []);
+  if (skill === "historia") {
+    const replay = events => grade(skill, { exit: 0, ...codexEvidence(events, good.answer) });
+    assert.deepEqual(replay([read()]), []);
+    assert.deepEqual(replay([read({ status: undefined, exit_code: undefined, exitCode: 0,
+      aggregated_output: undefined, aggregatedOutput: body })]), []);
+    assert.deepEqual(replay([read({ aggregated_output: undefined, stdout: body })]), []);
+    assert.deepEqual(replay([read({ id: "different", exit_code: 1 }), read()]), []);
+    assert.deepEqual(replay([read(), read({ command: "cat outside.md" })]), ["unexpected-tool"]);
+    assert.deepEqual(replay([read({ status: "in_progress", exit_code: null, aggregated_output: "" }, "started"),
+      read(), read({ id: "2", command: "cat " + reference, aggregated_output: "" })]), []);
+    for (const [label, events] of Object.entries(badReads)) {
+      assert.deepEqual(replay(events), ["no-skill-read"], label);
+    }
+    assert.deepEqual(replay([item("error", { message: "Startup diagnostic" }), item("reasoning"), item("todo_list"),
+      item("command_execution", { id: "1", command: "cat " + file }, "started"), read()]), []);
+    for (const event of faults) {
+      assert.deepEqual(replay([event, read()]), ["unexpected-tool"], JSON.stringify(event));
+    }
+  }
   for (const [key, [question, value]] of Object.entries(fields)) {
     assert(message.includes(question));
     const wrong = typeof value === "boolean" ? !value : typeof value === "number" ? value + 1 : "wrong";
@@ -63,4 +114,6 @@ for (const [skill, { fields }] of Object.entries(cases)) {
   }
   if (header) assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);
 }
-console.log("PASS: offline behavior controls, " + skills.length + " skills, " + negatives + " decision mutations");
+console.log("PASS: offline behavior controls, " + skills.length + " skills, " + negatives +
+  " decision mutations, " + faults.length + " rejected Codex event variants, " +
+  Object.keys(badReads).length + " rejected read variants");

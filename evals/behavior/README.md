@@ -9,6 +9,11 @@ The runner sends the questions, not the expected values, to both runtimes.
 From the repository root, run `node scripts/assert-behavior.mjs` or `node scripts/gate.mjs`.
 These commands do not call models. They check skill coverage, stream handling and the decision oracles.
 Each field must detect an incorrect value. A missing or partial skill read cannot pass.
+The probe checks each Codex event before combining updates for the same item.
+Unknown event types, item types or phases fail the trial, even with a correct answer.
+Startup diagnostics do not prove failure or success. A completed turn and full skill read are still required.
+For Codex, one completed command must show the exact `SKILL.md` path, exit code 0 and the full text.
+The probe does not combine fields from different events or use a separate stderr field as evidence.
 
 ## Live checks
 
