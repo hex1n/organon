@@ -15,6 +15,26 @@ Startup diagnostics do not prove failure or success. A completed turn and full s
 For Codex, one completed command must show the exact `SKILL.md` path, exit code 0 and the full text.
 The probe does not combine fields from different events or use a separate stderr field as evidence.
 
+### Organon 1.0 isolation rehearsal
+
+Run `node scripts/contract-trial-isolation.mjs` on a POSIX host with Node 24+
+and the [v0.9.0 commit](../../architecture/overview.md#推进与恢复) in local Git history.
+The script uses pinned Git blobs, not the current checkout or installed plugins.
+It checks the empty and release layouts for a Codex cache and a Claude Code
+marketplace. Each run uses a new temporary directory and a Node child with
+no inherited credentials. It never starts either agent.
+
+The owner verifies the file list and bytes before cleanup, including after
+the child receives SIGTERM. Two negative controls change a skill without
+changing its version and add an unexpected plugin link. On a real mismatch,
+inspect the reported directory before retrying. If the owner itself stops,
+check for its leftover directory in the system temporary folder. Do not
+delete paths of uncertain ownership.
+
+This is a filesystem check only. It does not establish live discovery,
+authorization, cross-runtime rollback or the [behavioral comparison](../../architecture/decisions/ADR-010.md).
+The live probes below use installed skills, not these temporary profiles.
+
 ## Live checks
 
 Use Node 24 or later on a POSIX host with both authenticated CLIs on PATH.
