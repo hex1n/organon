@@ -6,11 +6,19 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import protection from "./trial-protection.cjs";
+
+const { inventory, installedSnapshot, verifyExport, guardedRun } = protection;
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 1 || args[0] !== "--protect-installed")) {
+  throw new Error("Usage: node scripts/contract-trial-isolation.mjs [--protect-installed]");
+}
+assert.notEqual(process.platform, "win32", "This offline rehearsal requires POSIX signals");
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
+const parentDir = protection.temporaryParent(repo, args.length > 0);
 const release = "00db8d61e36d36265a26de5858039676640afe6a"; // v0.9.0
 const git = (...args) => execFileSync("git", ["--no-replace-objects", ...args], { cwd: repo });
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -26,7 +34,7 @@ assert.equal(names.filter(name => /^skills\/[^/]+\/SKILL\.md$/u.test(name)).leng
 // The plan is also the allowlist for teardown. Never recursively remove a
 // workspace or follow a link left in it. A partial setup stays for inspection.
 function profile(runtime, arm) {
-  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "organon-" + runtime + "-" + arm + "-"));
+  const root = fs.mkdtempSync(path.join(parentDir, "organon-" + runtime + "-" + arm + "-"));
   const initial = fs.lstatSync(root, { bigint: true });
   const entries = new Map();
   function put(name, data = null) {
@@ -69,6 +77,7 @@ function profile(runtime, arm) {
     assert(!fs.existsSync(root));
   }
   try {
+    verifyExport(root);
     const plugin = runtime === "codex" ? "config/plugins/cache/organon/organon/0.9.0" : "marketplace/plugins/organon";
     for (const dir of ["config", "cache", "work", "out", path.dirname(plugin)]) {
       if (!entries.has(dir)) put(dir);
@@ -144,12 +153,96 @@ function challenge() {
   }
 }
 
-assert.notEqual(process.platform, "win32", "This offline rehearsal requires POSIX signals");
-for (const runtime of ["codex", "claude"]) {
-  for (const arm of ["bare", "release"]) {
-    for (const mode of ["normal", "interrupt"]) exercise(runtime, arm, mode);
+// Keep the simulated external rule inside our private profile. A retarget to
+// identical bytes and a chmod are both invisible to a content-only digest.
+function challengeProtection() {
+  const { root, close } = profile("control", "bare");
+  try {
+    const file = path.join(root, "config", "rule.md");
+    const twin = path.join(root, "config", "same.md");
+    const rule = path.join(root, "work", "AGENTS.md");
+    const hooks = path.join(root, "work", "hooks");
+    const marker = path.join(root, ".git");
+    const alias = path.join(root, "tmp-alias");
+    fs.symlinkSync("cache", alias);
+    assert.throws(() => protection.trialParent(alias, [path.join(root, "cache")]), /overlaps/u);
+    fs.unlinkSync(alias);
+    assert.equal(protection.trialParent(root, [path.join(root, "cache")]), root);
+    const payload = "private fixture content";
+    fs.writeFileSync(file, payload, { flag: "wx" });
+    fs.copyFileSync(file, twin, fs.constants.COPYFILE_EXCL);
+    fs.symlinkSync(file, rule);
+    const capture = () => inventory([["rule", rule, "file"], ["hooks", hooks]]);
+    const clean = guardedRun(capture, () => {});
+    assert.equal(clean.unchanged, true);
+    assert(!JSON.stringify(clean).includes(payload));
+    assert(!JSON.stringify(clean).includes(root));
+    function drift(key, change) {
+      assert.throws(() => guardedRun(capture, change),
+        error => error.code === "TRIAL_DRIFT" && error.changed.includes(key));
+    }
+    drift("rule/@target", () => fs.appendFileSync(file, "\n"));
+    fs.writeFileSync(file, payload);
+    const mode = fs.statSync(file).mode & 0o777;
+    drift("rule/@target", () => fs.chmodSync(file, mode ^ 0o100));
+    fs.chmodSync(file, mode);
+    drift("rule", () => {
+      fs.unlinkSync(rule);
+      fs.symlinkSync(twin, rule);
+    });
+    drift("hooks", () => {
+      fs.mkdirSync(hooks);
+      throw new Error("interrupted after write");
+    });
+    fs.rmdirSync(hooks);
+    fs.unlinkSync(rule);
+    fs.unlinkSync(twin);
+    fs.unlinkSync(file);
+
+    fs.writeFileSync(marker, "gitdir: ../shared\n", { flag: "wx" });
+    assert.throws(() => verifyExport(root), /discover Git metadata/u);
+    fs.unlinkSync(marker);
+    verifyExport(root);
+    close();
+  } catch (error) {
+    console.error("Protection control failed; inspect", root);
+    throw error;
   }
 }
-challenge();
-console.log("PASS: offline profiles, normal exit, interrupted child, drift and unexpected source controls");
-console.log("v0.9.0 plugin SHA-256:", digest);
+
+function rehearse() {
+  for (const runtime of ["codex", "claude"]) {
+    for (const arm of ["bare", "release"]) {
+      for (const mode of ["normal", "interrupt"]) exercise(runtime, arm, mode);
+    }
+  }
+  challenge();
+  challengeProtection();
+}
+
+function challengeRegistration() {
+  const header = '[marketplaces.organon]\nsource_type="local"\nsource="/fixture"\n' +
+    '[plugins."organon@organon"]\n';
+  const next = '  [plugins.other]\n  enabled = true\n';
+  const { codexRegistration, checkRegistration } = protection;
+  assert.throws(() => codexRegistration(header + next), /Cannot verify Codex/u);
+  assert.deepEqual(codexRegistration(header + "  enabled = false\n" + next), ["local", "/fixture", false]);
+
+  const source = fs.realpathSync(repo);
+  const registered = { source, codexMarket: ["local", source, true], claudeFlag: true,
+    claudeMarket: { source: "directory", path: path.dirname(source) } };
+  assert.throws(() => checkRegistration(registered), /Marketplace does not point/u);
+  registered.claudeMarket.path = source;
+  registered.installs = [{ scope: "user", version: "0.9.0", installPath: source }];
+  assert.throws(() => checkRegistration({ ...registered, claude: source }), /outside verified cache/u);
+}
+
+if (args.length) {
+  challengeRegistration();
+  const protected_manifest = guardedRun(() => installedSnapshot(repo), rehearse);
+  console.log(JSON.stringify({ release, digest, protected_manifest }));
+} else {
+  rehearse();
+  console.log("PASS: offline profiles, normal and interrupted exits, drift, link, mode and Git isolation controls");
+  console.log("v0.9.0 plugin SHA-256:", digest);
+}

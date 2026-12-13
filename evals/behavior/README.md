@@ -19,7 +19,7 @@ The probe does not combine fields from different events or use a separate stderr
 
 Run `node scripts/contract-trial-isolation.mjs` on a POSIX host with Node 24+
 and the [v0.9.0 commit](../../architecture/overview.md#推进与恢复) in local Git history.
-The script uses pinned Git blobs, not the current checkout or installed plugins.
+The default run exports pinned Git blobs to private directories outside any Git worktree.
 It checks the empty and release layouts for a Codex cache and a Claude Code
 marketplace. Each run uses a new temporary directory and a Node child with
 no inherited credentials. It never starts either agent.
@@ -30,6 +30,22 @@ changing its version and add an unexpected plugin link. On a real mismatch,
 inspect the reported directory before retrying. If the owner itself stops,
 check for its leftover directory in the system temporary folder. Do not
 delete paths of uncertain ownership.
+
+For the P1/P2 check on a configured machine, run
+`node scripts/contract-trial-isolation.mjs --protect-installed`. This opt-in
+mode requires Python 3.11+ (`python3` with `tomllib`) and reads the checkout, Git config and hooks, both runtimes' rule links and
+targets, hook settings, formatter entry, plugin registries and Organon caches.
+It requires both native user-level enablement flags in the standard layout.
+Both marketplaces must point to this checkout. The check requires one Codex
+cache version and one Claude user registration under the expected cache.
+It rejects unverified hooks paths, overlapping temporary roots and unexpected links. Keep the JSON manifest
+private. It records logical paths, types, modes, hashed locations, byte digests
+and the two flags, not file contents. Missing paths are part of the baseline.
+
+The check compares the two snapshots even if the child fails. Any difference
+stops the trial. Do not attribute a difference to the trial or to another user
+without evidence. Never automatically restore the live files. A clean comparison
+cannot exclude temporary changes between observations.
 
 This is a filesystem check only. It does not establish live discovery,
 authorization, cross-runtime rollback or the [behavioral comparison](../../architecture/decisions/ADR-010.md).
