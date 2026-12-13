@@ -17,6 +17,10 @@ Apply the behavioral-trial controls below when comparing outcomes.
 
 ## Behavioral trials
 
+For repeatable, read-only decision checks, run the [dual-runtime probes](evals/behavior/README.md).
+The repository gate checks their scoring offline. It does not start an agent.
+Use these probes for explicit invocation, not automatic discovery or implementation claims.
+
 Run trials under the instructions the skill meets in use: the global rules at
 the revision under test, and a consuming repository's instructions instead of
 this repository's. A Codex agent reads the installed rules copy as it stands

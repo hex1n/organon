@@ -40,8 +40,10 @@ The caller selects English prose. Do not apply English word limits to translated
 - Blank lines and new list items separate paragraphs. A wrapped line continues the current paragraph.
 - A vertical list starts new counts for its items. An inline colon does not end a sentence.
 - A period, question mark or exclamation mark before whitespace ends a sentence. Count a final fragment too.
-- Count whitespace tokens with a letter or number. Count a hyphenated term as one unit.
+- Count whitespace tokens with a letter or number. Use the inclusive Unicode 17.0 letter and number ranges in `rules.json`.
+  Count a hyphenated term as one unit.
 - Count simple inline code, paired double quotes, link labels and parenthetical text as one unit each.
+- Count each empty double-quoted pair as one literal. Check prose between separate literals.
 - Check visible link labels and parentheses for variants and semicolons. Exclude code, quoted literals and link destinations.
 - Skip initial YAML, ATX headings, pipe-prefixed rows, fenced code and the shared derived-view block.
 - Report an unclosed block at its opening line. Report prose findings at the first line of the paragraph or item.

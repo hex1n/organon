@@ -9,6 +9,8 @@ The [Organon gate](../../CONTROLLED-ENGLISH.md#mechanical-checks) uses the Node 
 From the repository root, run `node scripts/contract-controlled-english.mjs`.
 Use Node.js 24 or later and Python 3.9 or later. The command uses `python3` on Unix and `python` on Windows.
 Neither implementation needs a package install, network access or the other runtime for normal use.
+The separate Controlled English contract job runs on every push and pull request.
+It adds `--verify-unicode` to require a matching Unicode build and compare the generated table.
 
 ## Check a document
 
@@ -40,6 +42,11 @@ Treat an invalid configuration as a failed check, not as a clean document.
 ## Maintain the contract
 
 Label examples in [cases.json](cases.json) before changing the scanner.
+Use the same rule snapshot with both implementations. Version 1.0.1 requires `unicode` and `wordRanges`.
+Each pair gives inclusive code points in Unicode categories L or N.
+To reproduce the table, run `node tools/controlled-english/word-ranges.mjs` with a Unicode 17.0 build.
+The contract compares every range on matching builds. Other builds run the labeled cases against the pinned table.
+Do not regenerate ranges during checks of user documents.
 Each expected row starts with the rule and line. Append the count and limit, or the variant ID.
 The `real-arche` sample comes from the opening paragraph of `arche/SKILL.md`.
 Other inputs isolate individual profile boundaries, including the inline-colon discrepancy.
@@ -48,4 +55,6 @@ Review changes to the profile, cases and implementations together.
 For a new profile revision, update the version and the SHA-256 values in [manifest.json](manifest.json).
 Use exact file bytes with LF endings. Run the contract again.
 The manifest detects drift, not authenticity. Pin a reviewed source revision separately when copying the bundle.
+Distribute the bundle only after the contract passes for that exact commit.
+Consumers can update their pinned copies without a plugin release.
 Do not download rules at runtime.

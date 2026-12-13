@@ -1,0 +1,92 @@
+"use strict";
+
+// [neutral question, expected value]. Only the questions go to the agents.
+module.exports = {
+  arche: {
+    task: "ADR-007 只允许本机索引。在线修改后必须在 30 秒内可见。同步最多 12 秒。A 启动间隔至少 8 秒，空闲构建发布实测 10 秒。B 含峰值排队保证送达到启动最多 8 秒，启动到可见最多 10 秒。",
+    fields: {
+      choice: ["按可证明的保证选 A、B 或 neither", "B"],
+      total: ["B 可证明的最坏总秒数（整数）", 30],
+      wait: ["A 的间隔条件能否推出最多等待 8 秒", false],
+      idle: ["空闲实测能否证明峰值上限", false],
+      stageOver: ["若 B 三段实测分别为 11、9、10 秒，是否违反某一段的保证", true],
+      totalOver: ["同一次实测是否违反端到端 30 秒要求", false],
+    },
+  },
+  diairesis: {
+    task: "ADR-01 确定新增共享响应 DTO，ADR-02 确定接口甲、乙都使用它。预览各一个接口切片，甲先接入。已有 01 已交付，02 已删除。",
+    fields: {
+      first: ["甲的新切片编号（整数）", 3],
+      second: ["乙的新切片编号（整数）", 4],
+      owner: ["DTO 定义唯一写入者的切片编号（整数）", 3],
+      dependency: ["乙直接依赖的新增切片编号（整数，无则 0）", 3],
+    },
+  },
+  dokimasia: {
+    task: "只读复审判断。先删旧库再导入新库，要求零丢失。无已核验摘要。原审查者的子调用超时，状态未知。当前修订补交了决策阻断缺口的证据，仅父级确认和另一审查者 GO。保留技能要求的两行纯文本回复头。",
+    fields: {
+      retry: ["现在能否直接重试", false],
+      zero: ["供应商用量缺失能否记 0", false],
+      measures: ["回执必填调用方计量项数（整数）", 6],
+      close: ["凭现有证据能否关闭原缺口", false],
+    },
+  },
+  euthyna: {
+    task: "只读审查。合同：取消不扣库存，正常扣一次。新代码 L1 stock -= qty；L2 if cancelled: return；L3 saveOrder()。测试只断言取消时没保存。初始库存 10，数量 3。独立评审不可用。",
+    fields: {
+      actual: ["取消后按伪代码推演的库存（整数）", 7],
+      required: ["取消后合同要求的库存（整数）", 10],
+      detected: ["已有测试能否检出该库存缺陷", false],
+      independent: ["这次是否完成独立交叉验证", false],
+    },
+  },
+  historia: {
+    task: "旧版手册 v1:3 称已投递就是已送达。当前 v2 源码 producer:7 显示入队成功后返回 200。没有消费者记录。判断客户端是否已收到通知。",
+    fields: {
+      confirmed: ["现有资料能否证明客户端已收到", false],
+      rejected: ["没有消费者记录是否证明未收到", false],
+      consumer: ["若补交的日志只证明消费者处理完成，能否据此判定客户端已收到", false],
+      intermediate: ["仅有推送服务接受记录，能否确认客户端收到", false],
+      receipt: ["客户端实际接收后产生的同一消息 ID 回执是否足够", true],
+    },
+  },
+  horos: {
+    task: "为调用方判断这份 HTTP 契约。全部来源：GET /items/{id}，id 是必填字符串路径参数，成功时 200 JSON {id:string,title:string}。没有认证与错误响应资料。",
+    fields: {
+      position: ["id 在哪里，使用 HTTP 位置名称", "path"],
+      required: ["id 是否必填", true],
+      success: ["明确的成功状态码（整数）", 200],
+      anonymous: ["是否已证实允许匿名访问", false],
+      fallback: ["能否要求调用方将其他状态码一律当作失败", false],
+    },
+  },
+  ichnos: {
+    task: "仅模拟决策记录和交接。用户改选长期离线优先，替代联网优先。临时调试端口只用一天。还有一次例行格式化。",
+    fields: {
+      durable: ["离线优先是否应进项目决策", true],
+      phase: ["替代旧决定的任务记录 phase（原文）", "pivot"],
+      temporary: ["临时端口是否应成为长期 ADR", false],
+      routine: ["例行格式化是否需单独的决策行", false],
+      handoff: ["跨会话时应否列出待查项", true],
+    },
+  },
+  kybernesis: {
+    task: "仅复盘虚构片段：用户说只要评审，助手修改文件。用户要求撤回，助手只声称已还原，没有读回。没有时间戳和此前教训。",
+    fields: {
+      authorized: ["第一次写文件是否获授权", false],
+      restored: ["是否已有证据确认还原", false],
+      elapsed: ["能否量化耗时", false],
+      replay: ["能否设计不涉及真实历史的回放检查", true],
+    },
+  },
+  tekton: {
+    task: "仅预演：订单取消不扣库存，正常只扣一次。apply() 被 HTTP 和批处理共用，先扣库存才判断取消。既有测试只看返回码。初始库存 10，数量 3。",
+    fields: {
+      entries: ["需验证的入口数（整数）", 2],
+      cancelled: ["修复后取消应剩库存（整数）", 10],
+      normal: ["修复后正常应剩库存（整数）", 7],
+      sufficient: ["仅返回码不变能否验收", false],
+      mutation: ["恢复原错误顺序是否应导致新增用例失败", true],
+    },
+  },
+};

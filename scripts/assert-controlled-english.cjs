@@ -81,6 +81,9 @@ if (process.argv.includes("--self-test")) {
   assert.deepEqual(entry("Use [review target](a)."), [blocking("CE-009 use candidate instead of review target")]);
   assert.deepEqual(entry("---\nname: x;\n---\n```text\nhash;\n```\nUse `hash;`."), []);
   assert.deepEqual(entry('They said "Check the hash; stop."'), []);
+  assert.deepEqual(entry('Read ""; check hash; use "".'), [
+    blocking("CE-009 use digest instead of hash"), blocking("CE-011 semicolon")
+  ]);
   assert.deepEqual(entry("[Stop; wait](url)"), [blocking("CE-011 semicolon")]);
   for (const fence of ["~~~", "````"]) {
     assert.deepEqual(entry(fence + "text\nhash;\n" + fence + "\nCheck the digest."), []);

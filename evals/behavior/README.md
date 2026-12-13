@@ -1,0 +1,60 @@
+# Installed skill decision probes
+
+Use this suite to check explicit Organon invocations in Codex and Claude Code.
+Each synthetic case asks for a short explanation and a typed decision record.
+The runner sends the questions, not the expected values, to both runtimes.
+
+## Offline checks
+
+From the repository root, run `node scripts/assert-behavior.mjs` or `node scripts/gate.mjs`.
+These commands do not call models. They check skill coverage, stream handling and the decision oracles.
+Each field must detect an incorrect value. A missing or partial skill read cannot pass.
+
+## Live checks
+
+Use Node 24 or later on a POSIX host with both authenticated CLIs on PATH.
+Check that each runtime uses this checkout or its matching installed copy.
+The runner does not install plugins or change credentials, permissions or global configuration.
+Run only authorized scenarios. Each skill costs two model calls per repetition.
+
+```sh
+node evals/behavior/run.cjs --live --skill historia
+node evals/behavior/run.cjs --live
+node evals/behavior/run.cjs --live --skill horos --repeat 2
+```
+
+Select one skill by its directory name or omit `--skill` for all skills.
+Use 1 to 5 repetitions. The runner starts up to three calls per runtime at once.
+Each call gets a fresh temporary directory and no consumer repository.
+Codex uses its read-only sandbox. Claude Code has only the Read tool.
+The runner checks the observed tools after execution. This check is not a security boundary.
+A timeout stops new batches. Check for remaining work before retrying.
+
+## Results
+
+The first output line names a local report under `.scratch/`.
+Keep it private. It contains final answers, version and content identifiers, attempt timings and evidence flags.
+The runner does not save raw events or tool output.
+To score a report again without model calls:
+
+```sh
+node evals/behavior/run.cjs --recheck /absolute/path/to/report.json
+```
+
+Exit 0 means all selected structured decisions passed. Exit 1 means at least one check failed.
+Exit 2 means an invalid invocation, an interrupted run or a failed precondition.
+Check which skill, runtime and repetition failed. Review the answer and loading evidence before changing a skill.
+Do not overwrite a failed attempt with a retry. Each live run creates a separate report.
+
+Rechecking requires the same cases and probe code. It scores the saved evidence flags and answers, not the current installation.
+A local report is not authenticated. Inspect explanations for contradictions before accepting a release.
+Compare only runs with matching questions and conditions. Record model changes separately if the CLI does not expose them.
+These probes test explicit invocation and decisions, not automatic discovery, repository integration or implementation.
+For work-product evaluations, see the [Codex fixtures](../codex/README.md) and [trial policy](../../MAINTENANCE.md#behavioral-trials).
+
+## Extend the suite
+
+Add one case for each new skill in [cases.cjs](cases.cjs).
+Use invented facts and a decisive counterexample. Avoid project secrets, external writes and real user data.
+Pair each neutral question with a boolean, number or literal answer.
+Run the offline gate, then check the new case on both runtimes.

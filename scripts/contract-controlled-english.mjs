@@ -29,6 +29,15 @@ function expectedDiagnostic(file, [rule, line, value, limit]) {
 }
 
 assert.equal(config.profile, manifest.profile);
+assert.match(manifest.profile, /^1\.\d+\.\d+$/);
+if (process.argv.includes("--verify-unicode")) {
+  assert.equal(process.versions.unicode, config.unicode, "CI must regenerate the pinned Unicode table");
+}
+if (process.versions.unicode === config.unicode) {
+  const generated = spawnSync(process.execPath, [fileURLToPath(new URL("word-ranges.mjs", root))], { encoding: "utf8" });
+  assert.equal(generated.status, 0);
+  assert.deepEqual(config.wordRanges, JSON.parse(generated.stdout));
+}
 assert.ok(cases.length && new Set(cases.map(c => c.id)).size === cases.length);
 const documents = cases.map(({ id, source, kind, terms }) => ({ file: id + ".md", source, kind, terms }));
 const result = runPython(config, documents);
@@ -50,6 +59,11 @@ for (const [i, doc] of documents.entries()) {
 }
 
 const invalid = [
+  [{ ...config, unicode: "host" }, documents[0]],
+  [{ ...config, wordRanges: [] }, documents[0]],
+  [{ ...config, wordRanges: [[97, 122], [100, 110]] }, documents[0]],
+  [{ ...config, wordRanges: [[10, 0x110000]] }, documents[0]],
+  [{ ...config, wordRanges: [[false, 122]] }, documents[0]],
   [{ ...config, profile: "2.0.0" }, documents[0]],
   [{ ...config, rules: {} }, documents[0]],
   [{ ...config, rules: { ...config.rules, "CE-001": { check: "instruction", limit: 0 } } }, documents[0]],

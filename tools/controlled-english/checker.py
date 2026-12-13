@@ -10,7 +10,22 @@ def require_valid(ok):
         raise ValueError("Invalid controlled English input")
 
 
+def word_pattern(config):
+    ranges = config["wordRanges"]
+    require_valid(config["unicode"] == "17.0" and isinstance(ranges, list) and ranges)
+    codes = []
+    last = -1
+    for pair in ranges:
+        require_valid(isinstance(pair, list) and len(pair) == 2 and all(type(n) is int for n in pair))
+        lo, hi = pair
+        require_valid(last < lo <= hi <= 0x10ffff)
+        last = hi
+        codes.append(r"\U%08x-\U%08x" % (lo, hi))
+    return re.compile("[" + "".join(codes) + "]")
+
+
 def check(config, document):
+    word_pattern_re = word_pattern(config)
     profile, rules = config["profile"], config["rules"]
     file, kind, source = document["file"], document["kind"], document["source"]
     terms = document.get("terms", {})
@@ -43,14 +58,15 @@ def check(config, document):
     def flush():
         if not lines:
             return
-        text = re.sub(r'`[^`]+`|"[^"]+"|“[^”]+”', "\x00", " ".join(lines))
+        text = re.sub(r'`[^`]+`|"[^"]*"|“[^”]*”', "\x00", " ".join(lines))
         lines.clear()
         links = r"\[([^\]]+)\]\([^)]+\)"
         visible = re.sub(links, r"\1", text)
-        countable = re.sub(r"\([^()]+\)", "TERM", re.sub(links, "LINK", text)).replace("\x00", "LITERAL")
+        countable = re.sub(r"\([^()]+\)", "TERM", re.sub(links, "LINK", text))
         sentences = re.split(r"(?<=[.!?])\s+", countable)
         for sentence in sentences:
-            measure(length_rule, sum(bool(re.search(r"[^\W_]", word)) for word in sentence.split()))
+            measure(length_rule, sum(token.count("\x00") or bool(word_pattern_re.search(token))
+                                     for token in sentence.split()))
         if kind == "description":
             measure("CE-003", len(sentences))
         separated = re.sub(r"\x00|[.!?](?=\s)", " \x00 ", visible.lower())

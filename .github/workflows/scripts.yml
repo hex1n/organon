@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  controlled-english:
+    name: Controlled English contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: node scripts/contract-controlled-english.mjs --verify-unicode
+
   scripts:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10

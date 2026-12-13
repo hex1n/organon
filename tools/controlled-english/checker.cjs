@@ -9,7 +9,21 @@ function record(x) {
   return x !== null && typeof x === "object" && !Array.isArray(x);
 }
 
-function check({ profile, rules }, { file, kind, source, terms = {} }) {
+function wordPattern(unicode, ranges) {
+  requireValid(unicode === "17.0" && Array.isArray(ranges) && ranges.length);
+  let last = -1;
+  const codes = ranges.map(pair => {
+    requireValid(Array.isArray(pair) && pair.length === 2 && pair.every(Number.isInteger));
+    const [lo, hi] = pair;
+    requireValid(last < lo && lo <= hi && hi <= 0x10ffff);
+    last = hi;
+    return "\\u{" + lo.toString(16) + "}-\\u{" + hi.toString(16) + "}";
+  });
+  return new RegExp("[" + codes.join("") + "]", "u");
+}
+
+function check({ profile, rules, unicode, wordRanges }, { file, kind, source, terms = {} }) {
+  const word = wordPattern(unicode, wordRanges);
   requireValid(typeof profile === "string" && /^1\.[0-9]+\.[0-9]+$/.test(profile) && record(rules) && record(terms));
   requireValid(typeof file === "string" && file && typeof source === "string");
   requireValid(kind === "instruction" || kind === "description");
@@ -34,18 +48,23 @@ function check({ profile, rules }, { file, kind, source, terms = {} }) {
 
   function flush() {
     if (!lines.length) return;
-    const text = lines.join(" ").replace(/`[^`]+`|"[^"]+"|“[^”]+”/g, "\x00");
+    const text = lines.join(" ").replace(/`[^`]+`|"[^"]*"|“[^”]*”/g, "\x00");
     lines = [];
     const links = /\[([^\]]+)\]\([^)]+\)/g;
     const visible = text.replace(links, "$1");
-    const countable = text.replace(links, "LINK").replace(/\([^()]+\)/g, "TERM").replace(/\x00/g, "LITERAL");
+    const countable = text.replace(links, "LINK").replace(/\([^()]+\)/g, "TERM");
     const sentences = countable.split(/(?<=[.!?])\s+/);
     function measure(rule, observed) {
       const limit = limits[rule];
       if (observed > limit) report(rule, start, { observed, limit });
     }
     for (const sentence of sentences) {
-      measure(lengthRule, sentence.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length);
+      // Multiple protected literals can share one whitespace token, e.g. “”,“”.
+      let count = 0;
+      for (const token of sentence.split(/\s+/)) {
+        count += token.includes("\x00") ? token.split("\x00").length - 1 : Number(word.test(token));
+      }
+      measure(lengthRule, count);
     }
     if (kind === "description") measure("CE-003", sentences.length);
     // A phrase cannot span a sentence boundary or protected text.
