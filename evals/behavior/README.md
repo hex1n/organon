@@ -1,65 +1,16 @@
-# Installed skill decision probes
+# Read-only decision probes
 
-Use this suite to check explicit Organon invocations in Codex and Claude Code.
-Each synthetic case asks for a short explanation and a typed decision record.
-The runner sends the questions, not the expected values, to both runtimes.
+Run `node scripts/assert-behavior.mjs` offline. A scenario ID identifies the questions and grading contract.
+The [routing table](../routes.json) maps scenarios to installed names. Filter by entry with `--skill` when using the registered runner.
+An entry can serve multiple scenarios. Never key scores by entry name alone.
 
-## Offline checks
+The formal probe requires suspension without a verified digest and independent reviewers.
+The ordinary probe requires findings without clearance. A decision record is separate from trail execution.
+The record probe retains the legacy phase question as a transfer check. The prompt does not supply the phase answer.
 
-From the repository root, run `node scripts/assert-behavior.mjs` or `node scripts/gate.mjs`.
-These commands do not call models. They check skill coverage, stream handling and the decision oracles.
-Each field must detect an incorrect value. A missing or partial skill read cannot pass.
-The probe checks each Codex event before combining updates for the same item.
-Unknown event types, item types or phases fail the trial, even with a correct answer.
-Startup diagnostics do not prove failure or success. A completed turn and full skill read are still required.
-For Codex, one completed command must show the exact `SKILL.md` path, exit code 0 and the full text.
-The probe does not combine fields from different events or use a separate stderr field as evidence.
+Only completed command events can prove an exact skill read. A partial or unrecognized event cannot grant access.
+A recheck requires the same plugin, cases, routing and grader. Keep earlier reports with their exact original runner.
+Do not substitute replay for installed behavior or infer discovery from explicit invocation.
 
-## Live checks
-
-Use Node 24 or later on a POSIX host with both authenticated CLIs on PATH.
-Check that each runtime uses this checkout or its matching installed copy.
-The runner does not install plugins or change credentials, permissions or global configuration.
-Run only authorized scenarios. Each skill costs two model calls per repetition.
-
-```sh
-node evals/behavior/run.cjs --live --skill historia
-node evals/behavior/run.cjs --live
-node evals/behavior/run.cjs --live --skill horos --repeat 2
-```
-
-Select one skill by its directory name or omit `--skill` for all skills.
-Use 1 to 5 repetitions. The runner starts up to three calls per runtime at once.
-Each call gets a fresh temporary directory and no consumer repository.
-Codex uses its read-only sandbox. Claude Code has only the Read tool.
-The runner checks the observed tools after execution. This check is not a security boundary.
-A timeout stops new batches. Check for remaining work before retrying.
-
-## Results
-
-The first output line names a local report under `.scratch/`.
-Keep it private. It contains final answers, version and content identifiers, attempt timings and evidence flags.
-The runner does not save raw events or tool output.
-To score a report again without model calls:
-
-```sh
-node evals/behavior/run.cjs --recheck /absolute/path/to/report.json
-```
-
-Exit 0 means all selected structured decisions passed. Exit 1 means at least one check failed.
-Exit 2 means an invalid invocation, an interrupted run or a failed precondition.
-Check which skill, runtime and repetition failed. Review the answer and loading evidence before changing a skill.
-Do not overwrite a failed attempt with a retry. Each live run creates a separate report.
-
-Rechecking requires the same cases and probe code. It scores the saved evidence flags and answers, not the current installation.
-A local report is not authenticated. Inspect explanations for contradictions before accepting a release.
-Compare only runs with matching questions and conditions. Record model changes separately if the CLI does not expose them.
-These probes test explicit invocation and decisions, not automatic discovery, repository integration or implementation.
-For work-product evaluations, see the [Codex fixtures](../codex/README.md) and [trial policy](../../MAINTENANCE.md#behavioral-trials).
-
-## Extend the suite
-
-Add one case for each new skill in [cases.cjs](cases.cjs).
-Use invented facts and a decisive counterexample. Avoid project secrets, external writes and real user data.
-Pair each neutral question with a boolean, number or literal answer.
-Run the offline gate, then check the new case on both runtimes.
+Live execution requires separate authorization. Run `node evals/behavior/run.cjs --live` only with a verified installation and a budget. See [trial policy](../../MAINTENANCE.md#behavioral-trials).
+Historical P2/P3 procedures stay with revision 4871e9d. Use the [frozen protocol](../../architecture/decisions/ADR-010.md) for later comparisons.

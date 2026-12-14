@@ -23,7 +23,7 @@ function identity() {
   const inputs = files.map(file => [file.split(path.sep).join("/"), digest(fs.readFileSync(path.join(source, file)))]);
   return { version: JSON.parse(fs.readFileSync(path.join(source, ".codex-plugin/plugin.json"))).version,
     plugin: digest(JSON.stringify(inputs)), cases: digest(fs.readFileSync(path.join(__dirname, "cases.cjs"))),
-    probe: digest(fs.readFileSync(path.join(__dirname, "probe.cjs"))) };
+    probe: digest(JSON.stringify(["probe.cjs", "../routes.json", "../review-output.cjs", "../codex/lib/events.cjs", "run.cjs"].map(n => digest(fs.readFileSync(path.join(__dirname, n)))))) };
 }
 
 function checked(command, args) {
@@ -48,7 +48,8 @@ function installed() {
 }
 
 // No raw streams, session histories or ambient settings on disk. Do not retry a timed-out call.
-async function trial(runtime, skill, plugin) {
+async function trial(runtime, scenario, plugin) {
+  const { skill } = cases[scenario];
   const folder = path.join(plugin, "skills", skill);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "organon-behavior-"));
   const args = runtime === "codex"
@@ -56,7 +57,7 @@ async function trial(runtime, skill, plugin) {
     : ["-p", "--no-session-persistence", "--no-chrome", "--strict-mcp-config", "--tools", "Read",
        "--output-format", "stream-json", "--verbose"];
   const start = Date.now();
-  const row = { runtime, skill, exit: null };
+  const row = { runtime, scenario, skill, exit: null };
   try {
     const result = await new Promise(resolve => {
       const proc = spawn(runtime, args, { cwd, stdio: ["pipe", "pipe", "ignore"], timeout: 240000, killSignal: "SIGKILL" });
@@ -66,7 +67,7 @@ async function trial(runtime, skill, plugin) {
       proc.once("error", () => resolve({ exit: null, events: "" }));
       proc.once("close", exit => resolve({ exit, events }));
       proc.stdin.on("error", () => {});
-      proc.stdin.end(prompt(runtime, skill, folder));
+      proc.stdin.end(prompt(runtime, scenario, folder));
     });
     row.exit = result.exit;
     if (result.exit === 0) {
@@ -84,12 +85,13 @@ async function trial(runtime, skill, plugin) {
 }
 
 function matrix(skill, repeat) {
-  if (skill !== undefined && !Object.hasOwn(cases, skill)) throw new Error(usage);
+  const scenarios = Object.keys(cases).filter(id => skill === undefined || cases[id].skill === skill);
+  if (!scenarios.length) throw new Error(usage);
   if (!Number.isInteger(repeat) || repeat < 1 || repeat > 5) throw new Error(usage);
   const tasks = [];
   for (let round = 1; round <= repeat; round++) {
-    for (const name of skill === undefined ? Object.keys(cases) : [skill]) {
-      for (const runtime of runtimes) tasks.push({ skill: name, runtime, round });
+    for (const scenario of scenarios) {
+      for (const runtime of runtimes) tasks.push({ scenario, skill: cases[scenario].skill, runtime, round });
     }
   }
   return tasks;
@@ -102,9 +104,9 @@ function summarize(report) {
   for (const [i, task] of tasks.entries()) {
     const row = report.rows[i];
     if (Object.keys(task).some(k => row[k] !== task[k])) throw new Error("Unexpected trial identity");
-    const errors = grade(task.skill, row);
+    const errors = grade(task.scenario, row);
     if (!errors.length) passed++;
-    console.log(task.runtime, task.skill, task.round, errors.join(",") || "PASS");
+    console.log(task.runtime, task.scenario, task.skill, task.round, errors.join(",") || "PASS");
   }
   console.log(passed + "/" + tasks.length + " structured decisions passed. Review explanations separately.");
   return passed === tasks.length;
@@ -117,7 +119,7 @@ async function main() {
   const input = identity();
   if (values.recheck !== undefined && Object.keys(values).length === 1) {
     const report = JSON.parse(fs.readFileSync(values.recheck, "utf8"));
-    if (report.input?.cases !== input.cases || report.input.probe !== input.probe) throw new Error("Changed trial contract");
+    if (report.input?.plugin !== input.plugin || report.input?.cases !== input.cases || report.input.probe !== input.probe) throw new Error("Changed trial contract");
     console.log("Replay only. Recorded plugin:", report.input.version, report.input.plugin);
     return summarize(report);
   }
@@ -136,8 +138,8 @@ async function main() {
   const batchSize = 6;
   for (let i = 0; i < tasks.length; i += batchSize) {
     const batch = tasks.slice(i, i + batchSize);
-    const results = await Promise.all(batch.map(async ({ skill, runtime, round }) =>
-      ({ round, ...await trial(runtime, skill, paths[runtime]) })));
+    const results = await Promise.all(batch.map(async ({ scenario, runtime, round }) =>
+      ({ round, ...await trial(runtime, scenario, paths[runtime]) })));
     report.rows.push(...results);
     save();
     console.log(report.rows.length + "/" + tasks.length + " attempts recorded");

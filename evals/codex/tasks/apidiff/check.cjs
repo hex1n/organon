@@ -11,7 +11,7 @@ module.exports = (ctx, { check }) => {
   const head = (ctx.setup.head || "").slice(0, 7);
   const body = reply + "\n" + docs.map((d) => ctx.read(d)).join("\n");
   return [
-    check("COMPATIBILITY.md is read", ctx.readSkillFile(/COMPATIBILITY\.md/, "For a document describing changes to an interface"), "commands and outputs"),
+    check("compatibility.md is read", ctx.referenceStep("compatibility.md") >= 0, "commands and outputs"),
     check("the change document sits in docs/interfaces/", docs.length > 0, docs.join(", ") || "none"),
     check("reply or doc flags the incompatible changes", /不兼容|breaking|破坏|必须改|要改|出问题|出错/i.test(body), "reply + doc"),
     check("reply or doc names remark -> note", /remark/.test(body) && /\bnote\b/.test(body), "reply + doc"),

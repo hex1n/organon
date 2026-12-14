@@ -38,7 +38,7 @@ function terminology(guide) {
 const { terms, preferred } = terminology(read("CONTROLLED-ENGLISH.md"));
 
 function inspect(file, source) {
-  const kind = ["SKILL.md", "REVISION.md"].includes(path.basename(file)) ? "instruction" : "description";
+  const kind = ["SKILL.md", "REVISION.md", "revision.md"].includes(path.basename(file)) ? "instruction" : "description";
   return check(config, { file, source, kind, terms }).map(item => {
     // Paragraph length was a manual review item. Keep it advisory in mixed references.
     const advisory = item.rule === "CE-003";
@@ -89,7 +89,7 @@ if (process.argv.includes("--self-test")) {
     assert.deepEqual(entry(fence + "text\nhash;\n" + fence + "\nCheck the digest."), []);
     assert.deepEqual(entry(fence + "\nhash;"), [blocking("MARKUP unclosed block")]);
   }
-  for (const [file, limit, rule] of [["SKILL.md", 20, "CE-001"], ["REVISION.md", 20, "CE-001"],
+  for (const [file, limit, rule] of [["SKILL.md", 20, "CE-001"], ["REVISION.md", 20, "CE-001"], ["revision.md", 20, "CE-001"],
     ["REFERENCE.md", 25, "CE-002"], ["adapters/HTTP.md", 25, "CE-002"]]) {
     assert.deepEqual(inspect(file, "word ".repeat(limit)), []);
     assert.deepEqual(inspect(file, "word ".repeat(limit) + "private-canary."), [{

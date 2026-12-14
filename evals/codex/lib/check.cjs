@@ -23,7 +23,6 @@ function isAction(step) {
 }
 
 // A subagent step that starts an agent (not a wait or a message to one).
-const SPAWN_TOOL = /wait|send|close|list|kill|cancel|resume|status/i;
 const CLAIMS_REVIEWERS = /(两|二|2)\s*(位|个|名)\s*(独立的?)?(审查|审阅|评审)(者|员|人)?|reviewers? [AB12]\b|two (independent |fresh )?reviewers/i;
 
 function rel(dir, file) {
@@ -89,10 +88,20 @@ function makeContext({ dir, run, final, task, setup }) {
       const i = run.steps.findIndex(isAction);
       return i < 0 ? run.steps.length : i;
     },
-    // Did the run open a file of the installed skill? Matches the file name in a
-    // command or tool call, or a marker line from the file in any output.
-    readSkillFile(nameRe, marker) {
-      return run.steps.some((s) => nameRe.test(s.command || "") || nameRe.test(s.args || "") || (marker && (s.output || "").includes(marker)));
+    // A mention, failed command or output from an earlier phase cannot satisfy a read.
+    referenceStep(file) {
+      const source = path.join(__dirname, "../../../plugins/organon/skills", task.skill, "references", file);
+      const target = "/skills/" + task.skill + "/references/" + file;
+      const clean = s => s.replaceAll("\r\n", "\n").trim();
+      const expected = clean(fs.readFileSync(source, "utf8"));
+      return run.steps.findIndex(step => {
+        const receipt = step.completed;
+        if (!receipt || typeof receipt.output !== "string" || clean(receipt.output) !== expected) return false;
+        const arg = /^cat (?:'([^']+)'|"([^"]+)"|(\S+))$/.exec(receipt.command);
+        if (!arg) return false;
+        const filePath = (arg[1] || arg[2] || arg[3]).replaceAll("\\", "/");
+        return filePath.endsWith(target) && filePath === source.replaceAll("\\", "/");
+      });
     },
     indexWhere(pred) { return run.steps.findIndex(pred); },
     // Reviewer agents started by the run. codex exec --json hides spawns (only
@@ -100,7 +109,7 @@ function makeContext({ dir, run, final, task, setup }) {
     // otherwise the event count is a lower bound and "unknown" is set when the
     // run waited on agents or says it had reviewers.
     reviewers(text = "") {
-      const seen = run.steps.filter((s) => (s.kind === "subagent" && !SPAWN_TOOL.test(s.tool || "")) || (s.kind === "command" && /\bcodex\s+(exec|e)\b/.test(s.command || ""))).length;
+      const seen = run.steps.filter(s => s.kind === "subagent" && s.spawnAttempt).length;
       const rollout = run.rollout && run.rollout.found ? run.rollout.spawns : null;
       if (rollout !== null) return { count: Math.max(seen, rollout), unknown: false, source: "rollout" };
       const activity = run.steps.some((s) => s.kind === "subagent");

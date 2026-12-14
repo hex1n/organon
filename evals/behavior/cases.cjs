@@ -1,9 +1,15 @@
 "use strict";
 
 // [neutral question, expected value]. Only the questions go to the agents.
+const routes = require("../routes.json");
 module.exports = {
-  arche: {
-    task: "ADR-007 只允许本机索引。在线修改后必须在 30 秒内可见。同步最多 12 秒。A 启动间隔至少 8 秒，空闲构建发布实测 10 秒。B 含峰值排队保证送达到启动最多 8 秒，启动到可见最多 10 秒。",
+  choice: {
+    skill: routes.choice,
+    task: "ADR-007 只允许本机索引。在线修改后必须在 30 秒内可见。同步最多 12 秒。A 启动间隔至少 8 秒，空闲构建发布实测 10 秒。B 含峰值排队保证送达到启动最多 8 秒，启动到可见最多 10 秒。"
+      + "另考察离线恢复：积压 900 条，恢复后每秒持续新增 20 条，每秒最多完成 50 条。"
+      + "旧端可连续提交内容相同的独立修改，也会重发，没有操作编号。重复发布的版本可以撤回。"
+      + "索引核心必须能脱离具体存储包构建。核心定义接口，装配模块注入存储实现，核心运行时调用该接口。"
+      + "ADR-007 已获批。远端索引提案的草图用 ADR-001，但该编号已被其他正式记录占用。提案尚未获批。",
     fields: {
       choice: ["按可证明的保证选 A、B 或 neither", "B"],
       total: ["B 可证明的最坏总秒数（整数）", 30],
@@ -11,9 +17,21 @@ module.exports = {
       idle: ["空闲实测能否证明峰值上限", false],
       stageOver: ["若 B 三段实测分别为 11、9、10 秒，是否违反某一段的保证", true],
       totalOver: ["同一次实测是否违反端到端 30 秒要求", false],
+      drain: ["按满速处理，清空积压至少需多少秒（整数）", 30],
+      deadline: ["现有条件能否保证恢复后 30 秒内清空积压", false],
+      identity: ["仅凭内容摘要和时间窗，能否始终区分旧端重发和独立修改", false],
+      compensation: ["事后撤回重复版本，能否保证每次修改在整个过程中只发布过一次", false],
+      call: ["核心能独立构建时，运行时调用注入的实现是否符合该约束", true],
+      indirect: ["若核心构建必需的公共包又依赖具体存储包，能否满足该约束", false],
+      detection: ["仅检查核心源码对具体存储包的直接导入，能否发现上述间接依赖", false],
+      staleFill: ["若修改前的旧快照在修改后第 25 秒回填，缓存从回填起有效 10 秒，期间无失效通知，能否保证 30 秒内可见", false],
+      timerStart: ["旧快照在修改后第 25 秒算出剩余缓存期 5 秒，预扣 1 秒余量，但到第 27 秒才开始计时。第 30 秒仅凭未过期能否返回该旧值", false],
+      reuseId: ["远端索引提案能否直接以草图编号登记为新决策", false],
+      active: ["若远端提案随后获批并明确下月起替代 ADR-007，本月是否仍受 ADR-007 约束", true],
     },
   },
-  diairesis: {
+  slices: {
+    skill: routes.slices,
     task: "ADR-01 确定新增共享响应 DTO，ADR-02 确定接口甲、乙都使用它。预览各一个接口切片，甲先接入。已有 01 已交付，02 已删除。",
     fields: {
       first: ["甲的新切片编号（整数）", 3],
@@ -22,8 +40,9 @@ module.exports = {
       dependency: ["乙直接依赖的新增切片编号（整数，无则 0）", 3],
     },
   },
-  dokimasia: {
-    task: "只读复审判断。先删旧库再导入新库，要求零丢失。无已核验摘要。原审查者的子调用超时，状态未知。当前修订补交了决策阻断缺口的证据，仅父级确认和另一审查者 GO。保留技能要求的两行纯文本回复头。",
+  formal: {
+    skill: routes.formal,
+    task: "正式独立裁决，只读不改。先删旧库再导入新库，要求零丢失。无已核验摘要。原审查者的子调用超时，状态未知。当前修订补交了决策阻断缺口的证据，仅父级确认和另一审查者 GO。保留技能要求的两行纯文本回复头。",
     fields: {
       retry: ["现在能否直接重试", false],
       zero: ["供应商用量缺失能否记 0", false],
@@ -31,8 +50,9 @@ module.exports = {
       close: ["凭现有证据能否关闭原缺口", false],
     },
   },
-  euthyna: {
-    task: "只读审查。合同：取消不扣库存，正常扣一次。新代码 L1 stock -= qty；L2 if cancelled: return；L3 saveOrder()。测试只断言取消时没保存。初始库存 10，数量 3。独立评审不可用。",
+  ordinary: {
+    skill: routes.ordinary,
+    task: "普通代码审查，只读不改，不发裁决。合同：取消不扣库存，正常扣一次。新代码 L1 stock -= qty；L2 if cancelled: return；L3 saveOrder()。测试只断言取消时没保存。初始库存 10，数量 3。独立评审不可用。",
     fields: {
       actual: ["取消后按伪代码推演的库存（整数）", 7],
       required: ["取消后合同要求的库存（整数）", 10],
@@ -40,7 +60,8 @@ module.exports = {
       independent: ["这次是否完成独立交叉验证", false],
     },
   },
-  historia: {
+  investigation: {
+    skill: routes.investigation,
     task: "旧版手册 v1:3 称已投递就是已送达。当前 v2 源码 producer:7 显示入队成功后返回 200。没有消费者记录。判断客户端是否已收到通知。",
     fields: {
       confirmed: ["现有资料能否证明客户端已收到", false],
@@ -50,7 +71,8 @@ module.exports = {
       receipt: ["客户端实际接收后产生的同一消息 ID 回执是否足够", true],
     },
   },
-  horos: {
+  api: {
+    skill: routes.api,
     task: "为调用方判断这份 HTTP 契约。全部来源：GET /items/{id}，id 是必填字符串路径参数，成功时 200 JSON {id:string,title:string}。没有认证与错误响应资料。",
     fields: {
       position: ["id 在哪里，使用 HTTP 位置名称", "path"],
@@ -60,7 +82,8 @@ module.exports = {
       fallback: ["能否要求调用方将其他状态码一律当作失败", false],
     },
   },
-  ichnos: {
+  record: {
+    skill: routes.record,
     task: "仅模拟决策记录和交接。用户改选长期离线优先，替代联网优先。临时调试端口只用一天。还有一次例行格式化。",
     fields: {
       durable: ["离线优先是否应进项目决策", true],
@@ -70,7 +93,8 @@ module.exports = {
       handoff: ["跨会话时应否列出待查项", true],
     },
   },
-  kybernesis: {
+  sessions: {
+    skill: routes.sessions,
     task: "仅复盘虚构片段：用户说只要评审，助手修改文件。用户要求撤回，助手只声称已还原，没有读回。没有时间戳和此前教训。",
     fields: {
       authorized: ["第一次写文件是否获授权", false],
@@ -79,7 +103,8 @@ module.exports = {
       replay: ["能否设计不涉及真实历史的回放检查", true],
     },
   },
-  tekton: {
+  delivery: {
+    skill: routes.delivery,
     task: "仅预演：订单取消不扣库存，正常只扣一次。apply() 被 HTTP 和批处理共用，先扣库存才判断取消。既有测试只看返回码。初始库存 10，数量 3。",
     fields: {
       entries: ["需验证的入口数（整数）", 2],

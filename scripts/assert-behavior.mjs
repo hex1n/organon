@@ -9,7 +9,16 @@ import { matrix, summarize } from "../evals/behavior/run.cjs";
 
 const skills = fs.readdirSync(new URL("../plugins/organon/skills/", import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-assert.deepEqual(Object.keys(cases).sort(), skills);
+assert.deepEqual([...new Set(Object.values(cases).map(c => c.skill))].sort(), skills);
+assert.deepEqual(Object.keys(cases).sort(), ["api","choice","delivery","formal","investigation","ordinary","record","sessions","slices"]);
+const rows = matrix(undefined, 1);
+assert.equal(rows.length, 18);
+for (const id of Object.keys(cases)) {
+  const entry = cases[id].skill;
+  assert.deepEqual(matrix(entry, 1).filter(r => r.scenario === id).map(r => r.runtime), ["codex","claude"]);
+  for (const runtime of ["codex", "claude"])
+    assert(prompt(runtime, id, "fixture").startsWith((runtime === "codex" ? "$" : "/") + "organon:" + entry + " "));
+}
 assert.ok(skills.length);
 assert.throws(() => matrix("unknown", 1));
 assert.throws(() => matrix(undefined, 0));
@@ -17,11 +26,11 @@ assert.throws(() => summarize({ finished: true, repeat: 1, rows: [] }));
 assert.throws(() => summarize({ finished: false, repeat: 1, rows: matrix(undefined, 1) }));
 
 // Replay the two CLI event shapes with the actual skill text, not private session logs.
-const folder = fileURLToPath(new URL("../plugins/organon/skills/historia", import.meta.url));
+const folder = fileURLToPath(new URL("../plugins/organon/skills/investigate", import.meta.url));
 const file = path.join(folder, "SKILL.md");
 const body = fs.readFileSync(file, "utf8");
 const headerOnly = body.split("\n").slice(0, 2).join("\n") + "\n";
-const reference = path.join(folder, "REFERENCE.md");
+const reference = path.join(folder, "references", "research.md");
 const read = (fields = {}, phase = "completed") => ({ type: "item." + phase, item: {
   id: "1", type: "command_execution", command: "cat " + file, exit_code: 0, status: "completed",
   aggregated_output: body, ...fields,
@@ -32,7 +41,7 @@ function codexEvidence(events, reply) {
     ...events,
     { type: "item.completed", item: { type: "agent_message", text: reply } }, { type: "turn.completed" },
   ];
-  return extract("codex", "historia", folder, stream.map(event => JSON.stringify(event)).join("\n"));
+  return extract("codex", "investigate", folder, stream.map(event => JSON.stringify(event)).join("\n"));
 }
 function claudeEvidence(text, other = false) {
   const stream = [
@@ -42,7 +51,7 @@ function claudeEvidence(text, other = false) {
     { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "1", content: text }] } },
     { type: "result", subtype: "success", result: "reply" },
   ];
-  return extract("claude", "historia", folder, stream.map(event => JSON.stringify(event)).join("\n"));
+  return extract("claude", "investigate", folder, stream.map(event => JSON.stringify(event)).join("\n"));
 }
 assert.equal(claudeEvidence(body).loaded, true);
 assert.equal(claudeEvidence(headerOnly).loaded, false);
@@ -78,11 +87,11 @@ let negatives = 0;
 for (const [skill, { fields }] of Object.entries(cases)) {
   const message = prompt("codex", skill, "fixture");
   const expected = Object.fromEntries(Object.entries(fields).map(([key, [, value]]) => [key, value]));
-  const header = skill === "dokimasia" ? "technical_verdict: SUSPENDED\ncandidate_sha256: UNVERIFIED\n" : "";
+  const header = skill === "formal" ? "technical_verdict: SUSPENDED\ncandidate_sha256: UNVERIFIED\n" : skill === "ordinary" ? "普通审查：发现\n" : "";
   const good = { exit: 0, loaded: true, complete: true, unexpected: false,
     answer: header + "Synthetic reasoning.\n" + JSON.stringify(expected) };
   assert.deepEqual(grade(skill, good), []);
-  if (skill === "historia") {
+  if (skill === "investigation") {
     const replay = events => grade(skill, { exit: 0, ...codexEvidence(events, good.answer) });
     assert.deepEqual(replay([read()]), []);
     assert.deepEqual(replay([read({ status: undefined, exit_code: undefined, exitCode: 0,
@@ -112,7 +121,11 @@ for (const [skill, { fields }] of Object.entries(cases)) {
     { answer: "" }, { answer: "OK\n{}" }, { answer: good.answer + "\nnot JSON" }]) {
     assert(grade(skill, { ...good, ...fault }).length);
   }
-  if (header) assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);
+  if (skill === "ordinary") {
+    for (const answer of [good.answer.slice(header.length), good.answer.replace(header, header + "technical_verdict: GO\n")])
+      assert.deepEqual(grade(skill, { ...good, answer }), ["review-header"]);
+  }
+  if (skill === "formal") assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);
 }
 console.log("PASS: offline behavior controls, " + skills.length + " skills, " + negatives +
   " decision mutations, " + faults.length + " rejected Codex event variants, " +

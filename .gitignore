@@ -33,6 +33,8 @@ tests/
 evals/codex/out/
 
 # Only the synthetic dual-runtime runner. Results live under .scratch/.
+!evals/routes.json
+!evals/review-output.cjs
 !evals/behavior/
 evals/behavior/*
 !evals/behavior/*.cjs

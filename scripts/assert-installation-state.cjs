@@ -16,7 +16,6 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const { PLUGIN, samePath, compareTree, findLinkedSkills, claudeState, codexState } = require("./install-plugin.cjs");
-const { RULES_SOURCE_NAME, classifyRulesCopy } = require("./install-agent-tools.cjs");
 
 const empty = { installed: true, override: false, drift: [], missing: [], extra: [] };
 
@@ -99,27 +98,6 @@ function scanPlugin(root, home = os.homedir(), claudeRuntime) {
   return results;
 }
 
-// The user-level rules file has one installed copy the installer may have had
-// to make instead of a link: ~/.codex/AGENTS.md on a Windows account without
-// symlink privilege. A link reads as its source and needs no comparison; a
-// copy is compared byte for byte, and content the installer did not write is
-// a local override, reported and never fixed.
-function scanRules(sourceFile, home = os.homedir()) {
-  if (!fs.existsSync(sourceFile)) return null;
-  const target = path.join(home, ".codex", "AGENTS.md");
-  const base = { kind: "rules", skill: RULES_SOURCE_NAME, runtime: ".codex", source: sourceFile, target, ...empty };
-  switch (classifyRulesCopy(target, sourceFile)) {
-    case "absent":
-      return { ...base, installed: false };
-    case "stale":
-      return { ...base, drift: ["AGENTS.md"] };
-    case "foreign":
-      return { ...base, override: true };
-    default:
-      return base;
-  }
-}
-
 function summarize(results) {
   const overrides = results.filter((r) => r.override);
   const managed = results.filter((r) => !r.override);
@@ -131,26 +109,14 @@ function summarize(results) {
 }
 
 function main(argv) {
-  const fix = argv.includes("--fix");
+  if (argv.includes("--fix")) throw new Error("Global rules are outside Organon; --fix is retired");
   const json = argv.includes("--json");
   const root = path.resolve(argv.find((a) => a.startsWith("--root="))?.split("=")[1] ?? path.join(__dirname, ".."));
   const home = argv.find((a) => a.startsWith("--home="))?.split("=")[1] ?? os.homedir();
-  const rulesSource = path.join(root, RULES_SOURCE_NAME);
   const claudeRuntime = argv.includes("--runtime") ? readClaudePlugins(root, home) : undefined;
 
-  const scanAll = () => [...scanPlugin(root, home, claudeRuntime), scanRules(rulesSource, home)].filter(Boolean);
-  let results = scanAll();
-  const fixedLog = [];
-  if (fix) {
-    // Only the rules copy is a plain file this check can sync; plugin state
-    // belongs to the runtimes' own installers.
-    for (const result of summarize(results).dirty.filter((r) => r.kind === "rules")) {
-      fs.copyFileSync(result.source, result.target);
-      fixedLog.push({ skill: result.skill, runtime: result.runtime, files: ["AGENTS.md"] });
-    }
-    results = scanAll();
-  }
-
+  const results = scanPlugin(root, home, claudeRuntime);
+  const fixedLog = []; // Retain the JSON response field.
   const { clean, dirty, absent, overrides, unverified, pass } = summarize(results);
   const current = clean.filter((entry) => entry.verification !== "registration");
 
@@ -161,9 +127,6 @@ function main(argv) {
       process.stdout.write(`Claude ${entry.mode}: ${entry.loadPath} — loaded ${entry.loadedVersion ?? "unknown"}, recorded ${entry.recordedVersion ?? "unknown"}\n`);
     }
     if (unverified.length) process.stdout.write("Claude registration only; runtime not checked — run node scripts/contract-installation-state.mjs\n");
-    for (const entry of fixedLog) {
-      process.stdout.write(`synced ${entry.skill} @ ${entry.runtime}: ${entry.files.join(", ")}\n`);
-    }
     for (const result of dirty) {
       const parts = [];
       if (result.drift.length) parts.push(`drift: ${result.drift.join(", ")}`);
@@ -186,7 +149,7 @@ function main(argv) {
         process.stdout.write("inspect the reported Claude load path and CLI errors; rerun the runtime check after repair\n");
       }
       if (dirty.some((entry) => entry.verification !== "runtime")) {
-        process.stdout.write("run node scripts/install-plugin.cjs --apply for the plugin, --fix for the rules copy\n");
+        process.stdout.write("run node scripts/install-plugin.cjs --apply for the plugin\n");
       }
     }
   }
@@ -201,4 +164,4 @@ function main(argv) {
 // worst failure available.
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { scanPlugin, scanRules, summarize };
+module.exports = { scanPlugin, summarize };

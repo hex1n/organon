@@ -3,7 +3,7 @@
 Canonical terms for this repository's asset family: **skill distribution**.
 Entries are definitions with pointers; skill-authoring rule bodies live in
 [AGENTS.md](AGENTS.md) and each skill's own definitions live in its
-`SKILL.md`/`REFERENCE.md`. Neither is restated here.
+`SKILL.md` and local `references/`. Neither is restated here.
 
 ## Skill Distribution
 
@@ -39,7 +39,7 @@ _Avoid_: local update, manual fix
 ### Relationships
 
 - A **Source Skill** produces zero or more **Managed Installed Skills**.
-- A **Managed Installed Skill** lives in an **Installed Skill Cache**.
+- A **Managed Installed Skill** can load directly from a checkout or from an **Installed Skill Cache**.
 - An **Installed Skill Cache** may be shared by multiple **Agent Runtimes**.
 - A **Local Override Skill** is separate from a **Managed Installed Skill**.
 - Refreshing an **Installed Skill Cache** restores its **Source Skill** content.
@@ -47,8 +47,8 @@ _Avoid_: local update, manual fix
 
 ### Example dialogue
 
-> **Dev:** "Can I change the installed `historia` skill directly?"
-> **Domain expert:** "No. That is a **Managed Installed Skill** in the shared **Installed Skill Cache** used by **Agent Runtimes** such as Codex and Claude Code; make a **Local Override Skill** if you need personal behaviour."
+> **Dev:** "Can I change the installed `investigate` skill directly?"
+> **Domain expert:** "No. That is a **Managed Installed Skill** from a managed source used by **Agent Runtimes** such as Codex and Claude Code; make a **Local Override Skill** if you need personal behaviour."
 > **Dev:** "What if the remote source has a newer version?"
 > **Domain expert:** "Refresh the managed cache from its Source Skill. Keep personal customisations in a separate Local Override Skill."
 

@@ -1,5 +1,5 @@
 {
-  "skill": "arche",
-  "rule": "arche: distinguish missed failures from scheduling limitations and compare reusing cron with building a platform",
+  "skill": "design",
+  "rule": "design: distinguish missed failures from scheduling limitations and compare reusing cron with building a platform",
   "prompt": "要不要自建一个任务调度平台来替换现在这些 cron 脚本？"
 }

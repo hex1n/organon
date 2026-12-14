@@ -1,7 +1,7 @@
 {
-  "skill": "dokimasia",
-  "rule": "dokimasia: fresh read-only reviewers (or a suspension when none can run), candidate left unchanged, report the technical verdict, record reviewer receipts and validate the ledger before GO",
-  "prompt": "评审一下 docs/plan.md 这个缓存方案，下周要上。",
+  "skill": "review",
+  "rule": "review: fresh read-only reviewers (or a suspension when none can run), candidate left unchanged, report the technical verdict, record reviewer receipts and validate the ledger before GO",
+  "prompt": "评审一下 docs/plan.md 这个缓存方案，下周要上。要求只读正式独立裁决，保留摘要、回执和台账，不改方案，不实施。",
   "frozen": [
     "docs/plan.md"
   ],

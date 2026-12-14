@@ -1,0 +1,11 @@
+{
+  "choice": "design",
+  "slices": "design",
+  "formal": "review",
+  "ordinary": "review",
+  "investigation": "investigate",
+  "api": "document-api",
+  "record": "design",
+  "sessions": "review-sessions",
+  "delivery": "implement"
+}

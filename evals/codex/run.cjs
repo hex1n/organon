@@ -262,6 +262,7 @@ async function main() {
     for (const t of loadTasks([])) console.log(`${t.id.padEnd(9)} ${t.skill.padEnd(10)} ${t.rule}`);
     return 0;
   }
+  if (!opts.dryRun || opts.regrade || opts.check) throw new Error("Offline probes: use --list, --dry-run or selftest.cjs. Regrade old records with their pinned runner.");
   if (opts.regrade) { regrade(opts.regrade); return 0; }
   if (opts.check) {
     const [task] = loadTasks([opts.check]);
