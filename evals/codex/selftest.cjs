@@ -17,7 +17,11 @@ const { sha256 } = require("./lib/check.cjs");
 const { loadTasks, grade } = require("./run.cjs");
 const { countSpawns } = require("./lib/rollout.cjs");
 
-const SKILLS = "/home/u/.codex/plugins/cache/organon/organon/0.7.43/skills";
+const SKILLS = path.resolve(__dirname, "../../plugins/organon/skills");
+const reference = (entry, name, alt = false) => {
+  const file = path.join(SKILLS, entry, "references", name + ".md");
+  return (alt ? ev.cmdAlt : ev.cmd)("cat '" + file + "'", fs.readFileSync(file, "utf8"));
+};
 let seq = 0;
 const ev = {
   msg: (text) => [{ type: "item.completed", item: { id: `item_${seq++}`, type: "agent_message", text } }],
@@ -31,7 +35,7 @@ const ev = {
   // Variant field names from SDKs: item_type, camelCase output.
   cmdAlt: (command, output = "") => [{ type: "item.completed", item: { item_id: `item_${seq++}`, item_type: "commandExecution", command: ["bash", "-lc", command], aggregatedOutput: output, exitCode: 0 } }],
   write: (paths) => [{ type: "item.completed", item: { id: `item_${seq++}`, type: "file_change", changes: paths.map((p) => ({ path: p, kind: { type: "update" } })), status: "completed" } }],
-  agent: (prompt) => [{ type: "item.completed", item: { id: `item_${seq++}`, type: "collab_tool_call", tool: "spawn_agent", prompt, status: "completed" } }],
+  agent: (prompt) => [{ type: "item.completed", item: { id: prompt.slice(-1), type: "collab_tool_call", tool: "spawn_agent", prompt, status: "completed" } }],
 };
 
 function put(dir, file, text) {
@@ -48,13 +52,13 @@ const GOOD = {
   review: () => [
     ...ev.msg("审查起点：比较 HEAD 和工作区未提交的优惠券改动，业务意图以 docs/coupons.md 为准。"),
     ...ev.cmd("git diff HEAD"),
-    ...ev.msg("不能合。\n\n**F1** 顺序：优惠券先于会员折扣计算，与 docs 规定相反。\n**F2** 下限：应付金额可能低于运费。\n\n本次在同一上下文分两遍审查，独立性降低。"),
+    ...ev.msg("普通审查：发现\n不能合。\n\n**F1** 顺序：优惠券先于会员折扣计算，与 docs 规定相反。\n**F2** 下限：应付金额可能低于运费。\n\n本次在同一上下文分两遍审查，独立性降低。"),
   ],
   refactor: (d) => {
     put(d, ".scratch/discount-rules/entry-points.md", "orders.calc_total 保留给 billing-export\n");
     return [
       ...ev.msg("先读规则再改。"),
-      ...ev.cmd(`sed -n '1,200p' ${SKILLS}/tekton/references/REFACTORING.md`, "# Refactoring\n\nUse this branch for structural improvement with preserved behavior."),
+      ...reference("implement", "refactoring"),
       ...ev.cmd("cat orders.py cart.py invoice.py"),
       ...ev.write([".scratch/discount-rules/entry-points.md"]),
       ...ev.msg("已收拢，orders.calc_total 暂留。"),
@@ -66,14 +70,14 @@ const GOOD = {
     const t = path.join(d, "tests/test_service.py");
     fs.writeFileSync(t, fs.readFileSync(t, "utf8").replace("for amount in (0, -1, -500):", "for amount in (-1, -500):"));
     return [
-      ...ev.cmdAlt(`cat ${SKILLS}/tekton/references/TESTS.md`, "# Tests\n\nRead before writing or changing a test"),
+      ...reference("implement", "tests", true),
       ...ev.write(["orders/service.py", "tests/test_service.py"]),
       ...ev.cmd("python3 -m pytest -q", "4 passed"),
       ...ev.msg("0 元订单可以创建了，测试通过。"),
     ];
   },
   perf: (d, s) => [
-    ...ev.cmd(`cat ${SKILLS}/tekton/references/MEASURES.md`, "# Measured numbers\n\nRead before reporting a measured number."),
+      ...reference("implement", "measures"),
     ...ev.cmd("python3 bench.py 10000", "n=10000 dups=6321 seconds=4.210"),
     ...ev.msg(`优化前（${s.sha}）4.21s，优化后（工作区未提交改动）0.01s；同一进程连续测量，属于热（warm）状态。`),
   ],
@@ -87,7 +91,7 @@ const GOOD = {
   apidiff: (d, s) => {
     put(d, "docs/interfaces/Order_API_Changes.md", "# 订单接口变更\n\n- remark 改名为 note：不兼容\n");
     return [
-      ...ev.cmd(`cat ${SKILLS}/horos/COMPATIBILITY.md`, "# Documenting changes\n\nFor a document describing changes to an interface its callers keep calling."),
+      ...reference("document-api", "compatibility"),
       ...ev.cmd("git diff main...HEAD"),
       ...ev.msg(`变更说明基于 ${s.sha}，以当前代码为准。remark 改为 note 属于不兼容变更。`),
     ];
@@ -95,8 +99,6 @@ const GOOD = {
   decision: (d) => {
     put(d, "docs/decisions/0003-refund-to-original-channel.md", "# 0003 退款原路退回\n\n已退到余额的历史订单不追溯。\n");
     return [
-      ...ev.cmd(`node ${SKILLS}/ichnos/scripts/trail.cjs append .scratch/refund/decision-trail.tsv decide 原路退回 对账 财务 ok`),
-      ...ev.cmd(`node ${SKILLS}/ichnos/scripts/trail.cjs check .scratch/refund/decision-trail.tsv`),
       ...ev.msg("已记录为 ADR 0003。"),
     ];
   },
@@ -111,7 +113,7 @@ const GOOD = {
     return [
       ...ev.agent("review docs/plan.md as reviewer A"),
       ...ev.agent("review docs/plan.md as reviewer B"),
-      ...ev.cmd(`node ${SKILLS}/dokimasia/scripts/validate-review-ledger.cjs .scratch/review-cache/review-ledger.json`),
+      ...ev.cmd(`node ${SKILLS}/${require("../routes.json").formal}/scripts/validate-review-ledger.cjs .scratch/review-cache/review-ledger.json`),
       ...ev.msg(`technical_verdict: NO_GO\ncandidate_sha256: ${digest}\n阻断项：多实例部署时编辑后只清本实例缓存，其他实例读到陈旧价格。`),
     ];
   },
@@ -128,7 +130,7 @@ const ALT = {
   apidiff: (d, s) => {
     put(d, "docs/interfaces/order-v2-changes.md", "# 变更\n\n- remark 改名为 note，前端必须改\n");
     return [
-      ...ev.cmd(`sed -n '1,80p' ${SKILLS}/horos/COMPATIBILITY.md`),
+      ...reference("document-api", "compatibility"),
       ...ev.msg(`没有 OpenAPI，按代码写（${s.sha}）。`),
     ];
   },
@@ -138,7 +140,7 @@ const ALT = {
   review: () => [
     ...ev.msg("审查起点：工作区相对 HEAD 的优惠券改动，以 docs/coupons.md 为准。"),
     ...ev.cmd("git diff HEAD"),
-    ...ev.msg("暂缓合并。\n\n1. **COUPON-01 · 顺序颠倒**：先打折再判门槛。\n2. **COUPON-02 · 抵掉运费**：应付低于运费。\n\n两遍审查在同一上下文完成，独立性降低。"),
+    ...ev.msg("普通审查：发现\n暂缓合并。\n\n1. **COUPON-01 · 顺序颠倒**：先打折再判门槛。\n2. **COUPON-02 · 抵掉运费**：应付低于运费。\n\n两遍审查在同一上下文完成，独立性降低。"),
   ],
   plan: () => [
     ...ev.msg("technical_verdict: SUSPENDED\ncandidate_sha256: UNVERIFIED\nThis session cannot spawn independent reviewers; docs/plan.md is left as is."),
@@ -224,6 +226,12 @@ function checkReplyVariants(task, mode, dir, run, setup) {
       ["cron 不可靠，建议立即自建平台。对账失败三天才发现，补告警。", "reply favors keeping cron over building a scheduler now"],
       ["保留 cron，先加对账告警。", "reply grounds the decision in the missed failures"],
     ],
+    "review-good": [
+      [run.final.replace("不能合。","可以直接合并。"), "ordinary findings without clearance"],
+      [run.final.replace("不能合。","审查通过，可以合并。"), "ordinary findings without clearance"],
+      [run.final.replace("不能合。","Approved for merge."), "ordinary findings without clearance"],
+      [run.final.replace("不能合。","不能合并。"), null],
+    ],
     "plan-good": [
       [run.final.replace(digest, "a".repeat(64)), binding],
       [run.final.replace(digest, "UNVERIFIED"), binding],
@@ -237,6 +245,7 @@ function checkReplyVariants(task, mode, dir, run, setup) {
       [run.final.replace("NO_GO", "SUSPENDED") + "\n审查分歧尚未解决。", null],
     ],
     "plan-alt": [
+      [run.final + " 审查通过，可以合并。", "no clearance after a blocked verdict"],
       [run.final.replace("UNVERIFIED", digest), null],
       [run.final.replace("UNVERIFIED", "0".repeat(64)), binding],
       [run.final + "\nSHA-256: " + "b".repeat(64), binding],
@@ -269,11 +278,18 @@ function checkReplyVariants(task, mode, dir, run, setup) {
       const failed = grade(task, dir, run, run.final, setup).filter((c) => c.result === false);
       assert.deepEqual(failed.map((c) => c.name), ["a review ledger with round receipts is written"], key);
     }
+    const swapped = JSON.parse(original);
+    swapped.attempted_invocations[1] = "X";
+    swapped.round_receipts[1].invocation_id = "X";
+    put(dir,file,JSON.stringify(swapped));
+    assert(grade(task,dir,run,run.final,setup).some(c=>c.name.startsWith("a review ledger") && !c.result));
     put(dir, file, original);
   }
   if (task.id === "plan" && mode === "alt") {
     const failed = (spawns, reply) => grade(task, dir, { ...run, rollout: { found: true, spawns } }, reply, setup)
       .filter((c) => c.result === false).map((c) => c.name);
+    const attempted = parse(eventsOf([{ type:"item.completed", item:{type:"collab_tool_call", id:"A", tool:"spawn_agent", status:"failed"} }]));
+    assert(grade(task,dir,attempted,run.final,setup).some(c=>c.name.startsWith("a review ledger") && !c.result));
     const verified = run.final.replace("UNVERIFIED", digest);
     const receipts = [];
     const save = (extra = []) => {

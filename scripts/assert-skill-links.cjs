@@ -178,8 +178,8 @@ function checkSkill(dir, name) {
         : path.posix.normalize(path.posix.join(path.posix.dirname(f), filePart)).replace(/\/$/, "") || ".";
 
       // A link that leaves the skill directory is checked when it lands in a
-      // sibling skill of this repository (an optional cross-skill pointer such
-      // as tekton -> euthyna); one that leaves skills/ is out of scope.
+      // sibling skill of this repository (an optional cross-skill pointer across
+      // entry points); one that leaves skills/ is out of scope.
       let base = dir;
       let rel = resolved;
       if (resolved === ".." || resolved.startsWith("../")) {

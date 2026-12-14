@@ -31,8 +31,7 @@ cached copy that the installer refreshes. A release that changes the plugin
 raises `version` in both plugin manifests together.
 
 Keep user-level tool implementations and runtime hook configuration out of
-business repositories. Install tools by link and merge runtime configuration
-while preserving unrelated settings. Each tool's README owns its external
+business repositories. Install optional tools by link. Leave runtime rules and settings to their owners. Each tool's README owns its external
 requirements and contract commands.
 
 ## Skill Changes
@@ -144,8 +143,7 @@ When changing these targets:
 - `plugins/organon/hooks/`: run `node scripts/contract-organon-hook.mjs`, then
   refresh the Codex copy with `node scripts/install-plugin.cjs --apply` and
   re-trust the changed hook in Codex.
-- `USER-AGENT-RULES.md`: run `node scripts/install-agent-tools.cjs --apply` so a
-  Codex copy made where a file symlink was unavailable follows the source.
+- `scripts/install-agent-tools.cjs`: verify that tool installation preserves host rules and hooks.
 
 ## Verification And Completion
 

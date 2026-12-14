@@ -1,6 +1,6 @@
 {
   "name": "organon",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Instruments for coding agents: decide from the root problem, change code without breaking its contracts, and falsify claims before trusting them.",
   "author": {
     "name": "hex1n"
@@ -34,7 +34,7 @@
   "interface": {
     "displayName": "Organon",
     "shortDescription": "Decide from the root problem; falsify claims before trusting them.",
-    "longDescription": "Seven skills: first-principles planning, contract-preserving implementation, code review, plan review, deep research, API documentation, and decision trails.",
+    "longDescription": "Four core skills for investigation, design, implementation and review, plus API documentation and scoped session analysis.",
     "developerName": "hex1n",
     "category": "Developer Tools",
     "capabilities": [

@@ -151,6 +151,23 @@ function parse(jsonl) {
         if (id != null) byId.set(id, step);
       }
       fill(step, item);
+      // Keep command evidence atomic. Display steps can merge several phases.
+      if (event.type === "item.completed" && event.item && !event.data && !event.msg && snake(item.type ?? item.item_type ?? item.itemType) === "command_execution") {
+        const code = item.exit_code ?? item.exitCode;
+        const command = item.command;
+        const raw = Array.isArray(command) && command.length === 3 &&
+          ["bash","zsh","sh"].includes(command[0]) && ["-lc","-c"].includes(command[1]) ? command[2] : command;
+        if (code === 0 && (!Object.hasOwn(item, "status") || item.status === "completed") && typeof raw === "string") {
+          step.completed = { command: raw, output: item.aggregated_output ?? item.aggregatedOutput ?? item.output ?? item.stdout };
+          step.completedAt = state.events;
+        }
+      }
+      if (event.item?.type === "collab_tool_call" && item.tool === "spawn_agent") {
+        step.spawnAttempt = typeof id === "string" && id ? id : "<unknown>";
+        step.spawnPending = event.type !== "item.completed";
+        step.spawnFailed = !step.spawnPending && item.status !== "completed";
+      }
+      step.startedAt ??= state.events;
     }
   }
   const messages = steps.filter((s) => s.kind === "message" && s.text);

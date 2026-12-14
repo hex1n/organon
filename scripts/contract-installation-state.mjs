@@ -314,7 +314,7 @@ async function selfTest() {
     const { retired } = planInstall(home, root);
     assert.deepEqual(retired, [link]);
     assert(fs.lstatSync(link).isSymbolicLink());
-    applyInstall({ assets: [], configs: [], rules: [], retired });
+    applyInstall({ assets: [], retired });
     assert.throws(() => fs.lstatSync(link), { code: "ENOENT" });
 
     const foreign = path.join(path.dirname(root), "foreign", "scholion");
@@ -384,7 +384,7 @@ async function codexRefreshContract(executable, scratch) {
   fs.cpSync(source, cache, { recursive: true });
   fs.writeFileSync(config, `[marketplaces.organon]\nsource_type = "local"\nsource = '${ROOT}'\n\n[plugins."organon@organon"]\nenabled = true\n`);
   const configBefore = fs.readFileSync(config);
-  const payload = path.join(cache, "skills/arche/SKILL.md");
+  const payload = path.join(cache, "skills/design/SKILL.md");
   const planFile = path.join(temporary, "plan.json");
   const helper = path.join(temporary, "handles.ps1");
   fs.writeFileSync(helper, String.raw`

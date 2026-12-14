@@ -136,7 +136,7 @@ test("Git repository installer and managed tool link", () => {
     const plan = planInstall(home, ROOT);
     const asset = plan.assets.find((entry) => entry.name === "git-hooks");
     assert.equal(asset.source, path.join(ROOT, "tools", "git-hooks"));
-    applyInstall({ assets: [asset], configs: [], rules: [], retired: [] });
+    applyInstall({ assets: [asset], retired: [] });
     assert.equal(fs.realpathSync(asset.installPath), fs.realpathSync(asset.source));
     assert.equal(planInstall(home, ROOT).assets.find((entry) => entry.name === "git-hooks").linkState, "linked");
   });

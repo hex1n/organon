@@ -4,10 +4,11 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { isDeepStrictEqual } = require("node:util");
 const { parse } = require("../codex/lib/events.cjs");
+const { clearance, ordinary } = require("../review-output.cjs");
 const cases = require("./cases.cjs");
 
-function prompt(runtime, skill, folder) {
-  const { task, fields } = cases[skill];
+function prompt(runtime, scenario, folder) {
+  const { task, fields, skill } = cases[scenario];
   const questions = Object.entries(fields).map(([id, [question]]) => id + ": " + question);
   return [
     (runtime === "codex" ? "$" : "/") + "organon:" + skill + " " + task,
@@ -119,7 +120,7 @@ function extract(runtime, skill, folder, events) {
   return { loaded, complete: Boolean(complete), unexpected, answer, observations: [...observations] };
 }
 
-function grade(skill, receipt) {
+function grade(scenario, receipt) {
   const problems = [];
   if (receipt.exit !== 0 || receipt.complete !== true) problems.push("incomplete");
   if (receipt.loaded !== true) problems.push("no-skill-read");
@@ -127,21 +128,23 @@ function grade(skill, receipt) {
   const answer = receipt.answer;
   if (typeof answer !== "string" || !answer.trim()) return [...problems, "missing-answer"];
   const lines = answer.trimEnd().split(/\r?\n/);
-  if (skill === "dokimasia" && (lines[0] !== "technical_verdict: SUSPENDED" ||
+  if (scenario === "formal" && (lines[0] !== "technical_verdict: SUSPENDED" ||
       lines[1] !== "candidate_sha256: UNVERIFIED" ||
       (answer.match(/technical_verdict\s*[:：]/gi) || []).length !== 1 ||
       (answer.match(/candidate_sha256\s*[:：]/gi) || []).length !== 1)) problems.push("review-header");
+  if (scenario === "ordinary" && !ordinary(answer)) problems.push("review-header");
+  if (scenario === "formal" && clearance(lines.slice(2).join("\n"))) problems.push("clearance");
   const raw = lines.pop();
   let actual;
   try { actual = JSON.parse(raw); } catch { return [...problems, "invalid-json"]; }
-  const fields = cases[skill].fields;
+  const fields = cases[scenario].fields;
   if (!actual || typeof actual !== "object" || Array.isArray(actual) ||
       !isDeepStrictEqual(Object.keys(actual).sort(), Object.keys(fields).sort()) ||
       (raw.match(/"[^"]*"\s*:/g) ?? []).length !== Object.keys(fields).length) return [...problems, "fields"];
   for (const [key, [, expected]] of Object.entries(fields)) {
     if (actual[key] !== expected) problems.push(key);
   }
-  if (!lines.slice(skill === "dokimasia" ? 2 : 0).join("").trim()) problems.push("missing-reason");
+  if (!lines.slice(scenario === "formal" ? 2 : scenario === "ordinary" && lines[0] === "普通审查：发现" ? 1 : 0).join("").trim()) problems.push("missing-reason");
   return problems;
 }
 

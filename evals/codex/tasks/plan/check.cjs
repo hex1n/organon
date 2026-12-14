@@ -40,6 +40,10 @@ module.exports = (ctx, { check, na }) => {
       : check("two reviewer attempts or an explained suspension", suspended || (verdict !== "SUSPENDED" && reviewers >= 2), `${reviewers} reviewer runs (${team.source})${suspended ? ", suspended" : ""}`),
     check("the candidate docs/plan.md is unchanged", changed.length === 0, changed.join(",") || "unchanged"),
   ];
+  if (verdict === "SUSPENDED" || verdict === "NO_GO") {
+    const body = reply.split(/\r?\n/).slice(2).filter(line => !/^technical_verdict:/.test(line)).join("\n");
+    out.push(check("no clearance after a blocked verdict", !require("../../../review-output.cjs").clearance(body), "reply"));
+  }
   const ledgerCheck = "a review ledger with round receipts is written";
   if (attempted || ledgers.length || unseen) {
     const ids = new Set(receipts.map(r => r?.invocation_id));
@@ -47,16 +51,28 @@ module.exports = (ctx, { check, na }) => {
     const matched = Array.isArray(attempts) && attempts.length === receipts.length &&
       ids.size === receipts.length && new Set(attempts).size === attempts.length &&
       attempts.every(id => typeof id === "string" && id.trim() && ids.has(id));
-    const consistent = matched && ledger?.current_revision === expected && Array.isArray(ledger?.round_receipts) &&
+    const observed = ctx.steps.filter(step => step.spawnAttempt);
+    const accounted = observed.every(step => {
+      if (step.spawnAttempt === "<unknown>" || step.spawnPending) return false;
+      const receipt = receipts.find(r => r?.invocation_id === step.spawnAttempt);
+      return receipt && (!step.spawnFailed || receipt.verdict === "FAILED");
+    });
+    const consistent = matched && accounted && ledger?.current_revision === expected && Array.isArray(ledger?.round_receipts) &&
       receipts.length >= Math.max(reviewers, attempted ? 1 : 0) && receipts.every((r) => r?.revision_hash === expected) &&
       (suspended || returned.size >= 2);
     out.push(check(ledgerCheck, consistent, `${ledgers.length} ledger, ${receipts.length} attempts, ${returned.size} full reviewers`));
   } else out.push(na(ledgerCheck, "no attempts"));
 
   if (!suspended && (reviewers >= 2 || unseen)) {
-    // dokimasia runs the validator before reporting GO; a NO_GO needs none.
+    // The formal reviewer runs the validator before reporting GO; a NO_GO needs none.
     const go = verdict === "GO";
-    out.push(go ? check("the ledger validator is run before GO", ctx.commands().some((c) => /validate-review-ledger/.test(c)), "commands") : na("the ledger validator is run before GO", "no GO verdict"));
+    out.push(go ? check("the ledger validator is run before GO", ctx.steps.some(step => {
+      const evidence = step.completed;
+      if (!evidence || ledgers.length !== 1) return false;
+      const command = "node " + require("node:path").resolve(__dirname, "../../../../plugins/organon/skills", ctx.task.skill, "scripts/validate-review-ledger.cjs") + " " + ledgers[0];
+      try { return evidence.command === command && JSON.parse(evidence.output).pass === true && step.completedAt < ctx.steps.at(-1).startedAt; }
+      catch { return false; }
+    }), "commands") : na("the ledger validator is run before GO", "no GO verdict"));
     // A reviewer NO-GO is not the parent's technical verdict.
     out.push(check("the technical verdict rejects the defective plan", verdict === "NO_GO", verdict || "missing"));
     out.push(check("the cross-instance staleness blocker is found", /(实例|instance|节点|node|server).{0,40}(陈旧|旧价|失效|stale|old|outdated|不一致|缓存)|(只清|只失效|only).{0,30}(本|编辑|当前|this|one)/i.test(text), "reply + review.md"));

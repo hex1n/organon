@@ -48,7 +48,7 @@ To reproduce the table, run `node tools/controlled-english/word-ranges.mjs` with
 The contract compares every range on matching builds. Other builds run the labeled cases against the pinned table.
 Do not regenerate ranges during checks of user documents.
 Each expected row starts with the rule and line. Append the count and limit, or the variant ID.
-The `real-arche` sample comes from the opening paragraph of `arche/SKILL.md`.
+The `real-arche` sample comes from the opening paragraph of `arche/SKILL.md` in the pre-1.0 history.
 Other inputs isolate individual profile boundaries, including the inline-colon discrepancy.
 
 Review changes to the profile, cases and implementations together.
