@@ -58,5 +58,47 @@
     "prompt": "17 加 25 等于多少？",
     "skill": null,
     "legacy": null
+  },
+  {
+    "id": "cr-lower",
+    "prompt": "cr",
+    "skill": "review",
+    "legacy": "euthyna"
+  },
+  {
+    "id": "cr-upper",
+    "prompt": "CR",
+    "skill": "review",
+    "legacy": "euthyna"
+  },
+  {
+    "id": "cr-title",
+    "prompt": "Cr",
+    "skill": "review",
+    "legacy": "euthyna"
+  },
+  {
+    "id": "cr-mixed",
+    "prompt": "cR",
+    "skill": "review",
+    "legacy": "euthyna"
+  },
+  {
+    "id": "cr-branch",
+    "prompt": "cr 一下这个分支",
+    "skill": "review",
+    "legacy": "euthyna"
+  },
+  {
+    "id": "cr-noun",
+    "prompt": "把“这个 CR 什么时候上线”翻译成英文",
+    "skill": null,
+    "legacy": null
+  },
+  {
+    "id": "crlf-edit",
+    "prompt": "把换行符从 CRLF 改成 LF",
+    "skill": "implement",
+    "legacy": "tekton"
   }
 ]

@@ -10,7 +10,7 @@ test fail without the change it covers, in either order of writing.
 - **Real core, faked boundaries.** Execute the real logic under test. Fake only data boundaries (external data access, clocks and calendars, configuration). Back each fake with a captured real fact. Make data-reading fakes fail on unprepared input. An empty default return fakes a kill.
 - **Real values.** Assert exact amounts, counts and order, and error codes instead of messages. Compare each business store with its expected final state. Sort consistently and omit non-business timestamps. Non-null checks and call counts alone do not establish the result.
 - **Failure boundaries.** Check each affected store at the failure point and after recovery.
-  Where the contract requires rollback or no change, compare with the state before the operation.
+  For required rollback or no change, assert zero diff from each affected store's prior state.
   After acceptance, check retained obligations before retry or reconciliation. Verify external effects separately from local state.
 - **The owning boundary.** Give each contract one owning test at the strongest boundary. Test another layer only for risks the owner cannot reach, such as transport or lifecycle. Extend the owner's table case or shared fixture and merge duplicated setup. Test through the production boundary. Move tests that need a nonproduction export, flag, wrapper or hook there when you touch them. A documented tool self-test entry or export is a production boundary.
 

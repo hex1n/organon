@@ -26,6 +26,8 @@ For mixed exports, use the optional [local filter](tools/session-filter/README.m
 **Known runtime limitation:** In [Claude Code trials](evals/regression/1.0.1.md), Opus 5.5 High automatically loaded `review` but read files before announcing the comparison and scope.
 If the opening is required, verify the message order. A summary at the end does not count.
 
+In a [read-only short-edit check](evals/regression/README.md), Opus 5.5 High did not load `implement` for a CRLF-to-LF request on either v1.0.1 or P1. The expected skill remains `implement`.
+
 The [trail tool](plugins/organon/tools/trail.cjs) is separate. A check alone needs no ADR.
 Run `node scripts/gate.mjs` and `node evals/codex/selftest.cjs` for offline checks. Neither proves runtime activation.
 

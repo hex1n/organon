@@ -18,11 +18,11 @@ Choose depth by decision risk and evidence complexity, not answer length:
 
 For localized request-depth signals, use [research.md](research.md#localized-request-and-output-rules). Treat localized trigger phrases as routing evidence, not as fixed output text.
 
-Upgrade for consequential conflicts or fragile evidence. One source can settle a fact without settling the risk of the operation.
+Go deeper for material conflicts or weak evidence. Reduce depth if one checked source resolves the question and risks.
 
 ## 2. Investigate
-For Deep work or multiple evidence lanes, send the opening plan before any subject tool call.
-Revise it in chat if scope expands.
+For Deep or multi-source work, post the plan before any check, even a glance, file listing or `git log`.
+If scope grows, update the plan.
 
 For Standard/Deep:
 1. Check relevant prior work. For codebase or mixed questions, read the smallest

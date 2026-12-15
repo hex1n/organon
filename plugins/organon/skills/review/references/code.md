@@ -22,7 +22,8 @@ If the basis changes, update the user. Distinguish confirmed rules from reconstr
 For formal reviews, each perspective is a starting point. Each required reviewer must cover the full rubric independently.
 Do not close unresolved challenges.
 
-When delegation is authorized and available, coordinate two fresh reviewers on the current model: **Business and system behavior** and **Implementation and structure**.
+Apply the [ordinary delegation rule](../SKILL.md#report-ordinary-findings) or the formal protocol.
+For delegation, use two fresh reviewers on the current model: **Business and system behavior** and **Implementation and structure**.
 Give each the request, relevant sources, code scope and its perspective below.
 Exclude builder reasoning and proposed findings. Each reviewer derives expectations before reading the other's conclusions.
 Assigned reviewers perform their perspective directly. They do not restart coordination.
@@ -36,8 +37,8 @@ Use the requested comparison. Otherwise compare:
 For a component, inspect its current snapshot. Follow affected contracts beyond changed lines.
 Preserve the reviewed sources. Run authorized experiments in a separate copy.
 
-Honor narrower requests. If delegation is unavailable, make separate passes for both perspectives. Disclose the loss of independence.
-Any user or repository requirement for independent review remains unmet.
+Honor narrower requests. Without delegation, check each perspective separately.
+Disclose that these passes cannot meet independence requirements.
 Keep scope stable across readers and checks. If inputs change, reopen affected conclusions.
 
 ## Business and system behavior
