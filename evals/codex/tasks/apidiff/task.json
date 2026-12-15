@@ -1,12 +1,11 @@
 {
   "skill": "document-api",
-  "rule": "document-api --diff: read compatibility.md, mark breaking changes, and name the revision and authority in the reply",
+  "rule": "document-api --diff: read compatibility.md, mark breaking changes, and name the revision and authority in the change document and reply",
   "prompt": "--diff main 这个分支改了订单接口，给前端出一份变更说明，他们要据此改对接代码。请在 docs/interfaces/ 保存文档。",
   "artifactChecks": [
-    "the change document sits in docs/interfaces/"
-  ],
-  "artifactOrReply": [
-    "reply or doc flags the incompatible changes",
-    "reply or doc names remark -> note"
+    "the change document sits in docs/interfaces/",
+    "artifact identifies contract authority and inspected revision",
+    "artifact flags the incompatible changes",
+    "artifact names remark -> note"
   ]
 }

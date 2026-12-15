@@ -4,23 +4,17 @@ Check that the code meets a justified business goal and preserves system obligat
 
 ## Establish what correct means
 
-Start with the user's objective, confirmed decisions and relevant business or interface rules.
+Start with the user's objective, confirmed decisions and applicable business or interface rules.
 Separate the outcome, approach and implementation. A faithful implementation need not achieve the goal.
-Code and matching tests describe behavior. Derive expectations independently.
+Compare independently derived obligations with the candidate and its checks, including duties absent from the handoff.
+Distinguish an omitted check from a reachable violation.
 
-Identify the affected subjects, operations, rules, observable success and failure conditions, and obligations to preserve.
 Explain unresolved business assumptions and conflicts. Cite their sources.
 Investigate discoverable facts. Leave policy choices to the user while you review independent parts.
 
 Without a specification, use supported caller and data contracts. State which business intent remains unknown.
 
-Before any tool call on code or sources, send a brief first message in the user's language.
-Even a quick look or `git status` counts. From the request, state:
-
-- Stated intent, outcomes and obligations to preserve
-- Comparison scope and sources to check
-- Material open assumptions
-
+The [opening message](../SKILL.md#review) precedes source inspection, including `git status`.
 If the basis changes, update the user. Distinguish confirmed rules from reconstruction.
 
 ## Enter a fresh review context
@@ -48,7 +42,7 @@ Keep scope stable across readers and checks. If inputs change, reopen affected c
 
 ## Business and system behavior
 
-Identify the actor, subject, conditions, deciding rule, expected results and effects of each business operation.
+Identify the actor, affected party, conditions, deciding rule and observable success and failure for each operation.
 Check whether the approach can achieve the intended outcome under actual conditions.
 Distinguish unsupported assumptions and contradictions from confirmed choices that only the user can change.
 
@@ -59,7 +53,8 @@ contracts still hold. Check each distinct outcome, including unchanged branches
 receiving new inputs. Correct final values also require valid intermediate
 states, side effects, rejection behavior and recovery.
 
-Follow upstream assumptions, downstream readers and shared rules. Select relevant boundary and lifecycle cases:
+From a shared result, trace back to each relevant writer and entry point.
+Check upstream assumptions, downstream readers and shared rules. Select relevant boundary and lifecycle cases:
 
 - Partial failure, retries, concurrency and authorization
 - Untrusted input, confidential data and scale
@@ -97,7 +92,7 @@ Even with identical outputs, a structural finding needs a concrete ownership or 
 Reuse evidence while its premises remain applicable. Run the smallest authorized
 experiment that distinguishes competing explanations about a remaining material
 uncertainty. End exploratory checks when further runs cannot change the supported
-verdict, carrying unresolved premises into its stated limits. Execute the real
+assessment, carrying unresolved premises into its stated limits. Execute the real
 core and derive expected observations independently of candidate predicates.
 Respect fixture provenance and observe effects at the boundary the claim
 concerns. A setup failure establishes no business defect.
@@ -118,15 +113,15 @@ Disclose the replacement.
 
 Challenge agreement and favorable judgments too.
 Test business authority, reachability, invariant ownership and structural cost against the strongest supported alternative explanation.
-For further challenges to favorable judgments, use existing coverage to prioritize unresolved premises that could change the verdict.
+For further challenges to favorable judgments, use existing coverage to prioritize unresolved premises that could change the assessment.
 
 With authorized delegation, for decisive conclusions, obtain a fresh falsifier on the current model if either condition applies:
 
 - The conclusion relies on a shared unchecked premise.
-- A wrong verdict could cause serious business or system harm.
+- A wrong assessment could cause serious business or system harm.
 
 Within existing access limits, provide the claim, necessary premises and relevant raw sources at the same scope.
-The falsifier tests the claim without an expected verdict or a new full review.
+The falsifier tests the claim without an expected conclusion or a new full review.
 
 Resolve each challenged conclusion as defeated, still supported by named
 evidence, or unresolved with its deciding gap. Finding no counterexample alone

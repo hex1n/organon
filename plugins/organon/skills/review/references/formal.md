@@ -55,6 +55,8 @@ If no verified digest exists, report `UNVERIFIED` and the reason.
 If no calculation ran, say so. If a call failed, cite the call and error.
 Without a verified digest, do not dispatch reviewers or record a revision.
 
+If suspended without a verified digest before dispatch, use the [recovery note](protocol.md#before-dispatch-without-a-digest) for requested records.
+
 ### Prepare the review
 
 Before dispatch, freeze these inputs:
@@ -62,6 +64,7 @@ Before dispatch, freeze these inputs:
 - Candidate, verified digest, original request, intended outcome and confirmed choices
 - Versions or recoverable snapshots of the sources that govern the outcome
 - Mode, scope, constraints and rubric
+- The formal trigger and its governing source. Copy both into `review_trigger` for new ledgers.
 - Author, review depth and rationale, required reviewers and independence classes
 - Reviewer for the release analysis at full depth
 - Budget and review ledger for attempts, results, validations and dispositions
@@ -119,7 +122,8 @@ The parent must preserve the returned fields without additions or upgrades.
 Check every criterion and severity, even after the first blocker.
 Only in `review-and-revise`, consider a [blocker sweep](revision.md#blocker-sweep) before the complete review.
 
-Derive expectations from the request and governing sources.
+Derive expectations from the frozen request and governing sources before comparing them with the supplied obligations.
+Check each material omission against the candidate, including forbidden effects.
 Check whether the mechanism can produce the outcome under the actual constraints.
 Internal consistency and the candidate's own tests do not establish independent expectations.
 Preserve confirmed product and scope choices. If no source establishes the required outcome, record a verification gap.

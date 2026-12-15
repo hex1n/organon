@@ -24,7 +24,7 @@ RPC path. Use project facts rather than assumed framework defaults.
 Read existing declarations only. Leave missing auth unchanged in code.
 Identify method/class annotations, gateway filters, interceptors, or AOP checks
 that validate identity, token, role, or permission.
-If auth cannot be established, mark it `unconfirmed` and name the missing source in the reply.
+If auth cannot be established, mark it `unconfirmed` and name the missing source in the document.
 
 ## Requiredness
 

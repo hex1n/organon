@@ -1,7 +1,7 @@
 # Derived views
 
 Read this before delivering a diagram or interactive view of the change. It
-extends the hand-off in [Implement](../SKILL.md#close-the-requested-outcomes).
+extends the hand-off in [Implement](implementation.md#close-the-requested-outcomes).
 
 Derived views identify the final source revision or checks, their scope and
 material uncertainties. Distinguish implemented behavior, target design and

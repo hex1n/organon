@@ -107,7 +107,7 @@ async function selfTest() {
     const before = fs.readFileSync(config);
     const scripts = path.join(f.root, "scripts");
     fs.mkdirSync(scripts);
-    for (const name of ["install-plugin.cjs", "plugin-cache.cjs"]) {
+    for (const name of ["install-plugin.cjs", "plugin-cache.cjs", "host-rules.cjs"]) {
       fs.copyFileSync(path.join(ROOT, "scripts", name), path.join(scripts, name));
     }
     const preload = path.join(scripts, "contract-preload.cjs");
@@ -151,7 +151,7 @@ async function selfTest() {
       assert.deepEqual(fs.readFileSync(config), before);
       return result;
     }
-    return { source: f.source, cache, fault, run };
+    return { home: f.home, root: f.root, source: f.source, cache, fault, run };
   }
 
   test("offline checks identify registration-only results without claiming a runtime check", () => {
@@ -242,6 +242,15 @@ async function selfTest() {
       assert.equal(result.status, 1, JSON.stringify(result.output));
       assert(result.output.dirty[0].drift.includes("marketplace " + registeredPath));
     }
+    const { cache } = registerCodex(f);
+    const inspect = () => spawnSync(process.execPath, [CHECK, `--root=${f.root}`, `--home=${f.home}`], { encoding: "utf8" });
+    const hint = inspect();
+    assert.equal(hint.status, 1);
+    assert.match(hint.stdout, /install-plugin\.cjs --runtime=claude/);
+    assert.doesNotMatch(hint.stdout, /install-plugin\.cjs --apply/);
+    assert.match(hint.stdout, /fresh session/);
+    fs.writeFileSync(path.join(cache,"skill.md"), "stale\n");
+    assert.match(inspect().stdout, /install-plugin\.cjs --runtime=codex/);
   });
 
   test("cached runtime plugins must match source bytes, including missing and extra files", () => {
@@ -283,6 +292,40 @@ async function selfTest() {
     const stale = f.run(false);
     assert.equal(stale.status, 1);
     assert(stale.output.dirty.some((entry) => entry.runtime === ".codex" && entry.drift.includes("skill.md")));
+  });
+
+  test("registered Codex requires the target cache even when an older version remains", () => {
+    const f = fixture("no-directory");
+    fs.mkdirSync(path.join(f.home, ".codex"));
+    const empty = f.run(false);
+    assert.equal(empty.status, 0);
+    assert.deepEqual(empty.output.absent.map(entry => entry.runtime), [".codex"]);
+    const { cache, config } = registerCodex(f);
+    const old = path.join(path.dirname(cache), "0.7.7");
+    fs.renameSync(cache, old);
+    fs.writeFileSync(path.join(old, ".codex-plugin/plugin.json"), JSON.stringify({ name: "organon", version: "0.7.7" }));
+    const before = snapshot(f.home);
+    for (const runtime of [false, true]) {
+      const { status, output } = f.run(runtime);
+      assert.equal(status, 1, JSON.stringify(output));
+      assert.equal(output.pass, false);
+      assert.deepEqual(output.dirty.map(entry => entry.runtime), [".codex"]);
+      assert.equal(output.dirty[0].installed, false);
+      assert(!output.current.some(entry => entry.runtime === ".codex"));
+      assert.match(output.dirty[0].drift.join(" "), /cache.*0\.7\.8/u);
+      assert.deepEqual(output.absent, []);
+    }
+    assert.deepEqual(snapshot(f.home), before);
+
+    fs.cpSync(f.source, cache, { recursive: true });
+    const repaired = f.run(false);
+    assert.equal(repaired.status, 0);
+    assert.deepEqual(repaired.output.current.map(entry => entry.runtime), [".codex"]);
+
+    fs.writeFileSync(config, fs.readFileSync(config, "utf8").split("[plugins.")[0]);
+    const unregistered = f.run(false);
+    assert.equal(unregistered.status, 0);
+    assert.deepEqual(unregistered.output.absent.map(entry => entry.runtime), [".codex"]);
   });
 
   test("both installer entry points preview without modifying the isolated home", () => {
@@ -327,6 +370,46 @@ async function selfTest() {
     fs.unlinkSync(link);
     fs.mkdirSync(link);
     assert.deepEqual(planInstall(home, root).retired, []);
+  });
+
+  test("scoped upgrades stop before touching a second runtime or shared links", () => {
+    const f = codexRefreshFixture();
+    assert.notEqual(f.run(["--runtime=claude", "--apply"]).status, 0);
+    const other = path.join(f.home, ".claude");
+    fs.mkdirSync(other);
+    const before = snapshot(f.home);
+    for (const args of [[], ["--runtime=both"], ["--runtime=codex", "--runtime=claude"],
+      ["--runtime=codex", "--runtime=codex"], ["--runtim=codex"], ["--runtime=codex", "--apply"]]) {
+      const result = f.run([...args, "--apply"]);
+      assert.notEqual(result.status, 0);
+      assert.doesNotMatch(result.stdout, /DO /);
+      assert.deepEqual(snapshot(f.home), before);
+    }
+    const preview = f.run(["--runtime=claude"]);
+    assert.equal(preview.status, 0);
+    assert.match(preview.stdout, /would run: claude plugin marketplace add/);
+    assert.doesNotMatch(preview.stdout, /Codex cache|run: codex/);
+    const codexPreview = f.run(["--runtime=codex"]);
+    assert.equal(codexPreview.status, 0, codexPreview.stderr);
+    assert.match(codexPreview.stdout, /would refresh Codex cache/);
+    assert.doesNotMatch(codexPreview.stdout, /run: claude/);
+    assert.deepEqual(snapshot(f.home), before);
+    const shared = path.join(f.home, ".agents/skills");
+    const original = path.join(f.source, "skills/design");
+    fs.mkdirSync(shared, { recursive: true });
+    fs.mkdirSync(original, { recursive: true });
+    const link = path.join(shared, "design");
+    fs.symlinkSync(original, link, process.platform === "win32" ? "junction" : "dir");
+    const refused = f.run(["--runtime=codex", "--apply"]);
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stderr, /linked skills/);
+    assert.equal(fs.realpathSync(link), fs.realpathSync(original));
+    fs.unlinkSync(link);
+    const applied = f.run(["--runtime=codex", "--apply"]);
+    assert.equal(applied.status, 0, applied.stderr);
+    assert.match(applied.stdout, /DO refresh Codex cache/);
+    assert.deepEqual(fs.readdirSync(other), []);
+    assert.deepEqual(snapshot(f.cache), snapshot(f.source));
   });
 
   test("the installer previews and applies a same-version Codex cache refresh directly", () => {

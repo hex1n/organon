@@ -12,6 +12,7 @@
 
 const fs = require("node:fs");
 const os = require("node:os");
+const { inspectRules, showRules } = require("./host-rules.cjs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
@@ -89,10 +90,12 @@ function scanPlugin(root, home = os.homedir(), claudeRuntime) {
   const codex = codexState(home, root);
   if (codex) {
     const base = { ...empty, skill: PLUGIN, runtime: ".codex" };
-    if (!codex.installed) results.push({ ...base, installed: false });
+    if (!codex.registered) results.push({ ...base, installed: false });
     else {
-      const drift = codex.marketplace === "current" ? codex.drift : [`marketplace ${codex.registeredPath ?? "missing"}`, ...codex.drift];
-      results.push({ ...base, drift, missing: codex.missing, extra: codex.extra });
+      const drift = [...codex.drift];
+      if (codex.marketplace !== "current") drift.unshift(`marketplace ${codex.registeredPath ?? "missing"}`);
+      if (!codex.installed) drift.push(`missing Codex cache for version ${path.basename(codex.cacheDir)}`);
+      results.push({ ...base, installed: codex.installed, drift, missing: codex.missing, extra: codex.extra });
     }
   }
   return results;
@@ -101,9 +104,10 @@ function scanPlugin(root, home = os.homedir(), claudeRuntime) {
 function summarize(results) {
   const overrides = results.filter((r) => r.override);
   const managed = results.filter((r) => !r.override);
-  const clean = managed.filter((r) => r.installed && !r.drift.length && !r.missing.length && !r.extra.length);
-  const dirty = managed.filter((r) => r.installed && (r.drift.length || r.missing.length || r.extra.length));
-  const absent = managed.filter((r) => !r.installed);
+  const hasDrift = (r) => r.drift.length || r.missing.length || r.extra.length;
+  const dirty = managed.filter(hasDrift);
+  const clean = managed.filter((r) => r.installed && !hasDrift(r));
+  const absent = managed.filter((r) => !r.installed && !hasDrift(r));
   const unverified = clean.filter((r) => r.verification === "registration");
   return { clean, dirty, absent, overrides, unverified, pass: dirty.length === 0 };
 }
@@ -117,11 +121,13 @@ function main(argv) {
 
   const results = scanPlugin(root, home, claudeRuntime);
   const fixedLog = []; // Retain the JSON response field.
-  const { clean, dirty, absent, overrides, unverified, pass } = summarize(results);
+  const rules = inspectRules(home, root);
+  const { clean, dirty, absent, overrides, unverified, pass: pluginsOK } = summarize(results);
+  const pass = showRules(rules) && pluginsOK;
   const current = clean.filter((entry) => entry.verification !== "registration");
 
   if (json) {
-    process.stdout.write(`${JSON.stringify({ pass, current, unverified, dirty, absent, overrides, fixed: fixedLog }, null, 2)}\n`);
+    process.stdout.write(`${JSON.stringify({ pass, current, unverified, dirty, absent, overrides, rules, fixed: fixedLog }, null, 2)}\n`);
   } else {
     for (const entry of results.filter((result) => result.verification === "runtime" && result.loadPath)) {
       process.stdout.write(`Claude ${entry.mode}: ${entry.loadPath} — loaded ${entry.loadedVersion ?? "unknown"}, recorded ${entry.recordedVersion ?? "unknown"}\n`);
@@ -148,9 +154,13 @@ function main(argv) {
       if (dirty.some((entry) => entry.verification === "runtime")) {
         process.stdout.write("inspect the reported Claude load path and CLI errors; rerun the runtime check after repair\n");
       }
-      if (dirty.some((entry) => entry.verification !== "runtime")) {
-        process.stdout.write("run node scripts/install-plugin.cjs --apply for the plugin\n");
+      const target = ["codex","claude"].find(runtime => dirty.some(entry =>
+        entry.verification !== "runtime" && entry.skill === PLUGIN && entry.runtime === "." + runtime));
+      if (target) {
+        process.stdout.write("Follow MIGRATION.md; preview node scripts/install-plugin.cjs --runtime=" + target +
+          " and verify in a fresh session before switching another runtime.\n");
       }
+      if (dirty.some(entry => entry.skill !== PLUGIN)) process.stdout.write("Resolve legacy links separately per MIGRATION.md.\n");
     }
   }
   process.exitCode = pass ? 0 : 1;

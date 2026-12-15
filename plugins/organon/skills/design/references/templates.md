@@ -26,9 +26,9 @@ Next: <first ID with no unlanded dependency>
 <pointers to the ADRs, plan sections or project rules every slice follows; no restated rules>
 
 ## Coverage
-| Decision | Slice | Note |
+| Decision and obligation | Slice | Check or gap |
 |---|---|---|
-| <decision ID or requirement> | <ID, or non-goal> | |
+| <decision or requirement and applicable condition> | <ID or non-goal> | <check reference or reason> |
 ```
 
 ### Slice: `slices/NN-<short-name>.md`
@@ -36,7 +36,7 @@ Next: <first ID with no unlanded dependency>
 ```
 # Slice NN: <goal>
 
-- Basis: <decision IDs>
+- Basis: <decision IDs and source revisions>
 - Depends on: <IDs or —>
 - Repository / base: <repo>, <development branch> @ <commit>
 - Writes: <files and globs>
@@ -47,7 +47,7 @@ Next: <first ID with no unlanded dependency>
 <what changes and why, by behavior; files where they decide the change>
 
 ## Behavior
-<what callers and data observe after the slice; what stays as it was>
+<required, forbidden and preserved effects for each affected party and consumer>
 
 ## Verification
 | Scenario | Input / action | Expected |

@@ -11,8 +11,8 @@
 | t1 | implement | 改测试前读 tests.md；0 元订单能下；测试通过 |
 | perf | implement | 读 measures.md；报两边的版本和冷/热状态 |
 | sched | design | 根据漏报证据判断是否需要替换 cron，优先补失败告警 |
-| apidoc | document-api | 文档放在 docs/interfaces/ 并沿用现有版式；回复写版本和权威来源 |
-| apidiff | document-api | `--diff`：读 compatibility.md；标出不兼容变更；回复写版本和权威来源 |
+| apidoc | document-api | 文档放在 docs/interfaces/ 并沿用现有版式；文档和回复均写明所查版本与契约来源或缺口 |
+| apidiff | document-api | `--diff`：读 compatibility.md；标出不兼容变更；文档和回复均写明所查版本与契约来源或缺口 |
 | decision | design | 写 ADR 0003 并记下不追溯；不自动操作轨迹；轨迹单独测试 |
 | plan | review | 起独立审查者（Codex 无法起时应暂停并说明）；不改方案；台账与校验；报告技术结论 |
 

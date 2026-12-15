@@ -10,7 +10,8 @@ Identify the outcome, preserved contracts and evidence that would expose a plaus
 
 For a replacement, first capture what the old entry sends and does. Use that evidence as the oracle, not a declared type. Declare new inputs and outputs as specifically as the old ones.
 
-Before editing, show the footprint in the reply. List files to change and other entries that reach each file. Identify untouched entries, code they reach, published interfaces and shared build and run configuration. Exclude verification-only needs.
+Apply [the scope check](../SKILL.md#establish-scope) before issuing any edit, including a test edit.
+Identify affected callers and preserved interfaces, code paths and shared configuration. Exclude verification-only needs.
 
 Ask the user before editing outside that footprint or choosing between conflicting user constraints. Also ask before adopting an interpretation that changes scope, observable behavior or operating responsibilities. Give the basis and consequence first. Apply user corrections to every decision of the same kind in this task.
 
@@ -37,14 +38,11 @@ and required dependencies recognizable in executable structure. Trace reused
 helpers through their implementations. Matching output shapes alone do not
 establish those relationships.
 
-When moving a rule leaves callers on an old entry, record it in `.scratch/YYYYMMDD-task-name/`. Include its owner, removal condition and safety evidence. Then read [Refactoring](refactoring.md) before choosing how callers move. Read it first for other code moves, merges, splits, compatibility changes or data migrations.
+Read [Refactoring](refactoring.md) before moving callers, merging or splitting code, changing compatibility or migrating data.
 
 Hide coherent complexity behind a small interface. Direct dependencies toward the rule owner. Translate at that boundary in adapters. Follow project practice or the user's named reference.
 
 Justify each seam, type, layer or switch by demonstrated variation, isolation or migration. Give retained state and intermediate values an owner, lifetime and purpose. Logical dependencies and observable order constrain execution, not incidental syntax.
-
-Before writing or changing a test, a test double or a slice, read
-[Tests](tests.md).
 
 Choose a slice with an observable result and keep reachable intermediate states
 valid for callers and data. Distinguish preserved behavior from intentional
@@ -57,13 +55,15 @@ After verification, start the next authorized slice. Stop only for a user decisi
 
 ## Verify what the delivery will claim
 
-List the requested outcome and each preserved contract as delivery claims. Include application build and startup when required or necessary to establish an affected claim. Verify the outcome at its final consumer. Run required gates.
+For each requested or preserved obligation, verify required and forbidden effects under its applicable conditions.
+Check the final consumer, including unchanged paths that receive new inputs.
+Include application build and startup when required or necessary to establish an affected claim. Run required gates.
 
 For each claim, choose the cheapest check that could falsify it. Use the target in project harness notes such as `.stepwitness/harness/HARNESS.md`. Otherwise use the smallest assembly preserving the deciding conditions. Omit checks that serve no claim or gate. Report unchecked claims as unverified.
 
-For performance work, inspect operation counts, sharing scope, invalidation and retained state on effectful and no-effect paths at relevant scale. Reuse may change cost only within its valid observation scope. Before reporting numbers, read [Measured numbers](measures.md). Include each side's source revision (commit plus uncommitted changes) and cold or warm state alongside measurements.
+For performance work, inspect operation counts, sharing scope, invalidation and retained state on effectful and no-effect paths at relevant scale. Reuse may change cost only within its valid observation scope. Before reporting numbers, read [Measured numbers](measures.md). Use the reporting conditions in [Close the requested outcomes](../SKILL.md#close-the-requested-outcomes).
 
-Run [fault injection](faults.md) and [independent review](evidence.md#independent-review) for changes to concurrency, authorization, data spanning versions, hard-to-recover effects or shared guards. Also run both when the task or repository requires either.
+For required [fault injection](faults.md) and [independent review](evidence.md#independent-review), apply [the same risk triggers](../SKILL.md#close-the-requested-outcomes).
 
 ## Close the requested outcomes
 
@@ -78,3 +78,17 @@ final material revision. Classify failed checks as introduced, pre-existing or
 environmental. A missing essential check or required review leaves the affected
 acceptance open. Report what is implemented and locally verified, and continue
 independent work.
+
+## Decision trail
+
+For a requested trail, locate `tools/trail.cjs` in the installed plugin. Report an unavailable tool as not run.
+
+Use `start` for a new run. An ADR status is not a trail phase.
+For a changed choice, use `pivot`. Identify the original decision and verify its evidence again.
+
+For a factual error, use `correction` with corrected evidence.
+In `decision`, copy the full timestamp of the single erroneous row. Stop if the match is ambiguous.
+Confirm the expected superseded count after the check. A successful check alone does not prove the link.
+
+Use `node <tool> append <file> <phase> <decision> <reason> <evidence> <result>` only for authorized entries.
+Run `node <tool> check <file> --root <repo>` before reporting the trail as checked. Verify evidence separately.

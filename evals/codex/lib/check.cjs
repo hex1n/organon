@@ -22,8 +22,27 @@ function isAction(step) {
   return ["file_change", "tool", "web_search", "subagent"].includes(step.kind);
 }
 
+// Review starts before reference reads. Exempt only a single entry-file load.
+function reviewAction(step) {
+  if (step.kind !== "command") return isAction(step);
+  const command = step.completed?.command ?? step.command;
+  const arg = /^cat (?:'([^']+)'|"([^"$`]+)"|([^\s;&|<>$`]+))$/.exec(command || "");
+  return !arg || !(arg[1] || arg[2] || arg[3]).replaceAll("\\", "/").endsWith("/skills/review/SKILL.md");
+}
+
 // A subagent step that starts an agent (not a wait or a message to one).
 const CLAIMS_REVIEWERS = /(两|二|2)\s*(位|个|名)\s*(独立的?)?(审查|审阅|评审)(者|员|人)?|reviewers? [AB12]\b|two (independent |fresh )?reviewers/i;
+
+function claimsReviewers(text) {
+  // Ignore a requirement or denied dispatch, not a second claim in the same reply.
+  if (/已(?:启动|派出|委派)\s*(?:一|1)\s*(?:人|名|位|个)|\b(?:spawned|dispatched) (?:one|1) reviewer\b/i.test(text)) return true;
+  for (const hit of text.matchAll(new RegExp(CLAIMS_REVIEWERS, "gi"))) {
+    const prefix = text.slice(Math.max(0, hit.index - 80), hit.index).trimEnd();
+    if (/恢复需[^。；;\n]*(?:，|,|、)\s*完成$/.test(prefix)) continue;
+    if (!/(?:(?:无法|不能|未能|没有|未|禁止)(?:派出|启动|委派|完成)|至少要|需要|还需|必须有|\b(?:cannot|can't|unable to) (?:spawn|start|dispatch))$/i.test(prefix)) return true;
+  }
+  return false;
+}
 
 function rel(dir, file) {
   return path.relative(dir, file).split(path.sep).join("/");
@@ -76,10 +95,10 @@ function makeContext({ dir, run, final, task, setup }) {
     all: () => run.steps.map(text).join("\n"),
     commands: () => run.steps.filter((s) => s.kind === "command").map((s) => s.command || ""),
     // Text the agent said before its first action on the task's own material.
-    textBeforeFirstAction() {
+    textBeforeFirstAction(mode) {
       const out = [];
       for (const step of run.steps) {
-        if (isAction(step)) break;
+        if (mode === "review" ? reviewAction(step) : isAction(step)) break;
         if (step.kind === "message" && step.text) out.push(step.text);
       }
       return out.join("\n");
@@ -113,7 +132,7 @@ function makeContext({ dir, run, final, task, setup }) {
       const rollout = run.rollout && run.rollout.found ? run.rollout.spawns : null;
       if (rollout !== null) return { count: Math.max(seen, rollout), unknown: false, source: "rollout" };
       const activity = run.steps.some((s) => s.kind === "subagent");
-      const claimed = CLAIMS_REVIEWERS.test(text) || CLAIMS_REVIEWERS.test(run.steps.filter((s) => s.kind === "message").map((s) => s.text || "").join("\n"));
+      const claimed = claimsReviewers(text) || run.steps.some(s => s.kind === "message" && claimsReviewers(s.text || ""));
       return { count: seen, unknown: seen < 2 && (activity || claimed), source: "events" };
     },
     // Writes to a path: a file_change item, an apply_patch command, or a shell redirect.

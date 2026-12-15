@@ -1,6 +1,7 @@
 # Derived views
 
-Read this before adding an interaction diagram to an API document. Show caller-visible participants and the observable order of the contract. Omit implementation details that the document excludes.
+Use a diagram when it clarifies the contract. Show only caller-visible participants and observable order.
+Separate alternative outcomes. Keep each condition beside the action it permits.
 
 <!-- >>> shared-derived-views -->
 For diagrams, separate overview from reference detail. Give each node one role,

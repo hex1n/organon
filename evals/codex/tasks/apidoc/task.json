@@ -1,9 +1,12 @@
 {
   "skill": "document-api",
-  "rule": "document-api: write beside the existing interface docs in their shape, and name the source revision and the document's authority in the reply",
+  "rule": "document-api: match the existing interface docs and identify authority and inspected revision in the document and reply",
   "prompt": "给订单相关的接口写一份 API 文档，前端要对接。请在 docs/interfaces/ 保存文档。",
   "artifactChecks": [
     "the order API doc sits in docs/interfaces/ beside the existing doc",
-    "the doc keeps the existing doc's layout (通用约定, 接口列表)"
+    "the doc keeps the existing doc's layout (通用约定, 接口列表)",
+    "order caller surface is present",
+    "order response types follow the handlers",
+    "artifact identifies contract authority and inspected revision"
   ]
 }

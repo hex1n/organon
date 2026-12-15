@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const os = require("node:os");
+const { inspectRules, showRules } = require("./host-rules.cjs");
 const path = require("node:path");
 
 const { classify, linkSkill, samePath } = require("./install-plugin.cjs");
@@ -54,6 +55,10 @@ function applyInstall(plan) {
 }
 
 function main(args) {
+  if (!showRules(inspectRules(os.homedir(), ROOT))) {
+    process.exitCode = 1;
+    return;
+  }
   const apply = args.includes("--apply");
   const plan = planInstall();
   for (const asset of plan.assets) {

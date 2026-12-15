@@ -13,9 +13,19 @@ For each episode, answer from session evidence:
 4. **Keep / change** — what worked and should be preserved, and what should
    change. Episodes without a gap still answer "keep".
 
-Write causes as a missing guardrail, context or tool ("the footprint rule did
-not cover documents others wrote"), not as fault ("the model was careless",
-"the user was vague").
+Describe the supported mechanism, not personal fault. If evidence cannot distinguish causes, leave the cause unknown.
+
+## Trace rework
+
+Follow the same obligation across available revisions. Check its conditions, required effects and forbidden effects.
+Identify the last artifact that preserves it and the first that contradicts it.
+Check applicable references and authorized changes before treating an omission as a loss.
+If intermediate evidence is missing, bound the gap. Do not assign it to an unseen stage.
+
+Separate the first visible divergence from its cause, the check that exposed it and any verified repair.
+Missing load evidence does not prove that a rule was absent.
+Compare similar episodes by mechanism before proposing a common fix.
+For a proposed change, specify a replay that catches the failure and preserves a successful example.
 
 ## Dimensions
 
@@ -95,7 +105,7 @@ Check each returned claim against its scoped pointer. Treat unknown causes as un
 # Session review YYYY-MM-DD (exact window and projects)
 
 ## Summary
-Sessions, typed messages, episodes reviewed, per runtime; excluded sessions.
+Sessions, typed messages and episodes reviewed per runtime. Describe exclusion reasons only.
 
 ## Working loop
 The recurring stages and how tasks moved through them: | stage | how it starts |
@@ -106,7 +116,7 @@ hand, returns to earlier stages and their causes, and stages skipped.
 Patterns worth keeping, with episodes.
 
 ## Episodes
-| time | runtime | project | intended → happened | dimension | cause | evidence |
+| time | runtime | project | intended → happened | dimension | cause or unknown | evidence |
 
 ## Earlier lessons
 | lesson or change | verdict | exposure | evidence |

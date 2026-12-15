@@ -32,7 +32,11 @@ For each slice, specify:
 
 In the index, list dependencies and write scope in implementation order.
 State hard constraints such as deployment order. Link shared conventions.
-Map every design decision to a slice or named non-goal.
+Map every decision to a slice or explicit non-goal.
+
+Within each decision, trace each applicable obligation to its responsible slice and observable check.
+Check forbidden effects separately. A decision ID alone cannot show coverage.
+If the source is unavailable, flag the gap for the affected slice.
 
 Before writing the files, show the breakdown (ID, goal, dependencies, write
 scope, order) and adjust granularity and edges with the user. When

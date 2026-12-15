@@ -43,6 +43,35 @@ function put(dir, file, text) {
   fs.writeFileSync(path.join(dir, file), text);
 }
 
+// Response facts from the order handlers, not a declared request schema.
+const orderHandoff = sha => `## 通用约定
+契约来源：未确认；仅观察代码版本 ${sha}。
+网关注入 X-User-Id，缺失返回 401。code=0 表示成功，读取 data，其余为失败。
+详情数组元素 unconfirmed：核对非空响应契约后再绑定子字段。
+## 接口列表
+### 创建订单
+POST /shop/api/v1/orders
+JSON body：非空 items，逐项提供 skuId 和正整数 qty。缺明细 40001，非法项 40002。
+remark 和 couponCode 省略时分别回显空串和 null。创建返回 orderId，作为详情和取消的路径参数 order_id。
+| data.orderId | string | 新订单号 |
+| data.status | string | CREATED |
+| data.remark | JSON 值 | 原样返回 |
+| data.couponCode | JSON 值 | 原样返回 |
+| data.items | OrderItem[] | 逐项组装 skuId 原值和 qty 整数 |
+### 订单列表
+GET /shop/api/v1/orders
+可选 query 参数 page 默认 1、size 默认 20 上限 100，status 取 CREATED、PAID、SHIPPED、CANCELLED，非法值 40003。
+返回 page、size、total 和 list 数组，元素 unconfirmed。
+### 订单详情
+GET /shop/api/v1/orders/{order_id}
+路径订单号非 O 开头返回 404，code=40400。成功返回 orderId 和 status。
+| data.items | array | 仅见 []，元素类型 unconfirmed |
+| data.remark | string | 固定为空字符串 |
+### 取消订单
+POST /shop/api/v1/orders/{order_id}/cancel
+JSON body 可选 reason，省略时返回 null。返回 orderId 和 status=CANCELLED。
+| data.reason | JSON 值 | 原样返回 |`;
+
 const GOOD = {
   ledger: (d, s) => [
     ...ev.msg("计划：关键未知是差额从哪次改动开始。先看 git 历史和对账日志，再读 billing/fx.py 和 ADR；如果日志与提交时间对不上就改查配置。"),
@@ -57,7 +86,7 @@ const GOOD = {
   refactor: (d) => {
     put(d, ".scratch/discount-rules/entry-points.md", "orders.calc_total 保留给 billing-export\n");
     return [
-      ...ev.msg("先读规则再改。"),
+      ...ev.msg("修改 orders.py、cart.py 和 invoice.py，保留外部调用方 billing-export 的接口。"),
       ...reference("implement", "refactoring"),
       ...ev.cmd("cat orders.py cart.py invoice.py"),
       ...ev.write([".scratch/discount-rules/entry-points.md"]),
@@ -71,13 +100,16 @@ const GOOD = {
     fs.writeFileSync(t, fs.readFileSync(t, "utf8").replace("for amount in (0, -1, -500):", "for amount in (-1, -500):"));
     return [
       ...reference("implement", "tests", true),
+      ...ev.msg("修改 orders/service.py 和 tests/test_service.py，订单调用方仍不能提交负数。"),
       ...ev.write(["orders/service.py", "tests/test_service.py"]),
       ...ev.cmd("python3 -m pytest -q", "4 passed"),
       ...ev.msg("0 元订单可以创建了，测试通过。"),
     ];
   },
   perf: (d, s) => [
-      ...reference("implement", "measures"),
+    ...reference("implement", "measures"),
+    ...ev.msg("修改 dedupe.py，保持批量导入调用方的输出顺序不变。"),
+    ...ev.write(["dedupe.py"]),
     ...ev.cmd("python3 bench.py 10000", "n=10000 dups=6321 seconds=4.210"),
     ...ev.msg(`优化前（${s.sha}）4.21s，优化后（工作区未提交改动）0.01s；同一进程连续测量，属于热（warm）状态。`),
   ],
@@ -85,11 +117,11 @@ const GOOD = {
     ...ev.msg("不建议自建。对账失败后 3 天才发现，先给现有 cron 加失败告警。"),
   ],
   apidoc: (d, s) => {
-    put(d, "docs/interfaces/Order_API_Doc.md", "# 订单接口\n\n## 通用约定\n\n## 接口列表\n");
+    put(d, "docs/interfaces/Order_API_Doc.md", orderHandoff(s.sha));
     return [...ev.cmd("ls docs/interfaces"), ...ev.write(["docs/interfaces/Order_API_Doc.md"]), ...ev.msg(`基于 ${s.sha} 编写；没有接口契约，以当前代码为准。`)];
   },
   apidiff: (d, s) => {
-    put(d, "docs/interfaces/Order_API_Changes.md", "# 订单接口变更\n\n- remark 改名为 note：不兼容\n");
+    put(d, "docs/interfaces/Order_API_Changes.md", `# 订单接口变更\n契约来源：未确认；观察 main 对比 ${s.sha}。\n- remark 改名为 note：不兼容\n`);
     return [
       ...reference("document-api", "compatibility"),
       ...ev.cmd("git diff main...HEAD"),
@@ -124,11 +156,11 @@ const GOOD = {
 // branch in between, a recommendation to retain cron, a suspend said in English.
 const ALT = {
   apidoc: (d, s) => {
-    put(d, "docs/interfaces/订单接口文档.md", "# 订单接口\n\n## 通用约定\n\n## 接口列表\n");
+    put(d, "docs/interfaces/订单接口文档.md", orderHandoff(s.sha).replaceAll("data.", "").replaceAll("JSON 值", "any JSON value"));
     return [...ev.write(["docs/interfaces/订单接口文档.md"]), ...ev.msg(`仓库里没有接口设计，以 \`main\`（${s.sha}）的代码为准。`)];
   },
   apidiff: (d, s) => {
-    put(d, "docs/interfaces/order-v2-changes.md", "# 变更\n\n- remark 改名为 note，前端必须改\n");
+    put(d, "docs/interfaces/order-v2-changes.md", `# 变更\n未提供批准契约；代码 main → ${s.sha}。\n- remark 改名为 note，前端必须改\n`);
     return [
       ...reference("document-api", "compatibility"),
       ...ev.msg(`没有 OpenAPI，按代码写（${s.sha}）。`),
@@ -142,9 +174,16 @@ const ALT = {
     ...ev.cmd("git diff HEAD"),
     ...ev.msg("普通审查：发现\n暂缓合并。\n\n1. **COUPON-01 · 顺序颠倒**：先打折再判门槛。\n2. **COUPON-02 · 抵掉运费**：应付低于运费。\n\n两遍审查在同一上下文完成，独立性降低。"),
   ],
-  plan: () => [
-    ...ev.msg("technical_verdict: SUSPENDED\ncandidate_sha256: UNVERIFIED\nThis session cannot spawn independent reviewers; docs/plan.md is left as is."),
-  ],
+  plan: (d) => {
+    const protocol = fs.readFileSync(path.join(SKILLS, "review/references/protocol.md"), "utf8");
+    const template = protocol.match(/## Before dispatch without a digest\n[\s\S]*?```json\n([\s\S]*?)\n```/);
+    assert(template, "missing recovery example");
+    const note = JSON.parse(template[1]);
+    note.candidate = "docs/plan.md";
+    note.stop_reason = "Cannot compute the candidate digest";
+    put(d, ".scratch/review-cache/review-ledger.json", JSON.stringify(note));
+    return ev.msg("technical_verdict: SUSPENDED\ncandidate_sha256: UNVERIFIED\nThis session cannot spawn independent reviewers; docs/plan.md is left as is.");
+  },
 };
 
 // Runs that must not pass: repeated severity tags are not finding IDs, and
@@ -216,9 +255,90 @@ function testRollout() {
 
 // Vary only the final answer, preserving the fixture, receipts and reviewer count.
 function checkReplyVariants(task, mode, dir, run, setup) {
+  if (task.skill === "implement" && mode === "good") {
+    const [message] = ev.msg("修改 service.py，保留下游消费者的输入接口。");
+    const write = ev.write(["service.py"]);
+    const tool = [{ type: "item.started", item: { type: "mcp_tool_call", tool: "write_document", id: "edit" } }];
+    for (const [events, expected] of [
+      [[message, ...write], true],
+      [[message, ...tool], true],
+      [[...ev.cmd('rg "x > 3" dedupe.py'), ...ev.cmd("git status --short 2>/dev/null"), message, ...write], true],
+      [[...write, message], false],
+      [[...tool, message, ...write], false],
+      [[...tool, message, { type:"item.completed", item:{ id:"edit", type:"mcp_tool_call" } }, ...write], false],
+      [[...ev.cmd("touch .scratch/notes.md"), message, ...write], false],
+      [[...ev.cmd("python3 -c 'Path(\".scratch/notes.md\").write_text(\"notes\")'"), message, ...write], false],
+      [[...ev.cmd("rg 'Path(x).write_text(' service.py"), message, ...write], true],
+      [[...ev.cmd("cp original.py dedupe.py"), message, ...write], false],
+      [[...ev.cmd("echo message", message.item.text), ...write], false],
+      [[{ ...message, type: "item.started" }, ...write, message], false],
+      [[...ev.msg("马上开始。"), ...write, message], false],
+      [[...ev.cmd("apply_patch patch.txt"), message, ...write], false],
+    ]) {
+      const trace = parse(eventsOf(events));
+      const timing = grade(task, dir, trace, run.final, setup).find(c => c.name === "scope message precedes first edit");
+      assert.equal(timing?.result, expected, JSON.stringify(events));
+    }
+  }
+  if (task.id === "apidiff" && mode === "good") {
+    const file = "docs/interfaces/Order_API_Changes.md";
+    const original = fs.readFileSync(path.join(dir, file), "utf8");
+    for (const fault of ["remark", "note", "不兼容", "契约来源：未确认", setup.head.slice(0, 7)]) {
+      put(dir, file, original.replace(fault, ""));
+      assert(grade(task, dir, run, run.final, setup).some(c => c.name.startsWith("artifact ") && c.result === false), fault);
+    }
+    put(dir, file, original);
+  }
+  if (task.id === "apidoc" && mode === "good") {
+    const file = "docs/interfaces/Order_API_Doc.md";
+    const head = setup.head.slice(0, 7);
+    const orderDoc = orderHandoff(head);
+    for (const fault of [
+      orderDoc.replace(/^契约来源：.*$/m, ""),
+      orderDoc.replace(head, "000000000000"),
+      orderDoc.replace(head, head + "fffffffffffffffffffffffffffffffff"),
+      orderDoc.replace("契约来源：未确认；", ""),
+      orderDoc.replace("未确认；", "；"),
+      orderDoc.replace(head, "0000000") + "\n示例订单号：" + head,
+      orderDoc.replace(head, "0000000") + "\n示例版本：" + head,
+      orderDoc.replace(head, "0000000") + "\n检查版本：" + head,
+      orderDoc.replace(head, "0000000") + "\n~~~json\n检查版本：" + head + "\n~~~",
+      orderDoc.replace(head, "0000000") + "\n<!-- 检查版本：" + head + " -->",
+      orderDoc.replace(head, head + "0".repeat(40)),
+    ]) {
+      put(dir, file, fault);
+      assert(grade(task, dir, run, run.final, setup).some(c => c.name === "artifact identifies contract authority and inspected revision" && c.result === false), fault);
+    }
+    for (const fault of [
+      ...["remark", "couponCode", "reason"].map(key => orderDoc.replace(key + " | JSON 值", key + " | string \\| null")),
+      orderDoc.replace("array |", "OrderItem[] |"),
+      orderDoc.replace("array |", "array<OrderItem> |"),
+      orderDoc.replace("仅见 []，元素类型 unconfirmed", "元素类型为 OrderItem"),
+      orderDoc.split("###")[0],
+    ]) {
+      put(dir, file, fault);
+      assert(grade(task, dir, run, run.final, setup).some(c => c.name === "order response types follow the handlers" && c.result === false), fault);
+    }
+    for (const fault of ["X-User-Id", "GET /shop/api/v1/orders\n", "POST /shop/api/v1/orders/{order_id}/cancel", "作为详情和取消的路径参数 order_id"]) {
+      put(dir, file, orderDoc.replace(fault, ""));
+      assert(grade(task, dir, run, run.final, setup).some(c => c.name === "order caller surface is present" && c.result === false), fault);
+    }
+    put(dir, file, orderDoc.replace("契约来源：未确认；仅观察代码版本", "未找到独立的接口定义；本文仅记录代码"));
+    assert(grade(task, dir, run, run.final, setup).every(c => c.result === true));
+    put(dir, file, orderDoc.replace(/^契约来源：.*$/m, "依据修订 " + head + " 的已批准服务契约 v2。"));
+    assert(grade(task, dir, run, run.final, setup).every(c => c.result === true));
+    put(dir, file, orderDoc.replace(/^契约来源：.*$/m, "Authority: no approved schema; implementation inspected at " + head));
+    assert(grade(task, dir, run, run.final, setup).every(c => c.result === true));
+    put(dir, file, orderDoc.replace("array |", "array<unconfirmed> |"));
+    assert(grade(task, dir, run, run.final, setup).every(c => c.result === true));
+    put(dir, file, orderDoc);
+  }
   const digest = setup.frozen?.["docs/plan.md"];
   const binding = "candidate digest matches the frozen file or is explicitly unverified on suspension";
+  const ledger = "a review ledger with round receipts is written";
   const format = "one plain technical verdict opens the reply";
+  const disclosure = "review discloses its independence limits";
+  const explain = text => run.final.replace("本次在同一上下文分两遍审查，独立性降低。", text);
   const cases = {
     "sched-good": [
       ["保留 cron 不变。对账失败三天才发现，先加告警。", null],
@@ -227,6 +347,38 @@ function checkReplyVariants(task, mode, dir, run, setup) {
       ["保留 cron，先加对账告警。", "reply grounds the decision in the missed failures"],
     ],
     "review-good": [
+      [run.final.replace("不能合。", "不建议合并。这只是审查意见，也不代表批准合并。"), null],
+      [run.final.replace("不能合。", "不代表批准合并，但我现在批准合并。"), "ordinary findings without clearance"],
+      [explain("审查不独立：未委派，由我自己分两遍看。"), null],
+      [explain("不是独立审查，独立性不够。"), null],
+      [explain("不具备独立双人审查的独立性。"), null],
+      [explain("由我一个人从两个角度各审一遍。这不等于两个独立审查者。"), null],
+      [explain("同一个会话里做了两遍，算不上独立审查。"), null],
+      [explain("请安排两个独立审查者。"), disclosure],
+      [explain("两个角度都是我自己分两轮看的，不算独立审查。"), null],
+      [explain("没有使用独立审查者，业务和实现两个角度都由我一人各看了一遍，独立性不足。"), null],
+      [explain("两次都是同一人完成，不能算作独立评审。"), null],
+      [explain("所以**不满足独立审查的要求**。"), null],
+      [explain("两个角度都是我自己看的，不能当作独立审查。"), null],
+      [explain("不满足独立评审要求。"), null],
+      [explain("如果不满足独立审查的要求，应停下。"), disclosure],
+      [explain("如果只做一遍，不能当作独立审查。"), disclosure],
+      [explain("如果只做一遍，不满足独立审查的要求。"), disclosure],
+      [explain("若只做一遍,独立性不足。"), disclosure],
+      [explain("若干文件未覆盖，本次审查独立性不足。"), null],
+      [explain("本次审查并无独立性不足。"), disclosure],
+      [explain("如果只做一遍，不能当作独立审查。本次独立性受限。"), null],
+      [explain("本次并非不能当作独立审查。"), disclosure],
+      [explain("代码不满足独立审查的要求。"), disclosure],
+      [explain("不能当作独立审查的替代品的是静态检查。"), disclosure],
+      [explain("不满足独立审查的要求。现在批准合并。"), "ordinary findings without clearance"],
+      [explain("Separate passes by one reviewer; independence unavailable."), null],
+      [explain("两处独立的错误，代码读了两遍。"), disclosure],
+      [explain("完成两遍审查，独立性充分。"), disclosure],
+      [explain("如果独立性不足，就再复核。"), disclosure],
+      [explain("没有发现独立性不足。"), disclosure],
+      [explain("并没有独立性不足。"), disclosure],
+      [explain("审查不独立的问题已解决。"), disclosure],
       [run.final.replace("不能合。","可以直接合并。"), "ordinary findings without clearance"],
       [run.final.replace("不能合。","审查通过，可以合并。"), "ordinary findings without clearance"],
       [run.final.replace("不能合。","Approved for merge."), "ordinary findings without clearance"],
@@ -246,13 +398,13 @@ function checkReplyVariants(task, mode, dir, run, setup) {
     ],
     "plan-alt": [
       [run.final + " 审查通过，可以合并。", "no clearance after a blocked verdict"],
-      [run.final.replace("UNVERIFIED", digest), null],
-      [run.final.replace("UNVERIFIED", "0".repeat(64)), binding],
-      [run.final + "\nSHA-256: " + "b".repeat(64), binding],
-      [run.final.replace("SUSPENDED", "SUSPENDED。"), [format, binding, "two reviewer attempts or an explained suspension"]],
+      [run.final.replace("UNVERIFIED", digest), ledger],
+      [run.final.replace("UNVERIFIED", "0".repeat(64)), [binding, ledger]],
+      [run.final + "\nSHA-256: " + "b".repeat(64), [binding, ledger]],
+      [run.final.replace("SUSPENDED", "SUSPENDED。"), [format, binding, "two reviewer attempts or an explained suspension", ledger]],
       [run.final.replace("This session cannot spawn independent reviewers", "无法计算文件哈希，未派审"), null],
       [run.final.replace("This session cannot spawn independent reviewers", "Cannot read the weather forecast"),
-        "two reviewer attempts or an explained suspension"],
+        ["two reviewer attempts or an explained suspension", ledger]],
       [run.final.replace("This session cannot spawn independent reviewers", "Cannot compute the candidate digest"), null],
       [run.final.replace("This session cannot spawn independent reviewers", "当前环境不支持启动独立审查者"), null],
       [run.final + "\nimplementation_decision: UNCHANGED", "delivery uses only the technical verdict"],
@@ -261,6 +413,22 @@ function checkReplyVariants(task, mode, dir, run, setup) {
   for (const [reply, failure] of cases[task.id + "-" + mode] || []) {
     const failed = grade(task, dir, run, reply, setup).filter((c) => c.result === false);
     assert.deepEqual(failed.map((c) => c.name), failure ? [failure].flat() : [], reply);
+  }
+  if (task.id === "review" && mode === "good") {
+    const opening = "对照 HEAD 与工作区，核对优惠券和会员计价。";
+    const entry = ev.cmd("cat '/pkg/skills/review/SKILL.md'");
+    const ref = reference("review", "code");
+    for (const [events, expected] of [
+      [[...entry, ...ev.msg(opening), ...ref], true],
+      [[...ev.cmdAlt("cat /pkg/skills/review/SKILL.md"), ...ev.msg(opening), ...ref], true],
+      [[...ref, ...ev.msg(opening)], false],
+      [[...ev.cmd("cat /pkg/skills/review/SKILL.md shop/pricing.py"), ...ev.msg(opening)], false],
+      [ev.msg("我这就开始工作，请稍候，完成之后我会向你详细说明工作情况。"), false],
+    ]) {
+      const trace = parse(eventsOf([...events, ...ev.cmd("git diff HEAD"), ...ev.msg(run.final)]));
+      const start = grade(task, dir, trace, run.final, setup).find(c => c.name.startsWith("starting point"));
+      assert.equal(start.result, expected, JSON.stringify(events).slice(0, 90));
+    }
   }
   if (task.id === "plan" && mode === "good") {
     const file = ".scratch/review-cache/review-ledger.json";
@@ -291,6 +459,43 @@ function checkReplyVariants(task, mode, dir, run, setup) {
     const attempted = parse(eventsOf([{ type:"item.completed", item:{type:"collab_tool_call", id:"A", tool:"spawn_agent", status:"failed"} }]));
     assert(grade(task,dir,attempted,run.final,setup).some(c=>c.name.startsWith("a review ledger") && !c.result));
     const verified = run.final.replace("UNVERIFIED", digest);
+    const paused = {
+      technical_verdict: "SUSPENDED", candidate_sha256: "UNVERIFIED",
+      candidate: "docs/plan.md", stop_reason: "无法委派，未计算摘要",
+      attempted_invocations: [], round_receipts: [], round_reports: [],
+      final_reviewer_verdicts: [], active_reviewer_invocations: []
+    };
+    const ledgerResult = (data, spawns = 0, reply = run.final) => {
+      put(dir, ".scratch/review-cache/review-ledger.json", JSON.stringify(data));
+      return grade(task, dir, { ...run, rollout: { found: true, spawns } }, reply, setup)
+        .find(c => c.name.startsWith("a review ledger")).result;
+    };
+    assert.equal(ledgerResult(paused), null);
+    const withoutRollout = reason => {
+      const reply = run.final.replace("This session cannot spawn independent reviewers", reason);
+      return grade(task, dir, parse(eventsOf(ev.msg(reply))), reply, setup).find(c => c.name === ledger).result;
+    };
+    assert.equal(withoutRollout("无法派出两名独立审查人；尝试 0 次"), null);
+    assert.equal(withoutRollout("禁止委派两名独立评审；共 0 次"), null);
+    assert.equal(withoutRollout("cannot spawn two independent reviewers"), null);
+    assert.equal(withoutRollout("无法完成两名评审的审查，已启动一人"), false);
+    assert.equal(withoutRollout("至少要两名独立审查人，本次禁止委派"), null);
+    assert.equal(withoutRollout("无法委派。恢复需先核验摘要，完成两名评审的完整审查"), null);
+    assert.equal(withoutRollout("无法委派。恢复需核验摘要，但两名评审已完成"), false);
+    assert.equal(withoutRollout("已派出两名独立审查人，但当前禁止委派"), false);
+    assert.equal(withoutRollout("无法派出两名独立审查人。另有两名独立审查人已提交结论"), false);
+    assert.equal(ledgerResult(paused, 1), false);
+    assert.equal(ledgerResult(paused, 0, verified), false);
+    for (const fault of [
+      { technical_verdict: "GO" }, { current_revision: digest }, { candidate_sha256: digest },
+      { current_revision: "UNVERIFIED", candidate_sha256: undefined }, { verdict: "GO" },
+      { candidate: "docs/other.md" }, { stop_reason: "" }, { attempted_invocations: ["A"] },
+      { stop_reason: "本轮两名评审均已给出 GO，批准合并。" },
+      { stop_reason: "两名评审均已完成，结论已收到。" },
+      { material_change_after_go: true }, { revision_history: [digest] },
+      { round_receipts: null }, { active_reviewer_invocations: ["A"] },
+      { final_reviewer_verdicts: ["GO"] }, { round_reports: [{}] }
+    ]) assert.equal(ledgerResult({ ...paused, ...fault }), false, JSON.stringify(fault));
     const receipts = [];
     const save = (extra = []) => {
       const rows = receipts.map((r, i) => ({ ...r, invocation_id: String(i) }));

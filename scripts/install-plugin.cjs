@@ -16,6 +16,7 @@ const { spawnSync } = require("node:child_process");
 const { compareTree, inSync, refreshCodexCache } = require("./plugin-cache.cjs");
 
 const ROOT = path.join(__dirname, "..");
+const { inspectRules, showRules } = require("./host-rules.cjs");
 const PLUGIN = "organon";
 const PLUGIN_ID = `${PLUGIN}@${PLUGIN}`;
 const PLUGIN_ROOT = path.join(ROOT, "plugins", PLUGIN);
@@ -201,10 +202,16 @@ function singleVersionCache(home, state) {
     && entries[0].name === path.basename(state.cacheDir));
 }
 
-function planActions(home = os.homedir(), root = ROOT) {
-  const actions = findLinkedSkills(home).map((link) => ({ kind: "unlink", ...link }));
+function planActions(home = os.homedir(), root = ROOT, runtime) {
+  const links = findLinkedSkills(home, [path.join(root, "skills"), path.join(root, "plugins", PLUGIN, "skills")]);
+  // An alias can expose a link to multiple hosts. Never unlink it during a scoped change.
+  if (runtime && links.length) throw new Error("Resolve linked skills separately before a scoped upgrade");
+  const states = [claudeState(home, root), codexState(home, root)]
+    .filter(state => state && (!runtime || state.runtime === runtime));
+  if (runtime && !states.length) throw new Error("Unavailable runtime: " + runtime);
+  const actions = links.map((link) => ({ kind: "unlink", ...link }));
   const cli = (runtime, args) => actions.push({ kind: "cli", runtime, args });
-  for (const state of [claudeState(home, root), codexState(home, root)].filter(Boolean)) {
+  for (const state of states) {
     const command = state.runtime;
     if (state.marketplace === "elsewhere") cli(command, ["plugin", "marketplace", "remove", PLUGIN]);
     if (state.marketplace !== "current") cli(command, ["plugin", "marketplace", "add", root]);
@@ -241,8 +248,21 @@ function runCli(action) {
 }
 
 function main(argv) {
+  if (!showRules(inspectRules(os.homedir(), ROOT))) {
+    process.exitCode = 1;
+    return;
+  }
   const apply = argv.includes("--apply");
-  const actions = planActions();
+  const targets = argv.filter(arg => /^--runtime=(claude|codex)$/u.test(arg));
+  if (targets.length > 1 || argv.length !== targets.length + Number(apply)) {
+    throw new Error("Usage: install-plugin.cjs [--runtime=claude|--runtime=codex] [--apply]");
+  }
+  const runtime = targets[0]?.split("=")[1];
+  const hosts = ["claude", "codex"].filter(name => fs.existsSync(path.join(os.homedir(), "." + name)));
+  if (apply && !runtime && hosts.length !== 1) {
+    throw new Error("Select one runtime with --runtime=claude or --runtime=codex; verify it before switching another");
+  }
+  const actions = planActions(os.homedir(), ROOT, runtime);
   for (const action of actions) {
     process.stdout.write(`${apply ? "DO" : "would"} ${describe(action)}\n`);
     if (!apply) continue;
@@ -250,12 +270,13 @@ function main(argv) {
     else if (action.kind === "refresh-cache") refreshCodexCache(action.sourceDir, action.cacheDir, PLUGIN);
     else runCli(action);
   }
-  const runtimes = [claudeState(), codexState()].filter(Boolean).map((state) => state.runtime);
+  const runtimes = runtime ? [runtime] : hosts;
   process.stdout.write(
     `${apply ? "applied" : "plan"}: ${PLUGIN_ID} for ${runtimes.join(", ") || "no runtime"} — ` +
       `${actions.length} change(s)\n`,
   );
-  if (!apply && actions.length) process.stdout.write("re-run with --apply to make these changes\n");
+  if (!apply && actions.length) process.stdout.write("preview one --runtime target, then repeat that command with --apply\n");
+  if (apply) process.stdout.write("Stop here. Verify activation in a fresh session before switching another runtime.\n");
 }
 
 // require.main is a module identity, not a path comparison, so it stays correct

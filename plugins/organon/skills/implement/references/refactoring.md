@@ -53,7 +53,7 @@ Shadow or differential execution is useful only when duplicate effects are
 suppressed or isolated. Keep one authoritative result and effect path while
 comparing observable behavior.
 
-Track each temporary surface in `.scratch/YYYYMMDD-task-name/` or the task trail if available. Record its purpose, accountable owner, removal condition and safety evidence. Keep removal pending while owner or exit remains unknown. Continue independent reversible preparations.
+Track each temporary surface in `.scratch/YYYYMMDD-task-name/` or the task trail if requested and authorized. Record its purpose, accountable owner, removal condition and safety evidence. Keep removal pending while owner or exit remains unknown. Continue independent reversible preparations.
 
 ## Migrate and recover
 
@@ -75,4 +75,4 @@ retirement. Unresolved external exits retain their compatibility surface.
 Remove obsolete implementations, expired adapters and flags, generated artifacts
 and tests tied solely to retired internals. Preserve behavioral cases at the
 target interface and rerun affected checks after removal. Report remaining stages
-and exits under [Close the requested outcomes](../SKILL.md#close-the-requested-outcomes).
+and exits under [Close the requested outcomes](implementation.md#close-the-requested-outcomes).
