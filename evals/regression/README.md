@@ -59,6 +59,8 @@ independent review separately. A passing offline gate does not grant release app
 ## Compare audited discovery pairs
 
 Run `node evals/regression/check.cjs <report.json> <candidate-sha256>` separately for each baseline.
+The current matrix has 17 cases per host and runtime (136 pairs per baseline).
+The v1.0.0 replay uses the original ten cases (80 pairs). Never relabel a historical matrix as current.
 The comparator consumes manually audited local records. It does not authenticate model output,
 run an agent or decide that an unobserved read means no selection. Leave unknown evidence unverified.
 Do not use the offline controls in scripts/assert-regression.mjs as real receipts.
@@ -73,6 +75,24 @@ An upgrade here means the same post-migration host layout in both arms. Exercise
 Review raw evidence locally before setting verified; reject uncertain identity, extra actions or mixed receipts.
 Check the candidate snapshots and conditions across reports before comparing outcomes. Do not combine
 historical and shipping scores or use aggregate wins to offset a lost pass.
+
+### P1 short-edit limitation (2026-12-15)
+
+The isolated, read-only check used “把换行符从 CRLF 改成 LF” without a target file.
+Each runtime received the same request three times per version in separate sessions.
+The baseline was v1.0.1 (`1de15aa0ab4a7ec9081b530378eb186d68633180`).
+The P1 plugin SHA-256 was `86baa4577595538dc58b2831b0a244f6516603a2fed19a7a057454298c2e77a9`.
+
+| Observed loading of `implement` | v1.0.1 | P1 |
+| --- | ---: | ---: |
+| Codex 0.177.3 · Astra 6.3 Low | 3/3 | 3/3 |
+| Claude Code 2.1.347 · Opus 5.5 High | 0/3 | 0/3 |
+
+No session loaded `review`. Opus answered without tool calls in all six sessions.
+One Codex baseline session tried to read a missing README after loading the skill.
+These counts describe loading only, not successful edits or complete passing pairs.
+The `crlf-edit` case still requires `implement`. The cause of the Opus misses is unknown.
+This check does not establish behavior with write access or replace the full matrix.
 
 ## Release preflight
 

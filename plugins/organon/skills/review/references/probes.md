@@ -81,7 +81,8 @@ Derive expected values from business rules or supported data. Trace assertions i
 Distinguish exact values from formatted output, final state from call counts and failure behavior from setup errors.
 
 If tests isolate both sides of a boundary, check which caller supplies the input and uses the result.
-Report unverified connections separately from verified local behavior.
+Separate unverified links from verified local behavior.
+Limit test claims to behavior exercised.
 
 If a fake omits necessary boundary semantics, obtain other applicable evidence or leave the claim unverified.
 Fakes must reject unprepared reads. If provenance rules permit constructed cases, state their derivation and limits.

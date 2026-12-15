@@ -13,8 +13,11 @@ const { compare, baseline, legacy, hosts, runtimes } = regression;
 assert.equal(baseline, "1de15aa0ab4a7ec9081b530378eb186d68633180");
 const archived = "8d14dcce302509615fbf8a6fa92578ea2523875e";
 const cases = JSON.parse(readFileSync(new URL("../evals/discovery/cases.json", import.meta.url)));
-assert.equal(sha(JSON.stringify(cases)), "c541133a80380e26f0bfccbe9745f2d6ac4328fe134b837b08eb2d7d1e4102c4",
+const originalCases = cases.slice(0, 10);
+assert.equal(sha(JSON.stringify(originalCases)), "c541133a80380e26f0bfccbe9745f2d6ac4328fe134b837b08eb2d7d1e4102c4",
   "Changed discovery contract: review both sides of the boundary and freeze a new comparison");
+assert.equal(sha(JSON.stringify(cases)), "4165b8e524cf88a6e7fb40c50421c4f9bcf91cad38e663dc944c762fe0a707ae",
+  "Changed active discovery cases: preserve the historical inputs and check both sides of each boundary");
 const skills = readdirSync(new URL("../plugins/organon/skills/", import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 assert.deepEqual([...new Set(cases.map(c => c.skill).filter(Boolean))].sort(), skills);
@@ -32,11 +35,21 @@ for (const runtime of runtimes) for (const host of hosts) for (const { id, promp
 }
 const run = input => compare({ baseline, candidate, rows: input }, candidate);
 assert.deepEqual(run(rows), []);
-const archive = { baseline: archived, candidate, rows: rows.map(r =>
+const originalRows = rows.filter(r => originalCases.some(t => t.id === r.id));
+const archive = { baseline: archived, candidate, rows: originalRows.map(r =>
   ({ ...r, before: { ...r.before, source: archived } })) };
 assert.throws(() => compare(archive, candidate));
 assert.deepEqual(compare(archive, candidate, "v1.0.0"), []);
 assert.throws(() => compare(archive, candidate, "latest"));
+assert.deepEqual(run(originalRows), ["56 missing pairs"]);
+for (const task of cases.slice(originalCases.length)) {
+  const route = task.skill === "review" ? null : "review";
+  for (const runtime of runtimes) {
+    const bad = rows.map(row => row.id === task.id && row.runtime === runtime && row.host === "clean"
+      ? { ...row, after: { ...row.after, route } } : row);
+    assert.deepEqual(run(bad), [runtime + "/clean/" + task.id + ": lost pass"]);
+  }
+}
 assert.throws(() => compare({ ...archive, profile: "v1.0.0" }, candidate));
 const historical = rows.map(r => ({ ...r, before: {
   ...r.before, source: legacy, route: cases.find(c => c.id === r.id).legacy

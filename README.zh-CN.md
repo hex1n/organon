@@ -25,6 +25,8 @@ Codex 用 `$organon:design`，Claude Code 用 `/organon:design`。
 **已知运行时限制**：[Claude Code 实测](evals/regression/1.0.1.md)中，Opus 5.5 High 自动加载了 `review`，却先读文件，后说明比较基准和审查范围。
 需要审查起点时，请核对消息顺序。事后补述不算通过。
 
+在[短编辑只读复核](evals/regression/README.md)中，要求把 CRLF 改成 LF 时，Opus 5.5 High 在 v1.0.1 和 P1 上都没有加载 `implement`。该用例仍要求加载 `implement`。
+
 任务轨迹是[单独工具](plugins/organon/tools/trail.cjs)。只检查时不写 ADR。
 运行 `node scripts/gate.mjs` 检查静态契约，运行 `node evals/codex/selftest.cjs` 测试评分器。两者均不能证明真实运行时已加载。
 

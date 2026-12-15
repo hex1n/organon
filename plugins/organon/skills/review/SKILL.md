@@ -53,8 +53,8 @@ For ordinary work, put only `普通审查：发现` on the first line of the fin
 Give a nonbinding technical assessment, the deciding risk and any gaps. State when evidence is insufficient.
 Reserve formal verdicts and clearance for the formal protocol. A recommendation grants no authority.
 Keep reviewed inputs unchanged. Preserve the requested scope on recheck.
-For code, use independent behavior and structure perspectives when authorized and available. Tool availability alone grants no permission.
-Otherwise, make two passes and disclose the lack of independence. This fallback cannot satisfy a required independent review.
+For code, delegate only for user or project requests for independent review, when permitted and available.
+Otherwise, check behavior and structure in separate passes. Disclose that self-review cannot satisfy required independence.
 Order findings by consequence. Give each location, trigger, broken obligation, evidence and consequence.
 Distinguish confirmed defects from unresolved risks, missing evidence and optional improvements.
 If you find none, identify the inspected scope and remaining limits.

@@ -17,6 +17,8 @@ const current = new Set([null, "design", "document-api", "implement", "investiga
 
 function compare(report, candidate, tag) {
   const { shipping } = profile(tag);
+  // The archived matrix predates the CR boundary. Its original prefix is digest-pinned.
+  const tasks = tag === "v1.0.0" ? cases.slice(0, 10) : cases;
   const problems = [];
   const digest = s => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
   if (!digest(candidate) || candidate !== report.candidate || ![shipping.revision, legacy].includes(report.baseline))
@@ -24,7 +26,7 @@ function compare(report, candidate, tag) {
   const prior = report.baseline === legacy ? "legacy" : "skill";
   const seen = new Set(), receipts = new Set();
   const expected = new Map();
-  for (const runtime of runtimes) for (const host of hosts) for (const task of cases) {
+  for (const runtime of runtimes) for (const host of hosts) for (const task of tasks) {
     expected.set([runtime, host, task.id].join("/"), task);
   }
   for (const row of report.rows) {
