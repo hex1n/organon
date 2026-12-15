@@ -6,18 +6,20 @@ const cases = require("../discovery/cases.json");
 const sha = text => createHash("sha256").update(text).digest("hex");
 const hosts = ["clean", "custom", "linked", "upgrade"];
 const runtimes = ["codex", "claude"];
-const baseline = "8d14dcce302509615fbf8a6fa92578ea2523875e";
-const legacy = "00db8d61e36d36265a26de5858039676640afe6a";
+const { profile } = require("../../scripts/baselines.cjs");
+const baseline = profile().shipping.revision;
+const legacy = profile().historical.revision;
 
 // Observation domains come from the pinned inventories, not the expected answers.
 // null represents independently verified abstention, never a missing observation.
 const previous = new Set([null, "arche", "diairesis", "dokimasia", "euthyna", "historia", "horos", "ichnos", "kybernesis", "tekton"]);
 const current = new Set([null, "design", "document-api", "implement", "investigate", "review", "review-sessions"]);
 
-function compare(report, candidate) {
+function compare(report, candidate, tag) {
+  const { shipping } = profile(tag);
   const problems = [];
   const digest = s => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
-  if (!digest(candidate) || candidate !== report.candidate || ![baseline, legacy].includes(report.baseline))
+  if (!digest(candidate) || candidate !== report.candidate || ![shipping.revision, legacy].includes(report.baseline))
     throw Error("Wrong candidate or baseline");
   const prior = report.baseline === legacy ? "legacy" : "skill";
   const seen = new Set(), receipts = new Set();
@@ -52,10 +54,11 @@ function compare(report, candidate) {
 }
 
 if (require.main === module) {
-  const [report, candidate] = process.argv.slice(2);
+  const [report, candidate, replay, ...extra] = process.argv.slice(2);
+  if (extra.length || (replay !== undefined && replay !== "--replay=v1.0.0")) throw Error("Invalid replay profile");
   if (!report || !candidate) throw Error("Supply audited report path and expected candidate SHA-256");
   const input = JSON.parse(fs.readFileSync(report));
-  const problems = compare(input, candidate);
+  const problems = compare(input, candidate, replay?.slice(9));
   console.log(problems.length ? problems.join("\n") : "Discovery pairs only vs " + input.baseline + "; audit evidence independently.");
   process.exitCode = problems.length ? 1 : 0;
 }

@@ -19,9 +19,7 @@ const ROOT = path.join(__dirname, "..");
 const { inspectRules, showRules } = require("./host-rules.cjs");
 const PLUGIN = "organon";
 const PLUGIN_ID = `${PLUGIN}@${PLUGIN}`;
-const PLUGIN_ROOT = path.join(ROOT, "plugins", PLUGIN);
-// The link install pointed each runtime at a skill under one of these trees.
-const LINKED_SKILL_ROOTS = [path.join(ROOT, "skills"), path.join(PLUGIN_ROOT, "skills")];
+const links = require("./install-links.cjs");
 
 // Windows refuses directory symlinks without Developer Mode or elevation; a
 // junction needs neither, Node reports it via isSymbolicLink(), and readdir
@@ -109,41 +107,27 @@ function linkSkill(installPath, sourceDir, io = fs) {
   }
 }
 
-// A per-skill link of ours in any runtime's skills directory. Provenance comes
-// from the stored target, read without resolving it, because the link may
-// dangle after a move. A real directory or a link elsewhere may be a local
-// override (CONTEXT.md) and is never reported.
-function findLinkedSkills(home = os.homedir(), roots = LINKED_SKILL_ROOTS) {
-  const ours = new Set(roots.flatMap((root) => [...pathKeys(root)]));
-  const links = [];
-  const scanned = new Set();
-  let entries = [];
-  try {
-    entries = fs.readdirSync(home, { withFileTypes: true });
-  } catch {
-    return links;
-  }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || !entry.name.startsWith(".")) continue;
-    const skillsDir = path.join(home, entry.name, "skills");
-    let resolvedDir;
-    try {
-      resolvedDir = fs.realpathSync(skillsDir);
-    } catch {
+function findLinkedSkills(home = os.homedir(), root = ROOT, prior) {
+  const roots = [root];
+  // An upgrade runs from the new checkout. Include the registered old sources.
+  for (const dir of [claudeState(home, root)?.registeredPath, codexRegistration(home).registeredPath, prior]) {
+    if (!dir) continue;
+    // Before plugin packaging, only an explicitly selected checkout qualifies.
+    if (dir === prior && path.isAbsolute(dir) &&
+        readJson(path.join(dir,".claude-plugin/plugin.json")).name === "asdf-skills" &&
+        fs.lstatSync(path.join(dir,"scripts/install-skills.cjs"), {throwIfNoEntry:false})?.isFile() &&
+        fs.lstatSync(path.join(dir,"skills"), {throwIfNoEntry:false})?.isDirectory()) {
+      roots.push(dir);
       continue;
     }
-    // ~/.claude/skills may alias ~/.agents/skills; one directory is scanned once.
-    if (scanned.has(resolvedDir)) continue;
-    scanned.add(resolvedDir);
-    for (const child of fs.readdirSync(skillsDir, { withFileTypes: true })) {
-      if (!child.isSymbolicLink()) continue;
-      const installPath = path.join(skillsDir, child.name);
-      const target = path.resolve(skillsDir, fs.readlinkSync(installPath));
-      if (!ours.has(fold(path.dirname(target)))) continue;
-      links.push({ runtime: entry.name, skill: child.name, installPath, target });
+    if (!path.isAbsolute(dir) || ![".claude-plugin", ".codex-plugin"].every(name =>
+      readJson(path.join(dir, "plugins", PLUGIN, name, "plugin.json")).name === PLUGIN)) {
+      if (dir === prior) throw Error("Expected an absolute Organon checkout for --legacy-root");
+      continue;
     }
+    roots.push(dir);
   }
-  return links.sort((a, b) => a.runtime.localeCompare(b.runtime) || a.skill.localeCompare(b.skill));
+  return links.findLinkedSkills(home, roots.flatMap(dir => [path.join(dir, "skills"), path.join(dir, "plugins", PLUGIN, "skills")]));
 }
 
 function readJson(file) {
@@ -164,22 +148,37 @@ function claudeState(home = os.homedir(), root = ROOT) {
   const plugins = path.join(home, ".claude", "plugins");
   const registeredPath = readJson(path.join(plugins, "known_marketplaces.json"))[PLUGIN]?.source?.path ?? null;
   const installed = Boolean(readJson(path.join(plugins, "installed_plugins.json")).plugins?.[PLUGIN_ID]?.length);
-  return { runtime: "claude", registeredPath, marketplace: marketplaceState(registeredPath, root), installed };
+  const enabled = readJson(path.join(home, ".claude", "settings.json")).enabledPlugins?.[PLUGIN_ID] ?? null;
+  return { runtime: "claude", registeredPath, marketplace: marketplaceState(registeredPath, root), installed, enabled };
+}
+
+function codexRegistration(home) {
+  let config = "";
+  try {
+    config = fs.readFileSync(path.join(home, ".codex", "config.toml"), "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") return { registeredPath:null, registered:false, enabled:null, unknown:true };
+  }
+  // Read only local marketplace and plugin tables, ending at the next header.
+  const sections = config.split(/(?=^[ \t]*\[)/mu);
+  const table = sections.find(s => /^[ \t]*\[\s*marketplaces\s*\.\s*(?:organon|"organon"|'organon')\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const source = table?.match(/^[ \t]*source\s*=\s*(?:'([^']*)'|"([^"]*)")/mu);
+  const registeredPath = source ? (source[1] ?? source[2]).replace(/^\\\\\?\\/u, "") : null;
+  const plugins = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(?:"organon@organon"|'organon@organon')\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const values = plugins.length === 1
+    ? [...plugins[0].matchAll(/^[ \t]*(?:enabled|"enabled"|'enabled')\s*=\s*(true|false)[ \t]*(?:#.*)?$/gmu)] : [];
+  const enabled = values.length === 1 ? values[0][1] === "true" : null;
+  // Unsupported syntax (e.g. an inline table) is not evidence of a fresh install.
+  const unknown = !plugins.length && config.split(/\r?\n/).some(line =>
+    !/^\s*#/.test(line) && line.includes(PLUGIN_ID));
+  return { registeredPath, registered: plugins.length > 0, enabled, unknown };
 }
 
 function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(root, "plugins", PLUGIN)) {
   if (!fs.existsSync(path.join(home, ".codex"))) return null;
   const manifest = readJson(path.join(pluginRoot, ".codex-plugin", "plugin.json"));
   if (!manifest.version) return null;
-  let config = "";
-  try {
-    config = fs.readFileSync(path.join(home, ".codex", "config.toml"), "utf8");
-  } catch {}
-  const table = config.match(new RegExp(`^\\[marketplaces\\.${PLUGIN}\\]\\s*$([\\s\\S]*?)(?=^\\[|(?![\\s\\S]))`, "mu"));
-  const source = table?.[1].match(/^source\s*=\s*(?:'([^']*)'|"([^"]*)")/mu);
-  // Codex records a local marketplace as an extended-length Windows path.
-  const registeredPath = source ? (source[1] ?? source[2]).replace(/^\\\\\?\\/u, "") : null;
-  const enabled = new RegExp(`^\\[plugins\\."${PLUGIN_ID}"\\]`, "mu").test(config);
+  const { registeredPath, registered, enabled, unknown } = codexRegistration(home);
   const cacheDir = path.join(home, ".codex", "plugins", "cache", PLUGIN, PLUGIN, manifest.version);
   const tree = compareTree(pluginRoot, cacheDir);
   return {
@@ -187,9 +186,9 @@ function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(roo
     registeredPath,
     marketplace: marketplaceState(registeredPath, root),
     cacheDir,
-    registered: enabled,
+    registered, enabled, unknown,
     ...tree,
-    installed: enabled && tree.installed,
+    installed: registered && tree.installed,
   };
 }
 
@@ -203,16 +202,19 @@ function singleVersionCache(home, state) {
 }
 
 function planActions(home = os.homedir(), root = ROOT, runtime) {
-  const links = findLinkedSkills(home, [path.join(root, "skills"), path.join(root, "plugins", PLUGIN, "skills")]);
-  // An alias can expose a link to multiple hosts. Never unlink it during a scoped change.
-  if (runtime && links.length) throw new Error("Resolve linked skills separately before a scoped upgrade");
+  const linked = findLinkedSkills(home, root);
+  if (linked.length) throw Error("Resolve linked skills with node scripts/install-plugin.cjs --unlink-legacy first: " +
+    linked.map(row => row.installPath).join(", "));
   const states = [claudeState(home, root), codexState(home, root)]
     .filter(state => state && (!runtime || state.runtime === runtime));
   if (runtime && !states.length) throw new Error("Unavailable runtime: " + runtime);
-  const actions = links.map((link) => ({ kind: "unlink", ...link }));
+  const actions = [];
   const cli = (runtime, args) => actions.push({ kind: "cli", runtime, args });
   for (const state of states) {
     const command = state.runtime;
+    if (state.unknown || ((state.registered || state.installed) && typeof state.enabled !== "boolean"))
+      throw Error(command + " plugin enabled state unknown; inspect before upgrading");
+    if (state.enabled === false) throw Error(command + " plugin is disabled; preserve this state before upgrading");
     if (state.marketplace === "elsewhere") cli(command, ["plugin", "marketplace", "remove", PLUGIN]);
     if (state.marketplace !== "current") cli(command, ["plugin", "marketplace", "add", root]);
     // Removing a marketplace can take its plugin with it; reinstalling an installed plugin is a no-op.
@@ -231,7 +233,6 @@ function planActions(home = os.homedir(), root = ROOT, runtime) {
 }
 
 function describe(action) {
-  if (action.kind === "unlink") return `remove linked skill: ${action.skill} @ ${action.runtime}`;
   if (action.kind === "refresh-cache") return `refresh Codex cache: ${action.cacheDir}`;
   return `run: ${action.runtime} ${action.args.join(" ")}`;
 }
@@ -253,21 +254,33 @@ function main(argv) {
     return;
   }
   const apply = argv.includes("--apply");
+  const home = os.homedir();
+  const args = argv.filter(a => a !== "--apply");
+  const option = key => args.find(a => a.startsWith("--" + key + "="))?.slice(key.length + 3);
+  const restore = option("restore-legacy");
+  if (restore && args.length === 1 && argv.length === 1 + Number(apply)) return links.restore(home, restore, apply);
+  if (args.includes("--unlink-legacy")) {
+    const prior = option("legacy-root"), token = option("confirm");
+    if (argv.length !== 1 + Number(apply) + Number(Boolean(prior)) + Number(Boolean(token)) ||
+        args.filter(a => a === "--unlink-legacy").length !== 1 || (token && !apply))
+      throw Error("Usage: --unlink-legacy [--legacy-root=PATH] [--apply --confirm=DIGEST]");
+    const scan = () => findLinkedSkills(home, ROOT, prior);
+    return links.move(scan(), home, token, apply, scan);
+  }
   const targets = argv.filter(arg => /^--runtime=(claude|codex)$/u.test(arg));
   if (targets.length > 1 || argv.length !== targets.length + Number(apply)) {
     throw new Error("Usage: install-plugin.cjs [--runtime=claude|--runtime=codex] [--apply]");
   }
   const runtime = targets[0]?.split("=")[1];
   const hosts = ["claude", "codex"].filter(name => fs.existsSync(path.join(os.homedir(), "." + name)));
+  const actions = planActions(os.homedir(), ROOT, runtime);
   if (apply && !runtime && hosts.length !== 1) {
     throw new Error("Select one runtime with --runtime=claude or --runtime=codex; verify it before switching another");
   }
-  const actions = planActions(os.homedir(), ROOT, runtime);
   for (const action of actions) {
     process.stdout.write(`${apply ? "DO" : "would"} ${describe(action)}\n`);
     if (!apply) continue;
-    if (action.kind === "unlink") fs.unlinkSync(action.installPath);
-    else if (action.kind === "refresh-cache") refreshCodexCache(action.sourceDir, action.cacheDir, PLUGIN);
+    if (action.kind === "refresh-cache") refreshCodexCache(action.sourceDir, action.cacheDir, PLUGIN);
     else runCli(action);
   }
   const runtimes = runtime ? [runtime] : hosts;
@@ -285,6 +298,12 @@ function main(argv) {
 // argv-versus-module-URL comparison unreliable. The ESM form this replaced
 // silently exited 0 without running, which for a gate or an installer is the
 // worst failure available.
-if (require.main === module) main(process.argv.slice(2));
+if (require.main === module) {
+  try { main(process.argv.slice(2)); }
+  catch (error) {
+    console.error(error.message.replace(/[\r\n]+/g, " "));
+    process.exitCode = 1;
+  }
+}
 
-module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, planActions };
+module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, planActions };

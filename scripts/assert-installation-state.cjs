@@ -72,7 +72,7 @@ function scanClaudeRuntime(root, base, report) {
 }
 
 function scanPlugin(root, home = os.homedir(), claudeRuntime) {
-  const results = findLinkedSkills(home).map((link) => ({
+  const results = findLinkedSkills(home, root).map((link) => ({
     ...empty,
     skill: link.skill,
     runtime: link.runtime,
@@ -90,7 +90,8 @@ function scanPlugin(root, home = os.homedir(), claudeRuntime) {
   const codex = codexState(home, root);
   if (codex) {
     const base = { ...empty, skill: PLUGIN, runtime: ".codex" };
-    if (!codex.registered) results.push({ ...base, installed: false });
+    if (codex.unknown) results.push({ ...base, installed:false, drift:["unrecognized Codex plugin configuration"] });
+    else if (!codex.registered) results.push({ ...base, installed: false });
     else {
       const drift = [...codex.drift];
       if (codex.marketplace !== "current") drift.unshift(`marketplace ${codex.registeredPath ?? "missing"}`);
@@ -119,6 +120,16 @@ function main(argv) {
   const home = argv.find((a) => a.startsWith("--home="))?.split("=")[1] ?? os.homedir();
   const claudeRuntime = argv.includes("--runtime") ? readClaudePlugins(root, home) : undefined;
 
+  if (argv.includes("--identity")) {
+    const { identities } = require("./installation-identity.cjs");
+    const entries = identities(home, claudeRuntime);
+    if (json) console.log(JSON.stringify(entries));
+    else for (const row of entries) console.log(row.runtime, row.verification, row.status,
+      row.version ?? "-", row.revision ?? "-", row.plugin ?? "-", "enabled:", row.enabled ?? "unknown", row.reason ?? "");
+    process.exitCode = entries.length && entries.every(row =>
+      ["RELEASE","DEVELOPMENT"].includes(row.status)) ? 0 : 1;
+    return;
+  }
   const results = scanPlugin(root, home, claudeRuntime);
   const fixedLog = []; // Retain the JSON response field.
   const rules = inspectRules(home, root);
@@ -148,7 +159,8 @@ function main(argv) {
     }
     process.stdout.write(
       `${pass ? "PASS" : "FAIL"}: ${current.length} current, ${unverified.length} registration-only, ${dirty.length} drifted, ${absent.length} not installed` +
-        `${overrides.length ? `, ${overrides.length} local override(s) not checked` : ""}\n`,
+        `${overrides.length ? `, ${overrides.length} local override(s) not checked` : ""}` +
+        (rules.length ? "; host rules: " + rules.map(r => r.runtime + ":" + r.state).join(", ") : "") + "\n",
     );
     if (!pass) {
       if (dirty.some((entry) => entry.verification === "runtime")) {

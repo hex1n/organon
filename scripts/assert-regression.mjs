@@ -10,6 +10,8 @@ import regression from "../evals/regression/check.cjs";
 
 const sha = value => createHash("sha256").update(value).digest("hex");
 const { compare, baseline, legacy, hosts, runtimes } = regression;
+assert.equal(baseline, "1de15aa0ab4a7ec9081b530378eb186d68633180");
+const archived = "8d14dcce302509615fbf8a6fa92578ea2523875e";
 const cases = JSON.parse(readFileSync(new URL("../evals/discovery/cases.json", import.meta.url)));
 assert.equal(sha(JSON.stringify(cases)), "c541133a80380e26f0bfccbe9745f2d6ac4328fe134b837b08eb2d7d1e4102c4",
   "Changed discovery contract: review both sides of the boundary and freeze a new comparison");
@@ -30,6 +32,12 @@ for (const runtime of runtimes) for (const host of hosts) for (const { id, promp
 }
 const run = input => compare({ baseline, candidate, rows: input }, candidate);
 assert.deepEqual(run(rows), []);
+const archive = { baseline: archived, candidate, rows: rows.map(r =>
+  ({ ...r, before: { ...r.before, source: archived } })) };
+assert.throws(() => compare(archive, candidate));
+assert.deepEqual(compare(archive, candidate, "v1.0.0"), []);
+assert.throws(() => compare(archive, candidate, "latest"));
+assert.throws(() => compare({ ...archive, profile: "v1.0.0" }, candidate));
 const historical = rows.map(r => ({ ...r, before: {
   ...r.before, source: legacy, route: cases.find(c => c.id === r.id).legacy
 } }));
@@ -144,7 +152,7 @@ assert.equal(replay({...previous,verified:false},next,raw), "INVALID");
 console.log("PASS: impact, replay identity, level and completeness controls (not release approval)");
 
 // New rounds need an externally pinned comparison, independent of the group summary.
-const plan = { ...version, mode:"ordinary", cases:[{
+const plan = { ...version, baseline: "v1.0.1", mode:"ordinary", cases:[{
   id:"recovery", conditions:{codex:sha("low"), claude:sha("high")},
   obligations:{singleEffect:"L1-A", explanation:"L1-B"}
 }] };
@@ -205,12 +213,32 @@ try {
   assert.equal(positive.status,0,positive.stderr);
   assert.equal(JSON.parse(positive.stdout).state,"READY_FOR_REVIEW");
   assert.equal(cli(payload,[planFile,sha("changed")]).status,2);
+  assert.match(cli("{", args).stderr, /report JSON/);
+  assert.match(cli("{}", args).stderr, /missing/i);
+  writeFileSync(planFile, pinned + "\n");
+  assert.match(cli(payload, args).stderr, /newline/);
+  writeFileSync(planFile, pinned);
   assert.equal(cli(payload.replace('"attempt":1','"attempt":2,"attempt":1'),args).status,2);
   assert.equal(cli(payload,[]).status,2);
   const missing = cli(JSON.stringify({...version,observations}),[]);
   assert.equal(missing.status,1);
   assert.equal(JSON.parse(missing.stdout).state,"SUSPENDED");
   const blocked = cli(JSON.stringify({...version,observations,plan:args[1],trials:opposite}),args);
+  const { baseline: tag, ...old } = plan;
+  const oldSpec = JSON.stringify(old);
+  const oldRows = trials.map(t => t.arm === "B" ? { ...t, source: archived } : t);
+  const oldArgs = [planFile, sha(oldSpec)];
+  const replayArgs = [...oldArgs, "--replay=v1.0.0"];
+  writeFileSync(planFile, oldSpec);
+  const oldPayload = JSON.stringify({...version,observations,plan:oldArgs[1],trials:oldRows});
+  assert.equal(cli(oldPayload, oldArgs).status, 2);
+  const replayed = cli(oldPayload, replayArgs);
+  assert.equal(replayed.status, 1, replayed.stderr);
+  assert.equal(JSON.parse(replayed.stdout).state, "REPLAY_ONLY");
+  assert.equal(JSON.parse(replayed.stdout).historicalState, "READY_FOR_REVIEW");
+  assert.equal(JSON.parse(replayed.stdout).replay, "v1.0.0");
+  assert.equal(cli(oldPayload.replace(archived,baseline), replayArgs).status, 2);
+  assert.equal(cli(oldPayload, [...oldArgs,"--replay=unknown"]).status, 2);
   assert.equal(blocked.status,1);
   assert.equal(JSON.parse(blocked.stdout).state,"NO_GO");
 } finally {

@@ -71,29 +71,47 @@ function assess(report, expected, mode, planText) {
     const plan = JSON.parse(planText);
     if (JSON.stringify(plan) !== planText || plan.mode !== mode || versions.some(k => plan[k] !== expected[k]))
       throw Error("Invalid comparison plan or scope");
-    comparisons = compareQuality(plan, report.trials ?? [], digest);
+    comparisons = compareQuality(plan, report.trials ?? [], digest, expected.replay);
   }
   const blocked = mandatory.some(x => x.result === "FAIL") || comparisons.some(x => x.decision === "BLOCK");
   const incomplete = mandatory.some(x => x.result !== "PASS") || !comparisons.length ||
     comparisons.some(x => x.decision === "UNKNOWN");
   const state = blocked ? "NO_GO" : incomplete ? "SUSPENDED" : "READY_FOR_REVIEW";
+  if (expected.replay) {
+    return { state: state === "READY_FOR_REVIEW" ? "REPLAY_ONLY" : state,
+      replay: expected.replay, historicalState: state, items, comparisons };
+  }
   return { state, items, comparisons };
 }
 
 if (require.main === module) {
+  let problem = "Invalid preflight arguments";
   try {
     const args = process.argv.slice(2);
-    if (![4,6].includes(args.length)) throw Error("Invalid preflight arguments");
+    const replay = args.length === 7 && args.at(-1) === "--replay=v1.0.0" ? args.pop().slice(9) : undefined;
+    if (![4,6].includes(args.length)) throw Error();
     const [product, validation, candidate, mode, file, plan] = args;
+    problem = "Invalid report JSON";
     const input = fs.readFileSync(0,"utf8").trim();
     const report = JSON.parse(input);
-    if (file !== undefined && JSON.stringify(report) !== input) throw Error("Expected compact JSON");
-    const result = assess(report, {product,validation,candidate,plan}, mode,
-      file === undefined ? undefined : fs.readFileSync(file,"utf8"));
+    problem = "Missing required report fields";
+    if (![...versions, "observations", ...(file ? ["plan"] : [])].every(k => Object.hasOwn(report, k))) throw Error();
+    problem = "Expected compact report JSON";
+    if (file !== undefined && JSON.stringify(report) !== input) throw Error();
+    problem = "Cannot read comparison plan";
+    const text = file === undefined ? undefined : fs.readFileSync(file,"utf8");
+    if (text !== undefined) {
+      problem = "Remove trailing newline from comparison plan";
+      if (/[\r\n]$/.test(text)) throw Error();
+      problem = "Invalid plan JSON";
+      JSON.parse(text);
+    }
+    problem = "Invalid pin, baseline, scope or evidence";
+    const result = assess(report, {product,validation,candidate,plan,replay}, mode, text);
     console.log(JSON.stringify(result));
     if (result.state !== "READY_FOR_REVIEW") process.exitCode = 1;
   } catch {
-    console.error("Invalid preflight input; no decision");
+    console.error(problem + "; no decision");
     process.exitCode = 2;
   }
 }

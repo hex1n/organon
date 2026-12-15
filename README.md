@@ -29,11 +29,16 @@ If the opening is required, verify the message order. A summary at the end does 
 The [trail tool](plugins/organon/tools/trail.cjs) is separate. A check alone needs no ADR.
 Run `node scripts/gate.mjs` and `node evals/codex/selftest.cjs` for offline checks. Neither proves runtime activation.
 
+[v1.0.1 release record](architecture/releases/v1.0.1.md): one-time owner exception; technical preflight remained SUSPENDED.
+
 ## Install or upgrade
 
 No global instructions are required. The local installers stop on a broken legacy rule reference to this checkout.
 Follow [migration](MIGRATION.md) to back up both runtimes. Claude Code can read the old checkout directly.
-Leave it intact. From a separate pinned checkout, preview and inspect one target, for example Codex:
+Leave it intact. Preview old links with `node scripts/install-plugin.cjs --unlink-legacy`.
+Use the [separate cleanup and recovery steps](MIGRATION.md) before upgrading.
+Check registered bytes with `node scripts/assert-installation-state.cjs --identity`. A version alone does not identify a release.
+From a separate pinned checkout, preview and inspect one target, for example Codex:
 
 ```sh
 node scripts/install-plugin.cjs --runtime=codex
