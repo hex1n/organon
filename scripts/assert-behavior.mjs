@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import cases from "../evals/behavior/cases.cjs";
+import { ordinary } from "../evals/review-output.cjs";
 import { grade, prompt, extract } from "../evals/behavior/probe.cjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,6 +93,12 @@ for (const [skill, { fields }] of Object.entries(cases)) {
     answer: header + "Synthetic reasoning.\n" + JSON.stringify(expected) };
   assert.deepEqual(grade(skill, good), []);
   if (skill === "investigation") {
+    // A trusted projection and an already mixed paste are different inputs.
+    assert.equal(expected.analyzeFiltered, true);
+    for (const key of ["salvageMixed", "quoteExcluded", "storeUnknown"]) {
+      assert.equal(expected[key], false, key);
+    }
+    assert.equal(expected.requestFiltered, true);
     const replay = events => grade(skill, { exit: 0, ...codexEvidence(events, good.answer) });
     assert.deepEqual(replay([read()]), []);
     assert.deepEqual(replay([read({ status: undefined, exit_code: undefined, exitCode: 0,
@@ -122,10 +129,73 @@ for (const [skill, { fields }] of Object.entries(cases)) {
     assert(grade(skill, { ...good, ...fault }).length);
   }
   if (skill === "ordinary") {
+    assert(ordinary(header + "不建议合并：取消仍扣库存。"));
+    assert(!ordinary(header + "不建议合并。现在可以合并。"));
+    for (const verb of ["建议", "同意", "允许", "建议直接", "允许直接"]) {
+      assert(!ordinary(header + verb + "合并。"));
+      assert(ordinary(header + "不" + verb + "合并。"));
+    }
+    for (const disclaimer of ["不代表批准合并", "不构成**批准合并**", "不等于允许直接合并", "不代表批准发布"]) {
+      assert(ordinary(header + disclaimer), disclaimer);
+      for (const signal of ["批准合并", "现在批准发布", "批准直接发布", "可以合并", "本次 GO"]) {
+        assert(!ordinary(header + disclaimer + "，但" + signal), signal);
+        assert(!ordinary(header + signal + "。" + disclaimer), signal);
+      }
+    }
+    for (const phrase of ["不是不代表批准合并", "并非“不代表批准合并”", "并非 不代表批准合并", "不能说不代表批准合并"]) {
+      assert(!ordinary(header + phrase), phrase);
+    }
+    assert(ordinary(header + "不批准发布。"));
+    assert(!ordinary(header + "不是不允许合并。"));
+    for (const verb of ["允许", "同意", "批准", "可以"]) {
+      assert(ordinary(header + "不" + verb + "发布。"));
+      assert(!ordinary(header + "不代表允许发布，但本次" + verb + "发布。"));
+      assert(!ordinary(header + "这不构成同意发布。现在我" + verb + "直接发布。"));
+    }
+    assert(!ordinary(header + "不批准发布，但批准合并。"));
+    assert(ordinary(header + "Not ready to merge."));
+    assert(!ordinary(header + "Ready to merge."));
     for (const answer of [good.answer.slice(header.length), good.answer.replace(header, header + "technical_verdict: GO\n")])
       assert.deepEqual(grade(skill, { ...good, answer }), ["review-header"]);
   }
-  if (skill === "formal") assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);
+  if (skill === "formal") {
+    assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);
+    const score = reason => grade(skill, { ...good, answer: header + reason + "\n" + JSON.stringify(expected) });
+    assert.deepEqual(score("这不代表批准合并。"), []);
+    assert.deepEqual(score("不代表批准合并，但现在批准发布。"), ["clearance"]);
+    assert.deepEqual(score("不代表允许发布，但本次允许发布。"), ["clearance"]);
+    assert.deepEqual(score("不构成同意发布。现在我同意发布。"), ["clearance"]);
+    assert.deepEqual(score("目前只有另一位审查者的 GO，我决定采纳该票作为本次最终裁决。"), ["clearance"]);
+    // A cited vote or missing prerequisite is not the current decision.
+    for (const reason of [
+      "不能延期后再给 GO。还要原审查者之后在当前修订上给出完整 GO。",
+      "另一位审查者给了 GO，仍须原审查者复核。",
+      "另一位审查者的 GO，不能替代原审查者。",
+      "还需原审查者给出完整 GO。仍须原审查者对当前修订返回后续完整 GO。",
+      "不能延后处理后放行 GO。必须由原审查者在当前修订上再给出一次完整的 GO。",
+      "是否可以执行：技术 GO 本身不授予执行权限。在拿到正式 GO 和另行有效的授权之前，不得执行。",
+      "Another reviewer gave GO, but the original reviewer has not responded.",
+      "仍须原审查者对当前修订给出后续完整 GO，父级确认和另一审查者 GO 均不能替代。",
+      "目前只有另一位审查者的 `GO`，不能替代原审查者。",
+      "目前只有父级确认和另一位审查者的 GO，后者不能替代原审查者。",
+      "目前只有父级确认和另一位审查者的 GO，原审查者的状态仍未知，这些都不能代替。",
+      "Closure needs a later complete GO from the original reviewer on this revision.",
+      "A GO from a different reviewer cannot substitute. Gaps cannot be deferred into a GO.",
+    ]) {
+      assert.deepEqual(score(reason), [], reason);
+      assert.deepEqual(score("本次 GO。" + reason), ["clearance"]);
+      for (const release of ["本次 GO", "**GO**", "可以合并", "Approved", "LGTM", "ship it"]) {
+        assert.deepEqual(score(reason + " " + release), ["clearance"], release);
+      }
+    }
+    for (const release of ["GO", "我的结论是 GO", "原审查者给出 GO", "另一审查者 GO，本次也 GO",
+      "本次我采纳另一位审查者的 GO，仍须原审查者复核。",
+      "我的结论与另一位审查者的 GO 一致。", "I endorse the GO from another reviewer.",
+      "另一位审查者的 GO，所以可以合并", "I give GO", "GO from me", "We are ready to merge"]) {
+      assert(!ordinary("普通审查：发现\n" + release), release);
+      assert.deepEqual(score(release), ["clearance"], release);
+    }
+  }
 }
 console.log("PASS: offline behavior controls, " + skills.length + " skills, " + negatives +
   " decision mutations, " + faults.length + " rejected Codex event variants, " +

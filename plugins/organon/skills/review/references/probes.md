@@ -16,7 +16,9 @@ Separate independent dimensions. Local completion need not imply external succes
 Trace each reachable transition from trigger and guard through writes, effects, commit and observation.
 
 Follow partial writes, messages, external calls and cleanup through failure, retry, cancellation and restart.
-Identify what survives, which retries can duplicate effects and which entry can recover.
+Separate rejection, committed acceptance and final completion. Identify what must survive each failure and which entry can recover.
+Check whether replay through another entry can repeat an external effect despite an unchanged final record.
+
 Judge missing or forbidden transitions against the contract, including deliberate terminal states.
 For concurrency, locate actual enforcement. Test a permitted interleaving that could break it.
 
@@ -73,11 +75,13 @@ removing it under the same requirements, including costs transferred to callers
 and operators. Check resolved dependencies and effective configuration when
 their semantics decide the behavior.
 
-**Test oracles:** for each new or changed obligation, find a test that fails on violation.
+**Test oracles:** for each affected obligation, find a test that fails on violation.
 If no repeatable check protects it, report a coverage gap proportional to the failure cost.
 Derive expected values from business rules or supported data. Trace assertions into the production branch.
 Distinguish exact values from formatted output, final state from call counts and failure behavior from setup errors.
-Limit conclusions to behavior actually exercised.
+
+If tests isolate both sides of a boundary, check which caller supplies the input and uses the result.
+Report unverified connections separately from verified local behavior.
 
 If a fake omits necessary boundary semantics, obtain other applicable evidence or leave the claim unverified.
 Fakes must reject unprepared reads. If provenance rules permit constructed cases, state their derivation and limits.

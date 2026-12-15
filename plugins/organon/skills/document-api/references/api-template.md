@@ -1,107 +1,57 @@
-# {Interface or Feature} API Documentation
+# {Caller task} — API integration
 
-> Scope: {interfaces or business chain covered}, {N operations}.
-> Protocol: `{rpc|http}`. Updated: {date}.
+Follow an accepted model first. Otherwise adapt these four sections. Merge short sections and omit unused material.
+For one simple operation, a compact contract with its source, limits and example can suffice.
 
-Remove unused sections. Give each operation and shared type its own heading. Update every link to match.
+## Integration overview
 
----
+{Audience, goal, scope, operation count, protocol, applicable version and comparison base.}
+{Approved authority or absence, inspected snapshot, discrepancies, coverage limits and blocking decisions.}
 
-## Conventions
+For a migration, lead with required changes. Include [compatibility](compatibility.md) and map each affected use:
 
-Everything every call shares, written once from verified project conventions:
-
-+ RPC: dispatch or gateway endpoint, request envelope, and response envelope.
-+ HTTP: base URL, context path, response wrapper, and credential position.
-+ Auth, pagination, failure handling, ID and time formats. For unknown handling, write only `unconfirmed`. Do not prescribe a fallback.
-+ Examples are illustrative. Use fictitious values that satisfy the wire contract.
-
----
-
-## Operations
-
-| # | Interface | Operation identifier or route | Summary |
+| Old operation | Use | Decision | Caller action |
 | --- | --- | --- | --- |
-| 1 | [{name}](#operation-1) | `{operation identifier}` / `{METHOD} {path}` | {summary} |
+| {identifier} | {condition} | {switch / retain / pending} | {replacement or existing call} |
 
-For replacements, use the mapping below as the operations index when it covers
-every operation. State a common scope once above the rows.
+## Workflow
 
-| Old operation | Applies to | Rollout decision | Caller action |
+| Step and prerequisite | Operation | Input source → destination | Observation | Established fact and allowed next action |
+| --- | --- | --- | --- | --- |
+| {step} | {link to operation} | {prior result or caller value → field} | {status or missing result} | {what follows and what remains unknown} |
+
+Include reused operations and relevant alternate paths. Describe supported recovery, correlation and finality.
+
+## Interface contracts
+
+State shared addressing, authentication, envelopes, pagination, formats and errors once.
+Use the workflow or migration table as the index if complete. Otherwise link each operation to its section.
+
+### {Operation name}
+
+{HTTP method and route or RPC service, method and dispatch key. Include specific auth, preconditions, ordering and idempotency.}
+
+**Request** — add HTTP position: path, query, header, cookie or body.
+
+| Field | Wire type | Presence | Supplier and constraints |
 | --- | --- | --- | --- |
-| `{old identifier}` | {use or condition} | {switch / retain / pending} | {call [replacement](#operation-1) / keep the old call / keep it until the decision} |
+| {field} | {type} | {required / optional / conditional / unconfirmed} | {source, validation, condition, default, units and format} |
 
----
+**Response** — include the actual envelope. Describe an empty payload in one line.
 
-## Operation 1
-
-{name} - {display name}
-
-+ **API**: RPC -> `{operation identifier or service.method}` / HTTP -> `{METHOD} {full path}`
-+ **Auth**: only when it differs from Conventions.
-+ Caller-visible preconditions, ordering or idempotency, when the interface has them.
-
-**Request** ({RequestClass})
-
-A few fields fit a list: `{field}` ({type}, required) — {meaning}. Use a table
-for more:
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| {field} | {type} | required / optional / conditional / unconfirmed | {meaning; value, length or format; the condition for conditional; what to send while unconfirmed} |
-| {obj}.{sub} | {Type} | optional | {state when requiredness applies only if the parent is present} |
-| {list}[] | [{TypeName}](#typename) | optional | {a shared type is referenced, not expanded} |
-
-For HTTP add a Position column (path / query / header / cookie / body).
-
-```json
-{ "field": "value" }
-```
-
-**Response** `data` ({ResponseClass})
-
-No payload: one line, such as "`data` is null on success". A shared type: name
-it and link to Types. Otherwise:
-
-| Field | Type | Description |
+| Field | Wire type | Meaning |
 | --- | --- | --- |
-| data.field | {Type} | {meaning; presence and nullability when the caller must handle them} |
+| {data.field} | {type} | {presence, nullability, unit, interpretation and downstream use} |
 
-Add a response example when the shape is not obvious from the table.
+**Errors and outcomes** — map known codes to conditions, effects and supported caller actions.
+Mark unsupported handling `unconfirmed`. Do not assign a default action to unknown codes.
 
-**Errors**: Include only interface-specific errors. See Conventions for shared handling.
+Repeat per operation. Link shared types to their definitions. For dynamic enums, identify the lookup operation instead of freezing its values.
 
-| Error code / HTTP status | Message | Meaning |
-| --- | --- | --- |
-| {code} | {message} | {condition} |
+## Integration checks
 
----
+Use fictitious, contract-valid examples. Label them illustrative. Show a response when its shape is unclear.
 
-Repeat the interface section until the inventory is complete.
-
-## Types
-
-One section per type that more than one interface uses.
-
-### {TypeName}
-
-| Field | Type | Description |
-| --- | --- | --- |
-| {field} | {type} | {meaning} |
-
-## Enums
-
-If enum values come from a lookup interface, point to that interface instead of hard-coding the values here.
-
-## Differences From The Old Interface, If Replacing One
-
-| # | Difference | Old | New |
-| --- | --- | --- | --- |
-| 1 | {what the caller must change} | {old} | {new} |
-
-## Integration Notes, If Needed
-
-Cross-interface rules the caller follows: call order, fallback behavior,
-parameter priority.
-
-Add an interaction diagram only when it clarifies the caller's contract. Read [api-views.md](api-views.md) before drawing one.
+For each material case, give the input or event, expected observation and permitted next action.
+Cover meaningful boundary values and uncertain outcomes. Identify unsafe assumptions.
+For each `unconfirmed` fact, name the blocked decision, safe remaining work and next verification source.

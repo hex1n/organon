@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Portable contract for an isolated export. The collector itself only runs in the registered OS sandbox.
+// Portable contract for an isolated export. Synthetic collection stays outside the shipped plugin.
 import a from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url";
 import events from "../evals/codex/lib/events.cjs";
 import helpers from "../evals/codex/lib/check.cjs";
 import runner from "../evals/codex/run.cjs";
+import host from "../evals/compatibility/host.cjs";
+
+host.check();
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = n => fs.readFileSync(path.join(root,n), "utf8");
@@ -29,8 +32,13 @@ function hash(name) {
   return createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 a.equal(hash("tools/trail.cjs"),"eaa35e701e5e9c8cc091daf8d0830256a92abddc6b6f96741ece682abd293b4a","trail identity");
-a.equal(hash("skills/review-sessions/scripts/collect.cjs"),"29323248d06d0444e890c443f2b2a0ac2f927f3d4f4fbd427bac1f67df4bb318","collector identity");
-a.deepEqual(fs.readdirSync(path.join(root,base,"skills/review-sessions/scripts")),["collect.cjs"]);
+const sessionFiles = fs.readdirSync(path.join(root,base,"skills/review-sessions"), { recursive: true });
+a.ok(!sessionFiles.some(f => /\.[cm]?js$/.test(f)), "no collector in session analysis");
+a.equal(createHash("sha256").update(read("evals/regression/collect.cjs")).digest("hex"),
+  "57c607945528f3b4c49a48f2bc9ab4fe68c0ac28b28b8ab0ebf0e66c4c42fa7e", "synthetic fixture identity");
+for (const skill of ["implement", "investigate", "review"]) {
+  a.equal(hash("skills/" + skill + "/references/handoff.md"), hash("skills/design/references/handoff.md"), "handoff drift: " + skill);
+}
 for (const doc of ["README.md","README.zh-CN.md","MIGRATION.md"]) {
   const text = read(doc);
   for(const [,target] of text.matchAll(/\]\(([^)]+)\)/g)) a.ok(fs.existsSync(path.join(root,target)),target);
@@ -57,4 +65,4 @@ for (const bad of [
   [done({...item,command:"cat /old/skills/implement/references/tests.md"})],
   [done({...item,aggregated_output:body.slice(0,80)})], [{...done(item),type:"future.completed"}]
 ]) a.equal(observe(bad),false,"invalid reference evidence");
-console.log("PASS: 10 task routes, 2 tool pins, 8 rejected reference records");
+console.log("PASS: 10 task routes, trail and synthetic fixture pins, 8 rejected reference records");

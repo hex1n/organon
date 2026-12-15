@@ -1,5 +1,5 @@
 {
-  "title": "Dokimasia review ledger",
+  "title": "Organon formal review ledger",
   "type": "object",
   "required": [
     "review_mode",
@@ -19,6 +19,7 @@
     "round_reports"
   ],
   "properties": {
+    "review_trigger": { "type": "string", "visibleContent": true },
     "current_revision": { "type": "string", "visibleContent": true },
     "required_rubric_dimensions": {
       "type": "array",

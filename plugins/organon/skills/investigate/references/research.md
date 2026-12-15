@@ -178,9 +178,12 @@ Rules:
 
 ## Session-History Research
 
-Only inspect session history with explicit authorization, verified projects and a valid absolute time window.
-Filter by project and event time before association. Include the start but exclude the end.
-If boundaries or a trustworthy collection method are missing, do not collect.
+Before association, verify the source, explicit authorization, exact projects, allowed fields and absolute time window.
+Check every event time. Include the start but exclude the end.
+
+If any check fails or evidence is missing, stop. Request a verified, filtered excerpt from the provider.
+Do not salvage, quote, analyze or store a mixed or unverified paste. Never collect live history.
+Keep reports within the same scope. Explain exclusions by reason only, without names, identifiers, counts or content.
 
 Raw session logs are noisy. Do not treat these as user intent without corroboration:
 
@@ -202,7 +205,10 @@ When keyword matching is used, keep a false-positive note and manually inspect r
 
 ## Research-To-Work Handoff
 
-`investigate` produces understanding. When transferring substantial research into implementation, keep a compact handoff using the fields below. A local fix needs only the decisive evidence and next check. Continue implementation already authorized in the original request. If edits were not requested, stop at the research result:
+For a local fix, give the decisive evidence and next check.
+For a larger transfer, use the project record or the outline below.
+For each material obligation, link the applicable condition, source revision, required and forbidden effects, checks and gaps.
+Distinguish approved obligations from observed behavior and assumptions.
 
 ```md
 Decision:
@@ -214,10 +220,11 @@ Risk:
 Verification:
 - ...
 Next workflow:
-- implementation | review | TDD | documentation | stop
+- design | implementation | review | TDD | documentation | stop
 ```
 
-The handoff should be copyable by an implementation pass without re-reading the research. Make Verification machine-checkable where possible — a command, test, or assertion the next workflow can run. Do not bury the decision in prose.
+Make the decision usable without reading the full investigation. Give a runnable check when possible.
+Without authority for edits, stop at the research result.
 
 ## Broad Task Staging
 

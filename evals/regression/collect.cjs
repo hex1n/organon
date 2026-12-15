@@ -1,5 +1,5 @@
 'use strict';
-// Isolated synthetic schema only. The registered launcher stages these same bytes as code/collect.cjs.
+// Archived synthetic fixture only. Never point this at runtime session storage.
 const fs = require('node:fs'), path = require('node:path');
 function cleanTyped(text) {
   return String(text || "")
@@ -85,4 +85,13 @@ function collect(request) {
   }
   return 'collected';
 }
-process.stdout.write(collect(JSON.parse(process.argv[2])));
+if (require.main === module) {
+  try {
+    const state = collect(JSON.parse(process.argv[2]));
+    process.stdout.write(state);
+    process.exitCode = state === "refused" ? 2 : 0;
+  } catch {
+    process.stdout.write("invalid");
+    process.exitCode = 1;
+  }
+}

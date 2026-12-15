@@ -12,33 +12,39 @@ Agent Kit is optional. The user, runtime and project own permissions.
 | Split a settled plan without implementing it | [`design`](plugins/organon/skills/design/SKILL.md) |
 | Record a settled decision, without reopening it | [`design`](plugins/organon/skills/design/SKILL.md) |
 | Review a plan formally, read-only, with digest, receipts and ledger | [`review`](plugins/organon/skills/review/SKILL.md) |
-| Review code for findings only. Disclose independence limits | [`review`](plugins/organon/skills/review/SKILL.md) |
+| Get a technical assessment and independence limits, not release clearance | [`review`](plugins/organon/skills/review/SKILL.md) |
 | Investigate a cause without fixing it | [`investigate`](plugins/organon/skills/investigate/SKILL.md) |
 | Implement an authorized change and verify callers | [`implement`](plugins/organon/skills/implement/SKILL.md) |
-| Document HTTP and RPC contracts for callers | [`document-api`](plugins/organon/skills/document-api/SKILL.md) |
+| Write standalone HTTP or RPC handoffs for developers and agents | [`document-api`](plugins/organon/skills/document-api/SKILL.md) |
 | Review scoped evidence without opening live history | [`review-sessions`](plugins/organon/skills/review-sessions/SKILL.md) |
 
 Use `$organon:design` in Codex or `/organon:design` in Claude Code.
 A required formal review cannot become ordinary advice. Dependent work needs a current GO and separate authority.
-Session collection accepts verified synthetic fixtures only. Performance questions do not grant history access.
+Supply authorized session excerpts, exact projects and a time window. The plugin does not collect live history.
+For mixed exports, use the optional [local filter](tools/session-filter/README.md) before sending any data.
+
+**Known runtime limitation:** In [Claude Code trials](evals/regression/1.0.1.md), Opus 5.5 High automatically loaded `review` but read files before announcing the comparison and scope.
+If the opening is required, verify the message order. A summary at the end does not count.
 
 The [trail tool](plugins/organon/tools/trail.cjs) is separate. A check alone needs no ADR.
 Run `node scripts/gate.mjs` and `node evals/codex/selftest.cjs` for offline checks. Neither proves runtime activation.
 
 ## Install or upgrade
 
-For a local checkout, preview the changes first:
+No global instructions are required. The local installers stop on a broken legacy rule reference to this checkout.
+Follow [migration](MIGRATION.md) to back up both runtimes. Claude Code can read the old checkout directly.
+Leave it intact. From a separate pinned checkout, preview and inspect one target, for example Codex:
 
 ```sh
-node scripts/install-plugin.cjs
-node scripts/install-plugin.cjs --apply
-node scripts/assert-installation-state.cjs
+node scripts/install-plugin.cjs --runtime=codex
+node scripts/install-plugin.cjs --runtime=codex --apply
 ```
 
-The installer targets both installed runtimes, registers this checkout and retires its legacy skill links.
-Claude Code can read directly from the checkout. Codex uses a versioned cache.
+Stop. In a fresh session verify the version, source and six entries. Check that the other runtime is unchanged.
+If verification fails or is incomplete, restore both and stop. Only after success repeat with `--runtime=claude` if installed.
+For a single runtime select only that target. Finally run `node scripts/assert-installation-state.cjs`.
 With Claude Code installed, also run `node scripts/contract-installation-state.mjs` to check its load path.
-The offline check alone does not confirm activation. Start new sessions after upgrading and verify all six entries. For a GitHub marketplace, add
+For a GitHub marketplace, add
 `hex1n/organon` and install `organon@organon` with the runtime's plugin manager.
 
 ## Compatibility

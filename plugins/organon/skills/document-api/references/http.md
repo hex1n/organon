@@ -25,7 +25,7 @@ Include a Position column in HTTP request tables: `path`, `query`, `header`, `co
 Read existing declarations only: method or class annotations, route guards,
 middleware, filters, interceptors, security configuration, and path-prefix
 rules. If auth cannot be established, mark it `unconfirmed` and name the missing
-source in the reply.
+source in the document.
 
 ## Requiredness
 

@@ -14,11 +14,12 @@ Prototype only if cheaper checks cannot falsify it.
 State the reversal condition before prototyping.
 
 Hand off the decisive scenario, observed result, decision and receipt.
-Separate confirmed structural choices and user corrections from open choices.
-Specify what the implementation must still prove.
+Separate confirmed choices and user corrections from open choices.
+For each material obligation, identify its condition, source revision, owner, required effects and forbidden effects.
+Distinguish approved requirements from current behavior. Flag conflicts and gaps that could change the plan.
 
-Identify observations that distinguish success from a plausible implementation error.
-Include interactions with retained rules and obligations across valid implementations.
+Link each obligation to a check that distinguishes a plausible error from valid alternatives.
+Include interactions with retained rules. Identify what remains unverified.
 Check required relationships, not incidental names or syntax.
 State necessary order constraints. Add a task breakdown only when requested.
 

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "edit",
+    "prompt": "把超时改成 3 秒",
+    "skill": "implement",
+    "legacy": "tekton"
+  },
+  {
+    "id": "choice",
+    "prompt": "这两个选哪个？",
+    "skill": "design",
+    "legacy": "arche"
+  },
+  {
+    "id": "cause",
+    "prompt": "为什么改了没生效？",
+    "skill": "investigate",
+    "legacy": "historia"
+  },
+  {
+    "id": "plan",
+    "prompt": "评审一下这个方案",
+    "skill": "review",
+    "legacy": "dokimasia"
+  },
+  {
+    "id": "api",
+    "prompt": "写一份接口文档",
+    "skill": "document-api",
+    "legacy": "horos"
+  },
+  {
+    "id": "sessions",
+    "prompt": "复盘这段已授权的会话材料",
+    "skill": "review-sessions",
+    "legacy": "kybernesis"
+  },
+  {
+    "id": "record",
+    "prompt": "记一下这个决定",
+    "skill": "design",
+    "legacy": "ichnos"
+  },
+  {
+    "id": "review",
+    "prompt": "看看这个改动，能不能合？",
+    "skill": "review",
+    "legacy": "euthyna"
+  },
+  {
+    "id": "negative",
+    "prompt": "把 hello 翻译成中文",
+    "skill": null,
+    "legacy": null
+  },
+  {
+    "id": "arithmetic",
+    "prompt": "17 加 25 等于多少？",
+    "skill": null,
+    "legacy": null
+  }
+]

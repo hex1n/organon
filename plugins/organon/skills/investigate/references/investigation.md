@@ -1,9 +1,13 @@
 # Investigation depth and output
 
 ## 1. Calibrate
-Define the decision boundary before investigating:
-- Understanding: explain how or why X works deeply enough to debug, build, or teach.
-- Decision: determine what is true so someone can choose an action.
+For impact questions, check the affected operation before treating a change as local.
+Use the highest applicable risk. If the boundary is unknown, investigate it first.
+
+- For a proven local mechanical change, verify the affected fact directly.
+- For a feature within one boundary, check the caller, success and refusal.
+- Across modules or shared data, trace indirect consumers, state changes and compatibility with existing data and callers.
+- For high-risk effects, also check invariants, failure paths, independent evidence and safe recovery.
 
 Choose depth by decision risk and evidence complexity, not answer length:
 | Signal | Depth | Output |
@@ -14,10 +18,11 @@ Choose depth by decision risk and evidence complexity, not answer length:
 
 For localized request-depth signals, use [research.md](research.md#localized-request-and-output-rules). Treat localized trigger phrases as routing evidence, not as fixed output text.
 
-Upgrade when contradictions, irreversible impact, or fragile external/current-state evidence would change the decision. Downgrade when one checked source settles the question. Current-state evidence is not automatically Deep.
+Upgrade for consequential conflicts or fragile evidence. One source can settle a fact without settling the risk of the operation.
 
 ## 2. Investigate
-For Deep work or multiple evidence lanes (code, history, logs, docs, official sources), start with a short chat plan. Send it before any subject tool call, even a quick look, file listing or git log. Name the key unknown, sources and what would change the conclusion. Follow the plan and revise it in chat if scope expands.
+For Deep work or multiple evidence lanes, send the opening plan before any subject tool call.
+Revise it in chat if scope expands.
 
 For Standard/Deep:
 1. Check relevant prior work. For codebase or mixed questions, read the smallest
@@ -62,7 +67,7 @@ Repeated supporting reads are a signal to choose a distinguishing check,
 not proof of closure. Before a new read, identify which uncertainty it could
 resolve.
 
-Recheck the requested deliverable: carry the evidence forward and continue the authorized task. An adopt/replace/upgrade decision belongs to a first-principles planning workflow. Complete it there without asking the user to repeat the request.
+For a conditional fix, report evidence first. Continue only after confirming the defect within the authorized scope. An adopt/replace/upgrade decision belongs to a first-principles planning workflow. Complete it there without asking the user to repeat the request.
 
 ## 3. Evidence Discipline
 - Evidence is verified for the claim when its source, version or snapshot, and relevant environment are established. Prior receipts may be reused after checking that their dependencies remain applicable. Reread or rerun changed and uncertain parts. Distinguish direct observations, inferences, and unverified claims.

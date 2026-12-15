@@ -1,3 +1,3 @@
 interface:
   display_name: "Document API"
-  short_description: "Write caller-ready HTTP and RPC contracts"
+  short_description: "Write standalone HTTP and RPC integration documents"

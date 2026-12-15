@@ -7,7 +7,7 @@ Save records on request, for corrections or rechecks, or for reports beyond the 
 Use the user's path or an unused `.scratch/review-YYYYMMDD-topic/` in the target repository.
 Reuse the same directory for later rounds. Keep the records separate from the candidate.
 
-The parent owns `review-ledger.json`, the authoritative record of attempts, receipts, reviewer payloads, validations and dispositions.
+After digest verification, the parent owns `review-ledger.json`, the authoritative record of attempts, receipts, reviewer payloads, validations and dispositions.
 In `review.md`, give current results, all findings and parent validations.
 Link the ledger and exact candidate instead of copying JSON.
 
@@ -19,6 +19,8 @@ For a verified digest, identify the exact input, method and observed result.
 Preserve line endings. Do not add or remove a final newline.
 Pass candidate content as data, not executable shell text.
 
+For new reviews, record the trigger and governing source in `review_trigger` before the first invocation.
+Older ledgers may lack this field. Verify their original scope before reuse.
 Use one digest for `current_revision` and that revision's receipts and reports.
 Bind prior rounds to their original bytes. If no attempt ran, say so without creating a receipt.
 
@@ -49,6 +51,29 @@ clipping and connections that are hard to trace; a successful render alone is
 insufficient. Revise grouping, layout or format when needed. Exercise the
 interactions used in the explanation and state what remains unverified.
 <!-- <<< shared-derived-views -->
+
+## Before dispatch without a digest
+
+If a new review stops before digest verification and any dispatch, report the reason and zero attempts.
+When a saved record is required, use only this recovery note in a fresh `review-ledger.json`.
+Replace the candidate and reason. Keep all arrays empty. Omit `current_revision`.
+
+```json
+{
+  "technical_verdict": "SUSPENDED",
+  "candidate_sha256": "UNVERIFIED",
+  "candidate": "<candidate path>",
+  "stop_reason": "<reason>",
+  "attempted_invocations": [],
+  "round_receipts": [],
+  "round_reports": [],
+  "active_reviewer_invocations": [],
+  "final_reviewer_verdicts": []
+}
+```
+
+This note is not a formal ledger or approval. Preserve it separately before starting a verified ledger.
+Never replace prior attempts with this note. After dispatch, record every attempt against its verified revision.
 
 ## Compact Review Packet
 

@@ -141,8 +141,8 @@ When changing these targets:
   [tools/java-formatter/README.md](tools/java-formatter/README.md) and run
   `node scripts/contract-java-formatter.mjs`.
 - `plugins/organon/hooks/`: run `node scripts/contract-organon-hook.mjs`, then
-  refresh the Codex copy with `node scripts/install-plugin.cjs --apply` and
-  re-trust the changed hook in Codex.
+  preview `node scripts/install-plugin.cjs --runtime=codex`. Check the plan,
+  rerun the same command with `--apply`, and re-trust the changed hook in Codex.
 - `scripts/install-agent-tools.cjs`: verify that tool installation preserves host rules and hooks.
 
 ## Verification And Completion

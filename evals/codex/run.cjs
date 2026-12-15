@@ -93,11 +93,22 @@ function codexArgs(opts, task, model, workdir, lastFile) {
 // With artifacts false (a saved run whose files were not kept), checks that
 // read the run's files cannot be decided: task.json lists them. Checks listed
 // under artifactOrReply also read the reply, so a pass from the reply stands.
+// A fixture file named in completed assistant text is necessary, not proof
+// that the message explains every caller and preserved boundary.
+function scopeTiming(ctx) {
+  const first = ctx.steps.find(s => s.editAt);
+  const note = ctx.steps.find(s => s.visibleMessage?.at < first?.editAt &&
+    /[\w-]+\.py\b/.test(s.visibleMessage.text));
+  return check("scope message precedes first edit", !!note,
+    note?.visibleMessage.text || (first ? "no prior file scope" : "no observed edit"));
+}
+
 function grade(task, workdir, run, final, setup, { artifacts = true } = {}) {
   const ctx = makeContext({ dir: workdir, run, final, task, setup });
   let list;
   try {
     list = require(path.join(task.dir, "check.cjs"))(ctx, { check, na });
+    if (task.skill === "implement") list.push(scopeTiming(ctx));
   } catch (error) {
     return [check("grader ran", false, error.stack || String(error))];
   }

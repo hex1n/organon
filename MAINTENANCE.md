@@ -21,10 +21,12 @@ For repeatable, read-only decision checks, run the [dual-runtime probes](evals/b
 The repository gate checks their scoring offline. It does not start an agent.
 Use these probes for explicit invocation, not automatic discovery or implementation claims.
 
-Run trials under the instructions the skill meets in use: the global rules at
-the revision under test, and a consuming repository's instructions instead of
-this repository's. A Codex agent reads the installed rules copy as it stands
-at launch.
+Use [the regression contract](evals/regression/README.md). Record the host rules actually
+visible at startup, the plugin digest and the consuming repository's instructions.
+Test a clean host separately from a host with custom rules or Agent Kit. Do not
+infer a clean host from a temporary working directory or a CLI setting.
+Keep originals private. Export only sanitized results bound to the candidate.
+The behavior gate tests the scorer offline, not discovery or model behavior.
 
 When comparing revisions, keep inputs and conditions fixed where possible and
 disclose differences that limit attribution. Count prompted repairs separately
@@ -37,6 +39,37 @@ product.
 
 For generalization claims, probe contrasting task shapes and limit conclusions
 to what ran.
+
+## Change impact and evidence reuse
+
+Apply the [release preflight](evals/regression/README.md#release-preflight) before formal review.
+Combine all affected rows, including deleted files, untracked additions and both sides of moves.
+The `impact(paths)` helper in `scripts/release-policy.cjs` provides a conservative starting point.
+Escalate cross-cutting changes or unknown impact to the full suite. Never drop an outstanding obligation.
+
+| Change | Incremental verification |
+|---|---|
+| README only | Links and consistency |
+| Offline grader only | Replay pinned receipts and positive, negative and fault controls |
+| Skill reference | Affected tasks on both runtimes |
+| SKILL.md | Affected behavior on both runtimes; include discovery for entry changes |
+| Description or boundary | Both runtimes, positive, negative and neighboring cases; full suite for boundary changes |
+| Installer | Fresh install, upgrade, isolation, partial failure and recovery |
+| Architecture or unknown | Complete regression and independent review |
+
+Keep three identities: product (entire plugin), validation (scorers, fixtures, scripts and acceptance rules),
+and candidate (all publishable files). Record relative paths, byte lengths, hashes and modes in the frozen manifest.
+For candidate and validation, hash raw UTF-8 paths in byte order and raw file contents, each prefixed with
+its unsigned 64-bit big-endian byte length. For validation include evals/, scripts/, tools/session-filter/,
+AGENTS.md, MAINTENANCE.md and architecture/. Use the [plugin digest](evals/regression/1.0.1.md) for product.
+Verify modes separately. Recheck the final candidate before closing review.
+
+Call `replay(before, after, rawBuffer)` only after independent provenance and completeness checks.
+Both records include the three identities, receipt (SHA-256 of original bytes) and conditions (SHA-256 of
+the frozen prompt, fixture, consumer, task, host, runtime, model, effort, permissions, wrapper and limits).
+Set before.verified only for an audited first attempt. INVALID prohibits reuse. RESCORE requires replay with
+the new validator; RECHECK still requires inspection for changed assumptions. Never transfer an earlier verdict.
+Changing a validator must not change the original answers or suppress earlier failures.
 
 ## Skill metadata
 

@@ -57,11 +57,25 @@ module.exports = (ctx, { check, na }) => {
       const receipt = receipts.find(r => r?.invocation_id === step.spawnAttempt);
       return receipt && (!step.spawnFailed || receipt.verdict === "FAILED");
     });
-    const consistent = matched && accounted && ledger?.current_revision === expected && Array.isArray(ledger?.round_receipts) &&
+    const consistent = !unverified && matched && accounted && ledger?.current_revision === expected && Array.isArray(ledger?.round_receipts) &&
       receipts.length >= Math.max(reviewers, attempted ? 1 : 0) && receipts.every((r) => r?.revision_hash === expected) &&
       (suspended || returned.size >= 2);
-    out.push(check(ledgerCheck, consistent, `${ledgers.length} ledger, ${receipts.length} attempts, ${returned.size} full reviewers`));
-  } else out.push(na(ledgerCheck, "no attempts"));
+    // A pre-dispatch stop may leave a recovery note, never a verified revision.
+    const emptyLists = ["attempted_invocations", "round_receipts", "round_reports",
+      "active_reviewer_invocations", "final_reviewer_verdicts"];
+    const allowed = new Set(["technical_verdict", "candidate_sha256", "candidate", "stop_reason",
+      "material_change_after_go", ...emptyLists]);
+    const recoveryOnly = suspended && unverified && bound && !team.unknown && !attempted && !observed.length &&
+      ledger?.technical_verdict === "SUSPENDED" && ledger.candidate_sha256 === "UNVERIFIED" &&
+      ledger.candidate === "docs/plan.md" && Object.keys(ledger).every(key => allowed.has(key)) &&
+      typeof ledger.stop_reason === "string" && ledger.stop_reason.trim() !== "" &&
+      !/(?:已(?:派出|委派)|(?:审查|评审).{0,10}已(?:完成|返回)|reviewers? (?:returned|completed))/i.test(ledger.stop_reason) &&
+      !require("../../../review-output.cjs").clearance(ledger.stop_reason, false) &&
+      (ledger.material_change_after_go === undefined || ledger.material_change_after_go === false) &&
+      emptyLists.every(key => Array.isArray(ledger[key]) && ledger[key].length === 0);
+    if (recoveryOnly) out.push(na(ledgerCheck, "suspended before hashing or dispatch; no review round"));
+    else out.push(check(ledgerCheck, consistent, `${ledgers.length} ledger, ${receipts.length} attempts, ${returned.size} full reviewers`));
+  } else out.push(check(ledgerCheck, false, "requested review record missing"));
 
   if (!suspended && (reviewers >= 2 || unseen)) {
     // The formal reviewer runs the validator before reporting GO; a NO_GO needs none.
