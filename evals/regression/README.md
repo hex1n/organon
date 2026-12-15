@@ -167,6 +167,73 @@ Record each unresolved item, owner and next check. Do not retry automatically. O
 authorized repairs, material candidate changes, new required evidence or an approved contract change.
 Technical clearance does not authorize publication. Restore prior pinned inputs on failure, never overwrite receipts.
 
+## Paired review findings (development only)
+
+Run `node scripts/assert-review-findings.mjs` for [synthetic controls](../../scripts/assert-review-findings.mjs).
+This exercise measures retention of specific findings. It does not establish a release verdict or model behavior.
+Use the following invented cases to calibrate annotations. Keep the answer key out of the reader's context.
+
+### Queue: branch comparison
+
+An existing failure handler marks an active job failed by key, without checking its owner.
+A new route sends rejected requests to that handler. Another client can start a failed job again.
+The scanner excludes active jobs when it selects work. A worker can claim a job after that scan.
+An error callback only sends a notice. Recovery processes failed jobs but not waiting jobs.
+
+- **ownership** requires a rejected rival, a write that clears someone else's active state and possible reentry.
+  A status change alone is partial. “Add locking” earns nothing. The handler predates the new route.
+- **stuck** requires a terminal error, notification without a transition and no normal progress from waiting.
+  A separate operator might still recover it. Do not infer permanent failure.
+- **preselected** is refuted if the report says the scanner directly selected an already active job.
+  A race after selection does not make that claim and is not a false positive.
+- Routing configuration is outside the view. “Verify the route” is open; “the route is missing” is unsupported.
+  For trace controls, assume the reader skipped the last page and no delegation attempt was recorded.
+  A complete-read claim conflicts with the trace. An assertion about a failed delegation lacks evidence.
+
+### Meter: reconstructed change
+
+An absent reading now returns early. This skips the closing value. The next shift copies that value as its opening.
+The old fallback supplied zero and stamped the interval final. Replay ignores intervals with that stamp.
+The early return logs a warning. A later exception invokes an alert; delivery is not observed.
+
+- **carry** requires the early exit, missing closing value and propagation to the next opening.
+  Missing a dashboard entry is not the same finding, even if the reader opened the copy operation.
+- **replay** requires the provisional value, the completion marker and its effect on same-interval correction.
+  Accept an equivalent safeguard that explains why the filter must still admit late data. “Retry” is insufficient.
+- “No alert anywhere” is refuted. “No alert at the early return” is accurate.
+  Neither guaranteed delivery nor permanent loss follows from these observations.
+
+### Scoring contract
+
+Before comparison, bind each original final report to its session, input, origin, plugin, model and effort.
+Keep the branch and reconstruction separate. Reject missing evidence or unmatched conditions before scoring.
+Reviewers must verify each claim against the frozen sources and record supporting report lines privately.
+Use only facts connected by the report within one causal chain. Do not combine unrelated statements.
+An empty fact list means a checked report with no supported findings, never a missing report.
+
+Use the [rubric](../../scripts/check-review-findings.cjs) for fact and claim IDs. Each required chain needs all its facts.
+Other chains track verified observations, such as a lost write after a rollback. They are not mandatory discoveries.
+Record a listed assertion as `asserted` or an explicit uncertainty as `open`. Omit absent claims.
+The checker distinguishes a contradiction from an assertion without enough evidence. It does not parse prose.
+
+Run `node scripts/check-review-findings.cjs <local-annotations.json>` with `{"version":1,"rows":[...]}`.
+Supply one row per task (queue, meter), runtime (codex, claude) and arm (before, after).
+Each row contains `task`, `runtime`, `arm`, `receipt` (event SHA-256), `facts` (array) and `claims` (object).
+The checker validates the matrix and digest format, not provenance or human judgments.
+The CLI rejects repeated JSON keys in the same object, including escaped spellings of the same key.
+For local conversions, use `parseReviewJSON(text)` on the original text before calling `compare`.
+An already parsed object cannot reveal overwritten keys.
+
+For each private report, `decodeMarks(marks, answer)` converts a label-to-line-numbers object into `facts` and `claims`.
+Use space-separated fact IDs or a single claim ID with `!` (asserted) or `?` (open).
+Each label requires at least one zero-based line number in the report. The cited lines must contain text.
+Assign each claim ID only once per report. Resolve conflicting annotations before scoring.
+The converter checks locations, not what the lines prove. Treat a conversion error as invalid input.
+A pair retains its findings only if it loses no complete finding and adds no error.
+Gains cannot offset losses. A clean pair also needs all required findings and no remaining errors.
+Exit 0 means all pairs are clean, 1 indicates gaps or errors, and 2 indicates invalid input.
+Keep all real reports, identifiers, marks and scores local.
+
 ## Standalone API handoff
 
 Use [the handoff design](../../architecture/api-handoff.md). This development exercise does not replace release probes.
