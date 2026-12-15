@@ -91,6 +91,8 @@ function scanPlugin(root, home = os.homedir(), claudeRuntime) {
   if (codex) {
     const base = { ...empty, skill: PLUGIN, runtime: ".codex" };
     if (codex.unknown) results.push({ ...base, installed:false, drift:["unrecognized Codex plugin configuration"] });
+    else if (!codex.registered && codex.market === "organon-pinned")
+      results.push({ ...base, installed:false, drift:["pinned marketplace without a registered plugin"] });
     else if (!codex.registered) results.push({ ...base, installed: false });
     else {
       const drift = [...codex.drift];
@@ -127,7 +129,7 @@ function main(argv) {
     else for (const row of entries) console.log(row.runtime, row.verification, row.status,
       row.version ?? "-", row.revision ?? "-", row.plugin ?? "-", "enabled:", row.enabled ?? "unknown", row.reason ?? "");
     process.exitCode = entries.length && entries.every(row =>
-      ["RELEASE","DEVELOPMENT"].includes(row.status)) ? 0 : 1;
+      ["RELEASE","DEVELOPMENT","SNAPSHOT"].includes(row.status)) ? 0 : 1;
     return;
   }
   const results = scanPlugin(root, home, claudeRuntime);

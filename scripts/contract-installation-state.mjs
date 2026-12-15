@@ -558,11 +558,27 @@ async function selfTest() {
     }
   });
 
-  test("identity distinguishes the source revision, effective bytes and runtime evidence", async () => {
-    const { identities, identify } = await import("./installation-identity.cjs");
-    const f = fixture();
-    const {cache,config} = registerCodex(f);
-    assert.equal(identify(f.root).status,"UNKNOWN");
+  test("behavior preflight refuses stale bytes or a different home before invoking any client", () => {
+    const f = fixture("no-directory");
+    const { config } = registerCodex(f);
+    fs.writeFileSync(config, fs.readFileSync(config,"utf8").replace(f.root, path.resolve(ROOT)));
+    const runner = path.join(ROOT,"evals/behavior/run.cjs");
+    const preload = path.join(f.home,"offline.cjs");
+    fs.writeFileSync(preload, `
+      require("node:os").homedir = () => ${JSON.stringify(f.home)};
+      const cp = require("node:child_process");
+      cp.spawn = cp.spawnSync = () => process.exit(99);
+    `);
+    for (const [dir, reason] of [[path.join(f.home,".codex"), /source and cache/], [f.root,/Codex home/]]) {
+      const result = spawnSync(process.execPath,["--require",preload,runner,"--live"],{
+        cwd:f.home, encoding:"utf8", env:{ ...process.env, CODEX_HOME:dir, PATH:f.bin }, timeout:15000
+      });
+      assert.equal(result.status,2,result.stderr);
+      assert.match(result.stderr,reason);
+    }
+  });
+
+  function commitFixture(f) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
     env.GIT_CONFIG_NOSYSTEM = "1";
     env.GIT_CONFIG_GLOBAL = process.platform === "win32" ? "NUL" : "/dev/null";
@@ -579,6 +595,92 @@ async function selfTest() {
     const revision = git("-c","user.name=fixture","-c","user.email=fixture@example.invalid",
       "commit-tree",tree,"-m","fixture");
     git("update-ref","HEAD",revision);
+    return revision;
+  }
+
+  test("Codex pins bind a Git revision to an independent marketplace and verified cache", async () => {
+    const { identify, identities } = await import("./installation-identity.cjs");
+    const { planActions } = await import("./install-plugin.cjs");
+    const f = fixture("no-directory");
+    const revision = commitFixture(f);
+    const token = revision + "-" + identify(f.root).plugin;
+    const dir = path.join(f.home, ".codex");
+    const target = path.join(dir, "organon-pins", token);
+    const cache = path.join(dir, "plugins/cache/organon-pinned/organon/0.7.8");
+    const config = path.join(dir, "config.toml");
+    fs.mkdirSync(dir);
+    const { pin } = await import("./codex-pin.cjs");
+    const calls = [];
+    const trust = '[hooks.state."organon@organon:plugin.json#hooks[0]:stop:0:0"]\ntrusted_hash = "fixture"\n';
+    const cli = ({runtime,args}) => {
+      assert.equal(runtime, "codex");
+      calls.push(args);
+      if (calls.length === 1) {
+        assert.deepEqual(args, ["plugin","marketplace","add",target]);
+        fs.appendFileSync(config, "[marketplaces.organon-pinned]\nsource_type = 'local'\nsource = '" + target + "'\n");
+        throw Error("interrupted after registration");
+      } else {
+        assert.deepEqual(args, ["plugin","add","organon@organon-pinned"]);
+        fs.appendFileSync(config, '[plugins."organon@organon-pinned"]\nenabled = true\n');
+        fs.cpSync(path.join(target,"plugins/organon"),cache,{recursive:true});
+      }
+    };
+    const apply = () => pin(f.home,f.root,token,true,cli);
+    pin(f.home,f.root,undefined,false,cli);
+    assert.deepEqual(fs.readdirSync(dir),[]);
+    assert.throws(() => pin(f.home,f.root,"wrong",true,cli),/confirm/);
+    fs.writeFileSync(config,'[plugins."organon@organon"]\nenabled = true\n');
+    assert.throws(apply,/organon@organon\b/);
+    assert.deepEqual(calls,[]);
+    fs.writeFileSync(config,trust);
+    assert.throws(apply,/interrupted after registration/);
+    assert.equal(identities(f.home)[0].status,"UNKNOWN");
+    assert.equal(fs.existsSync(cache),false);
+    apply();
+    apply();
+    assert.equal(calls.length,2);
+    const registered = fs.readFileSync(config,"utf8");
+    assert(registered.startsWith(trust));
+    for (const conflict of [registered.replace("enabled = true","enabled = false"),
+      registered + '[plugins."organon@organon"]\nenabled = true\n',
+      registered.replace(target, f.root)]) {
+      fs.writeFileSync(config,conflict);
+      assert.throws(apply,/disabled|ambiguous|Different pin/);
+      assert.equal(fs.readFileSync(config,"utf8"),conflict);
+    }
+    fs.writeFileSync(config,registered);
+    assert.equal(identities(f.home)[0].loadedPlugin,identify(f.root).plugin);
+    assert.equal(f.run(false).status,0);
+    assert.throws(()=>planActions(f.home,f.root,"codex"),/pin/);
+    const before = snapshot(target);
+    fs.writeFileSync(path.join(f.source,"skill.md"),"branch change");
+    assert.throws(apply,/source/);
+    assert.deepEqual(snapshot(target),before);
+    assert.equal(identities(f.home)[0].status,"SNAPSHOT");
+    const renamed = target.replace(revision,"1".repeat(40));
+    fs.renameSync(target,renamed);
+    fs.writeFileSync(config,registered.replace(target,renamed));
+    assert.equal(identities(f.home)[0].status,"DRIFT");
+    fs.renameSync(renamed,target);
+    fs.writeFileSync(config,registered);
+    assert.equal(f.run(false).status,1);
+    fs.writeFileSync(path.join(f.source,"skill.md"),"current\n");
+    fs.writeFileSync(path.join(cache,"skill.md"),"same version, other bytes");
+    assert.equal(identities(f.home)[0].status,"DRIFT");
+    fs.writeFileSync(path.join(cache,"skill.md"),"current\n");
+    fs.writeFileSync(path.join(target,".agents/plugins/marketplace.json"),"{}");
+    assert.throws(apply,/snapshot/);
+    assert.equal(identities(f.home)[0].status,"DRIFT");
+    assert.equal(f.run(false).status,1);
+    assert.equal(calls.length,2);
+  });
+
+  test("identity distinguishes the source revision, effective bytes and runtime evidence", async () => {
+    const { identities, identify } = await import("./installation-identity.cjs");
+    const f = fixture();
+    const {cache,config} = registerCodex(f);
+    assert.equal(identify(f.root).status,"UNKNOWN");
+    const revision = commitFixture(f);
     const [codex,claude] = identities(f.home, {plugins:f.report});
     assert.equal(codex.status,"DEVELOPMENT");
     assert.equal(codex.revision,revision);

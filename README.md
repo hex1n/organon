@@ -40,19 +40,20 @@ Follow [migration](MIGRATION.md) to back up both runtimes. Claude Code can read 
 Leave it intact. Preview old links with `node scripts/install-plugin.cjs --unlink-legacy`.
 Use the [separate cleanup and recovery steps](MIGRATION.md) before upgrading.
 Check registered bytes with `node scripts/assert-installation-state.cjs --identity`. A version alone does not identify a release.
-From a separate pinned checkout, preview and inspect one target, for example Codex:
+If you open Organon checkouts in Codex, see “Isolated Codex installation” in the [migration guide](MIGRATION.md).
+The original GitHub and development identity can refresh from another checkout during plugin discovery.
+From this installer, preview a separate, verified source. Apply only after checking the token:
 
 ```sh
-node scripts/install-plugin.cjs --runtime=codex
-node scripts/install-plugin.cjs --runtime=codex --apply
+node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout
+node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout --apply --confirm=TOKEN
 ```
 
 Stop. In a fresh session verify the version, source and six entries. Check that the other runtime is unchanged.
-If verification fails or is incomplete, restore both and stop. Only after success repeat with `--runtime=claude` if installed.
+If verification fails or is incomplete, restore both and stop. Only then upgrade Claude Code from the selected checkout with `--runtime=claude` and no pin options.
 For a single runtime select only that target. Finally run `node scripts/assert-installation-state.cjs`.
 With Claude Code installed, also run `node scripts/contract-installation-state.mjs` to check its load path.
-For a GitHub marketplace, add
-`hex1n/organon` and install `organon@organon` with the runtime's plugin manager.
+The GitHub marketplace `hex1n/organon` still provides `organon@organon`. Do not enable both identities in Codex.
 
 ## Compatibility
 
