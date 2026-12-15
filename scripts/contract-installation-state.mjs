@@ -107,7 +107,7 @@ async function selfTest() {
     const before = fs.readFileSync(config);
     const scripts = path.join(f.root, "scripts");
     fs.mkdirSync(scripts);
-    for (const name of ["install-plugin.cjs", "plugin-cache.cjs", "host-rules.cjs"]) {
+    for (const name of ["install-plugin.cjs", "plugin-cache.cjs", "host-rules.cjs", "install-links.cjs"]) {
       fs.copyFileSync(path.join(ROOT, "scripts", name), path.join(scripts, name));
     }
     const preload = path.join(scripts, "contract-preload.cjs");
@@ -123,6 +123,14 @@ async function selfTest() {
         processes[method] = (file) => {
           fs.writeFileSync(${JSON.stringify(externalAttempt)}, String(file));
           throw new Error("unexpected external runtime: " + file);
+        };
+      }
+      if (process.env.ORGANON_CONTRACT_FAIL_ACTIVATION === "link") {
+        const rename = fs.renameSync;
+        let calls = 0;
+        fs.renameSync = (from, to) => {
+          if (++calls === 2) throw Error("blocked second link");
+          rename(from, to);
         };
       }
       if (process.env.ORGANON_CONTRACT_FAIL_ACTIVATION === "1") {
@@ -144,7 +152,7 @@ async function selfTest() {
     function run(args = [], failActivation = false) {
       const result = spawnSync(process.execPath, ["--require", preload, path.join(scripts, "install-plugin.cjs"), ...args], {
         cwd: f.root, encoding: "utf8", windowsHide: true, timeout: 15000,
-        env: { ...process.env, ORGANON_CONTRACT_FAIL_ACTIVATION: failActivation ? "1" : "0" },
+        env: { ...process.env, ORGANON_CONTRACT_FAIL_ACTIVATION: failActivation === "link" ? "link" : failActivation ? "1" : "0" },
       });
       assert.ifError(result.error);
       assert.equal(fs.existsSync(externalAttempt), false, "same-version refresh must avoid the runtime CLI");
@@ -330,6 +338,7 @@ async function selfTest() {
 
   test("both installer entry points preview without modifying the isolated home", () => {
     const f = fixture();
+    fs.writeFileSync(path.join(f.home,".claude/settings.json"),JSON.stringify({enabledPlugins:{"organon@organon":true}}));
     const registry = ["known_marketplaces.json", "installed_plugins.json"].map((file) => path.join(f.home, ".claude/plugins", file));
     const before = registry.map((file) => fs.readFileSync(file));
     for (const name of ["install-plugin.cjs", "install-agent-tools.cjs"]) {
@@ -410,6 +419,184 @@ async function selfTest() {
     assert.match(applied.stdout, /DO refresh Codex cache/);
     assert.deepEqual(fs.readdirSync(other), []);
     assert.deepEqual(snapshot(f.cache), snapshot(f.source));
+  });
+
+  test("legacy cleanup previews, confirms, recovers and leaves scoped upgrades independent", () => {
+    const f = codexRefreshFixture();
+    const type = process.platform === "win32" ? "junction" : "dir";
+    const link = (host, name, target) => {
+      const file = path.join(f.home, host, "skills", name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.symlinkSync(target, file, type);
+      return file;
+    };
+    const target = path.join(f.source, "skills/review");
+    fs.mkdirSync(target, { recursive: true });
+    const one = link(".codex", "review", target);
+    const two = link(".claude", "review", target);
+    const keep = [link(".other", "review", target), link(".claude", "personal", target),
+      link(".codex", "design", f.root)];
+    const cache = snapshot(f.cache);
+    const cmd = ["--unlink-legacy"];
+    for (const args of [["--apply"], ["--runtime=claude","--apply"], [...cmd,"--runtime=codex"], [...cmd,"--apply"]]) {
+      const bad = f.run(args);
+      assert.equal(bad.status, 1);
+      assert.match(bad.stderr, /--unlink-legacy/);
+      assert.doesNotMatch(bad.stderr, /\n +at /);
+    }
+    const preview = f.run(cmd);
+    assert.equal(preview.status, 0, preview.stderr);
+    const token = preview.stdout.match(/--confirm=[a-f0-9]{64}/)[0];
+    const apply = [...cmd, "--apply", token];
+    assert.equal(fs.realpathSync(one), fs.realpathSync(target));
+    fs.unlinkSync(two);
+    assert.equal(f.run(apply).status, 1);
+    assert.equal(fs.realpathSync(one), fs.realpathSync(target));
+    link(".claude", "review", target);
+    apply[2] = f.run(cmd).stdout.match(/--confirm=[a-f0-9]{64}/)[0];
+    const failed = f.run(apply, "link");
+    assert.equal(failed.status, 1);
+    assert.match(failed.stderr, /blocked second link/);
+    for (const file of [one,two]) assert.equal(fs.realpathSync(file), fs.realpathSync(target));
+    apply[2] = f.run(cmd).stdout.match(/--confirm=[a-f0-9]{64}/)[0];
+    const result = f.run(apply);
+    assert.equal(result.status, 0, result.stderr);
+    const restore = result.stdout.match(/--restore-legacy=[\w-]+/)[0];
+    for (const file of [one,two]) assert.equal(fs.lstatSync(file,{throwIfNoEntry:false}), undefined);
+    assert.equal(f.run([...cmd,"--apply"]).status, 0);
+    assert.deepEqual(snapshot(f.cache), cache);
+    fs.mkdirSync(two);
+    assert.equal(f.run([restore, "--apply"]).status, 1);
+    assert(!fs.existsSync(one));
+    fs.rmdirSync(two);
+    for (const args of [[restore], [restore,"--apply"], [restore,"--apply"]]) assert.equal(f.run(args).status, 0);
+    for (const file of [one,two]) assert.equal(fs.realpathSync(file), fs.realpathSync(target));
+    apply[2] = f.run(cmd).stdout.match(/--confirm=[a-f0-9]{64}/)[0];
+    assert.equal(f.run(apply).status, 0);
+    assert.equal(f.run(["--runtime=codex","--apply"]).status, 0);
+    assert.deepEqual(snapshot(f.cache), snapshot(f.source));
+    for (const file of keep) assert(fs.lstatSync(file).isSymbolicLink());
+  });
+
+  test("prior checkouts, aliases, disabled hosts and foreign links keep their ownership", () => {
+    const f = codexRefreshFixture();
+    const prior = path.join(path.dirname(f.root), "prior");
+    const old = path.join(prior, "plugins/organon");
+    fs.cpSync(f.source, old, {recursive:true});
+    fs.mkdirSync(path.join(old,"skills/tekton"), {recursive:true});
+    const shared = path.join(f.home,".agents/skills");
+    const type = process.platform === "win32" ? "junction" : "dir";
+    fs.mkdirSync(shared,{recursive:true});
+    fs.mkdirSync(path.join(f.home,".claude/plugins"),{recursive:true});
+    fs.symlinkSync(shared,path.join(f.home,".claude/skills"),type);
+    const link = path.join(shared, "tekton");
+    const source = path.join(old, "skills/tekton");
+    const raw = process.platform === "win32" ? source : path.relative(shared,source);
+    fs.symlinkSync(raw,link,type);
+    assert.match(f.run(["--unlink-legacy"]).stdout,/No matching/);
+    assert.equal(f.run(["--unlink-legacy","--legacy-root=" + f.home]).status,1);
+    const cmd = ["--unlink-legacy","--legacy-root=" + prior];
+    assert.equal(f.run(cmd).stdout.split(" -> ").length,2);
+    fs.writeFileSync(path.join(f.home,".claude/plugins/known_marketplaces.json"),
+      JSON.stringify({organon:{source:{source:"directory",path:prior}}}));
+    const refusal = f.run(["--runtime=codex","--apply"]);
+    assert.equal(refusal.status,1);
+    assert.match(refusal.stderr,/tekton/);
+    const token = f.run(["--unlink-legacy"]).stdout.match(/--confirm=[a-f0-9]{64}/)[0];
+    const applied = f.run(["--unlink-legacy","--apply",token]);
+    assert.equal(applied.status,0,applied.stderr);
+    assert.equal(fs.lstatSync(link,{throwIfNoEntry:false}),undefined);
+    fs.writeFileSync(path.join(f.home,".claude/settings.json"),JSON.stringify({enabledPlugins:{"organon@organon":false}}));
+    assert.match(f.run(["--runtime=claude","--apply"]).stderr,/disabled/);
+    const restore = applied.stdout.match(/--restore-legacy=[\w-]+/)[0];
+    assert.equal(f.run([restore,"--apply"]).status,0);
+    assert.equal(fs.realpathSync(link),fs.realpathSync(source));
+    if (process.platform !== "win32") assert.equal(fs.readlinkSync(link),raw);
+    const foreign = path.join(path.dirname(prior),"foreign/skills");
+    fs.mkdirSync(foreign,{recursive:true});
+    fs.symlinkSync(foreign,path.join(f.home,".codex/skills"),type);
+    fs.symlinkSync(source,path.join(foreign,"tekton"),type);
+    assert.equal(f.run(cmd).stdout.split(" -> ").length,2);
+  });
+
+  test("explicit pre-plugin checkouts work without a modern marketplace", () => {
+    const f = codexRefreshFixture();
+    const root = path.join(path.dirname(f.root),"pre-plugin");
+    fs.mkdirSync(path.join(root,".claude-plugin"),{recursive:true});
+    fs.writeFileSync(path.join(root,".claude-plugin/plugin.json"), JSON.stringify({name:"asdf-skills",version:"0.0.0-eval"}));
+    fs.mkdirSync(path.join(root,"scripts"));
+    fs.writeFileSync(path.join(root,"scripts/install-skills.cjs"),"");
+    const dir = path.join(f.home,".agents/skills");
+    fs.mkdirSync(dir,{recursive:true});
+    for (const name of ["peira","scholion"]) {
+      const source = path.join(root,"skills",name);
+      fs.mkdirSync(source,{recursive:true});
+      fs.symlinkSync(source,path.join(dir,name),process.platform === "win32" ? "junction" : "dir");
+    }
+    const args = ["--unlink-legacy","--legacy-root=" + root];
+    const preview = f.run(args);
+    assert.equal(preview.status,0,preview.stderr);
+    assert.equal(preview.stdout.split(" -> ").length,3);
+    const token = preview.stdout.match(/--confirm=[a-f0-9]{64}/)[0];
+    assert.equal(f.run([...args,"--apply",token]).status,0);
+    assert.deepEqual(fs.readdirSync(dir),[]);
+  });
+
+  test("disabled registrations survive table comments and quoted keys", async () => {
+    const { planActions, codexRegistration } = await import("./install-plugin.cjs");
+    const f = fixture();
+    const {config} = registerCodex(f);
+    fs.writeFileSync(config,'[plugins]\n"organon@organon" = { enabled = false }\n');
+    assert.throws(() => planActions(f.home,f.root,"codex"), /unknown/);
+    assert.throws(() => planActions(f.home,path.dirname(f.root),"claude"), /unknown/);
+    for (const header of ['[plugins."organon@organon"] # keep', "  [ plugins . 'organon@organon' ]"]) {
+      fs.writeFileSync(config, header + "\n enabled = false # disabled\n[next]\nenabled = true\n");
+      assert.equal(codexRegistration(f.home).enabled,false);
+      assert.throws(() => planActions(f.home,f.root,"codex"), /disabled/);
+      fs.writeFileSync(config, header + "\n[next]\nenabled = true\n");
+      assert.throws(() => planActions(f.home,f.root,"codex"), /unknown/);
+    }
+  });
+
+  test("identity distinguishes the source revision, effective bytes and runtime evidence", async () => {
+    const { identities, identify } = await import("./installation-identity.cjs");
+    const f = fixture();
+    const {cache,config} = registerCodex(f);
+    assert.equal(identify(f.root).status,"UNKNOWN");
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
+    env.GIT_CONFIG_NOSYSTEM = "1";
+    env.GIT_CONFIG_GLOBAL = process.platform === "win32" ? "NUL" : "/dev/null";
+    const git = (...args) => {
+      const result = spawnSync("git",["-C",f.root,"-c","core.hooksPath=.no-hooks",...args],{encoding:"utf8",env});
+      assert.equal(result.status,0,result.stderr);
+      return result.stdout.trim();
+    };
+    git("init","--quiet","--template=","--object-format=sha1");
+    assert.equal(fs.realpathSync(git("rev-parse","--absolute-git-dir")),fs.realpathSync(path.join(f.root,".git")));
+    git("-c","core.autocrlf=false","add","plugins");
+    // Construct a private fixture revision without running hooks or committing project changes.
+    const tree = git("write-tree");
+    const revision = git("-c","user.name=fixture","-c","user.email=fixture@example.invalid",
+      "commit-tree",tree,"-m","fixture");
+    git("update-ref","HEAD",revision);
+    const [codex,claude] = identities(f.home, {plugins:f.report});
+    assert.equal(codex.status,"DEVELOPMENT");
+    assert.equal(codex.revision,revision);
+    assert.equal(claude.status,"DEVELOPMENT");
+    assert.equal(claude.loadedVersion,"0.7.8");
+    assert.equal(claude.loadedPlugin,codex.loadedPlugin);
+    assert.equal(identities(f.home)[1].verification,"registration");
+    assert.equal(identities(f.home,{plugins:[]})[1].status,"UNKNOWN");
+    assert.equal(identities(f.home,{plugins:[{...f.report[0],folderVersion:"0.1.0"}]})[1].status,"DRIFT");
+    fs.writeFileSync(path.join(cache,"skill.md"),"different\n");
+    assert.equal(identities(f.home)[0].status,"DRIFT");
+    fs.writeFileSync(config,fs.readFileSync(config,"utf8").replace("enabled = true","enabled = false"));
+    assert.equal(identities(f.home)[0].enabled,false);
+    const { planActions } = await import("./install-plugin.cjs");
+    assert.throws(() => planActions(f.home,f.root,"codex"),/disabled/);
+    fs.writeFileSync(path.join(f.source,"skill.md"),"different\n");
+    assert.equal(identify(f.root).status,"DRIFT");
+    assert.equal(identities(f.home)[0].status,"DRIFT");
   });
 
   test("the installer previews and applies a same-version Codex cache refresh directly", () => {

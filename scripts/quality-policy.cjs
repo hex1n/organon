@@ -2,7 +2,8 @@
 
 // Compare independently audited first attempts. The caller owns the external plan pin.
 const assert = require("node:assert/strict");
-const { baseline, runtimes } = require("../evals/regression/check.cjs");
+const { profile } = require("./baselines.cjs");
+const { runtimes } = require("../evals/regression/check.cjs");
 
 const key = s => typeof s === "string" && /^[a-zA-Z][a-zA-Z0-9_-]*$/.test(s);
 const record = x => x && Object.getPrototypeOf(x) === Object.prototype;
@@ -17,10 +18,13 @@ function delta(current, prior) {
   return current === "PASS" ? "GAIN" : "LOSS";
 }
 
-function compareQuality(plan, trials, digest) {
-  fields(plan, ["product", "validation", "candidate", "mode", "cases"]);
+function compareQuality(plan, trials, digest, replay) {
+  if (replay !== undefined && replay !== "v1.0.0") throw Error("Unknown replay profile");
+  const { tag, shipping } = profile(replay);
+  fields(plan, ["product", "validation", "candidate", "mode", "cases", ...(replay ? [] : ["baseline"])]);
+  if (!replay) assert.equal(plan.baseline, tag);
   assert(Array.isArray(plan.cases) && plan.cases.length && Array.isArray(trials));
-  const sources = { A:"bare", B:baseline, C:plan.product };
+  const sources = { A:"bare", B:shipping.revision, C:plan.product };
   const pairs = new Map();
   for (const task of plan.cases) {
     fields(task, ["id", "conditions", "obligations"]);

@@ -57,13 +57,47 @@ It does not inspect nested imports, prove activation, or run on a Git pull or ma
   elsewhere is not proof of ownership. Plugin checks can pass with these warnings.
   Neither installer writes rules or follows imports to read their contents.
 
+### Legacy skill links
+
+Take the backups below first. Pause writers. Ordinary upgrades never remove links.
+Run these commands from the new checkout. Replace placeholders with the values from the preview.
+
+```sh
+node scripts/install-plugin.cjs --unlink-legacy
+node scripts/install-plugin.cjs --unlink-legacy --apply --confirm=<digest>
+```
+
+Check each path and stored target. The preview covers this checkout and recognized registered Organon checkouts.
+For an unregistered prior checkout, add `--legacy-root=/absolute/path` to both commands.
+For the pre-plugin layout, explicitly supply the old checkout containing the asdf-skills manifest and original installer.
+Only known, same-name links under .agents, .claude and .codex qualify. Shared directories count once.
+Check aliases, missing checkouts, external skill directories and personal overrides manually.
+Do not proceed with unresolved links. Uninstalled hosts temporarily lose these skills.
+A changed plan needs a fresh preview. No matching links means no changes.
+
+Cleanup moves the links themselves into a private home directory. Save the printed backup ID.
+It does not change registrations or caches. If a move fails, check the reported rollback status and backup.
+After restoring the prior runtime state, preview `node scripts/install-plugin.cjs --restore-legacy=<id>`.
+Inspect every target, then repeat with `--apply`. Keep the backup until verification succeeds.
+Restore never overwrites a conflicting entry. Fix the conflict before retrying.
+
+### Installation identity
+
+Run `node scripts/assert-installation-state.cjs --identity --json` to inspect registered sources independently of this checkout.
+The source revision, manifest version and plugin SHA-256 must match the [release registry](scripts/baselines.cjs) for RELEASE.
+DEVELOPMENT identifies matching Git content outside that registry. DRIFT means inconsistent evidence.
+UNKNOWN means insufficient evidence, including an ambiguous cache. Stop on DRIFT or UNKNOWN.
+Inspect the enabled flag separately. A missing flag does not prove activation.
+Codex checks cache bytes. Claude registration alone cannot prove loading: add `--runtime` to inspect its CLI report.
+Identity does not replace the strict checkout check or fresh-session verification.
+
 ### Release evidence
 
-The baseline release is 00db8d6. Historical P2/P3 harnesses belong to 4871e9d.
+The historical reference is 00db8d6. See [versioned baselines](evals/regression/README.md) for the shipping arm. Historical P2/P3 harnesses belong to 4871e9d.
 Inventory active jobs, configuration and external callers before switching.
 Unknown ownership, mixed roots or unverified activation blocks switching.
 Keep the registered checkout intact. Back up both registrations, caches, records and enabled states.
-Use a separate pinned checkout. Resolve legacy links in both checkouts separately before switching.
+Use a separate pinned checkout. Resolve legacy skill links as described above before switching.
 Stop if the runtimes cannot be switched independently or if a disabled plugin would be enabled.
 
 1. Preview `node scripts/install-plugin.cjs --runtime=codex` and inspect the plan. Repeat with `--apply` for this target only.
