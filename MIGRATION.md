@@ -91,6 +91,33 @@ Inspect the enabled flag separately. A missing flag does not prove activation.
 Codex checks cache bytes. Claude registration alone cannot prove loading: add `--runtime` to inspect its CLI report.
 Identity does not replace the strict checkout check or fresh-session verification.
 
+### Isolated Codex installation
+
+Codex can discover a checkout's local marketplace during `plugin/list`.
+With the same plugin and marketplace names, a different version can replace the installed cache.
+Changing branches or pulling does not itself refresh that cache. A later scan can.
+The original installer without `--pin-source` and GitHub installs use `organon@organon`.
+Keep these in a separate development environment if you also use a pinned installation.
+
+1. Back up the existing installation as described below. Use the default Codex home.
+   Run `node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout`.
+   Verify the Git revision and SHA-256 against the intended source. The installer reads only committed plugin bytes.
+2. If the old ID remains registered, stop. With separate authorization, remove only that plugin via
+   `codex plugin remove organon@organon`. Never enable a disabled installation during migration.
+   To replace a different pin, first back it up, then remove `organon@organon-pinned` and its
+   `organon-pinned` marketplace with the client. Keep the previous snapshot for recovery.
+   The installer never removes either registration automatically. Repeat the preview.
+3. Repeat the successful preview with `--apply --confirm=TOKEN` using its exact token.
+   It copies the verified plugin under `~/.codex/organon-pins/REVISION-SHA256`.
+   Only this snapshot advertises `organon@organon-pinned`. The skill names stay unchanged.
+   Do not edit it. A changed snapshot blocks reuse. Interrupted registration can resume with the same verified inputs.
+4. Check `node scripts/assert-installation-state.cjs --identity --json` and the fresh session.
+   Verify one enabled Codex ID, six skills, the intended digest and the hook state. Trust does not transfer between IDs.
+   A non-release pin reports SNAPSHOT: its receipt matches its directory and bytes.
+   Git was checked at creation, not reauthenticated from the snapshot. A local receipt is not a signature.
+   For the strict comparison pass `--root=/absolute/path/to/checkout` to the installation check.
+   On failure, stop and restore the previous installation. Never use the old installer to repair a pin.
+
 ### Release evidence
 
 The historical reference is 00db8d6. See [versioned baselines](evals/regression/README.md) for the shipping arm. Historical P2/P3 harnesses belong to 4871e9d.
@@ -100,10 +127,10 @@ Keep the registered checkout intact. Back up both registrations, caches, records
 Use a separate pinned checkout. Resolve legacy skill links as described above before switching.
 Stop if the runtimes cannot be switched independently or if a disabled plugin would be enabled.
 
-1. Preview `node scripts/install-plugin.cjs --runtime=codex` and inspect the plan. Repeat with `--apply` for this target only.
+1. Follow “Isolated Codex installation” above for this target only.
 2. Stop. Verify the registered source and version, cache bytes, enabled state and six entries in a fresh session.
    Confirm that the other runtime still matches its backup. CLI success alone is insufficient.
-3. Only after verification repeat with `--runtime=claude`. Check the actual loaded folder, not just the recorded version.
+3. Only after verification use `--runtime=claude` without pin options. Check the actual loaded folder, not just the recorded version.
    Skip absent runtimes. Run combined checks only after both have switched.
 4. On any failure or uncertainty stop and restore both registrations, caches, records and enabled states from backup.
    Verify the prior sources and entries in new sessions. Record recovery time and unresolved effects.

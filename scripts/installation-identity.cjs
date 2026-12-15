@@ -61,10 +61,12 @@ function identities(home, report) {
   const rows = [];
   const codex = codexRegistration(home);
   if (codex.unknown || codex.registered || codex.registeredPath) {
-    const row = { runtime: "codex", verification: "cache", enabled: codex.enabled, ...identify(codex.registeredPath) };
-    const base = path.join(home, ".codex/plugins/cache/organon/organon");
-    if (!codex.registered || !["RELEASE","DEVELOPMENT"].includes(row.status)) {
-      if (!codex.registered) Object.assign(row, { status:"UNKNOWN", reason:codex.unknown ? "unrecognized configuration" : "plugin not registered" });
+    const source = codex.unknown ? {status:"UNKNOWN"} : codex.market === "organon-pinned"
+      ? require("./codex-pin.cjs").snapshot(home, codex.registeredPath) : identify(codex.registeredPath);
+    const row = { runtime: "codex", market:codex.market, verification: "cache", enabled: codex.enabled, ...source };
+    const base = path.join(home, ".codex/plugins/cache", codex.market ?? "organon", "organon");
+    if (codex.unknown || !codex.registered || !["RELEASE","DEVELOPMENT","SNAPSHOT"].includes(row.status)) {
+      if (codex.unknown || !codex.registered) Object.assign(row, { status:"UNKNOWN", reason:codex.unknown ? "unrecognized configuration" : "plugin not registered" });
     } else {
       try {
         const entries = fs.readdirSync(base);
@@ -106,4 +108,4 @@ function identities(home, report) {
   return rows;
 }
 
-module.exports = { identify, identities };
+module.exports = { identify, identities, inventory };

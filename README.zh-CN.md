@@ -34,17 +34,18 @@ Codex 用 `$organon:design`，Claude Code 用 `/organon:design`。
 
 不需要全局规则文件。旧版升级前请先读[迁移说明](MIGRATION.md)。本地安装器遇到指向本仓库的失效旧规则引用时会停止。
 先按[迁移说明](MIGRATION.md)备份两端。Claude Code 可直接读旧检出，不要原地更新。
-从独立的新检出操作，每次只选一端。例如，先预览并检查 Codex 的计划：
+在 Codex 中打开 Organon 开发仓时，插件扫描可能从同名市场更新缓存。建议按[迁移说明](MIGRATION.md)中的 “Isolated Codex installation” 隔离安装。
+将路径替换为独立检出的绝对路径。旧安装不会自动迁移。先预览，核对来源和摘要，再替换 TOKEN：
 
 ```sh
-node scripts/install-plugin.cjs --runtime=codex
-node scripts/install-plugin.cjs --runtime=codex --apply
+node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout
+node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout --apply --confirm=TOKEN
 ```
 
 暂停。在新会话核对版本、来源、六个入口和另一端未变。无法核验或失败时恢复两端，停止升级。
-通过后才可改用 `--runtime=claude` 重复上述步骤。只有一端时只选该端。
+通过后才可在选定的检出中使用 `--runtime=claude` 单独升级，不带快照参数。只有一端时只选该端。
 最后运行 `node scripts/assert-installation-state.cjs`，有 Claude Code 时再运行 `node scripts/contract-installation-state.mjs`。
-使用 GitHub 市场时，在各端的插件管理器中添加 `hex1n/organon`，安装 `organon@organon`。
+GitHub 市场 `hex1n/organon` 仍提供 `organon@organon`。不要在 Codex 同时启用它和固定安装。
 
 ## 兼容性
 

@@ -7,7 +7,8 @@ const os = require("node:os");
 const { createHash } = require("node:crypto");
 const { spawn, spawnSync } = require("node:child_process");
 const { parseArgs } = require("node:util");
-const { codexState } = require("../../scripts/install-plugin.cjs");
+const { codexState, samePath } = require("../../scripts/install-plugin.cjs");
+const { inSync } = require("../../scripts/plugin-cache.cjs");
 const { prompt, extract, grade } = require("./probe.cjs");
 const cases = require("./cases.cjs");
 
@@ -33,8 +34,13 @@ function checked(command, args) {
 }
 
 function installed() {
-  const listing = JSON.parse(checked("codex", ["plugin", "list", "--marketplace", "organon", "--json"]));
-  const plugin = listing.installed.filter(p => p.pluginId === "organon@organon");
+  const codex = codexState();
+  if (process.env.CODEX_HOME && !samePath(process.env.CODEX_HOME, path.join(os.homedir(), ".codex")))
+    throw new Error("Check Codex home");
+  if (!codex?.enabled || codex.unknown || codex.marketplace !== "current" || !inSync(codex))
+    throw new Error("Check Codex source and cache before listing plugins");
+  const listing = JSON.parse(checked("codex", ["plugin", "list", "--marketplace", codex.market, "--json"]));
+  const plugin = listing.installed.filter(p => p.pluginId === "organon@" + codex.market);
   if (plugin.length !== 1 || plugin[0].installed !== true || plugin[0].enabled !== true ||
       plugin[0].version !== identity().version) throw new Error("Check Codex plugin activation");
   const state = JSON.parse(checked(process.execPath, ["scripts/assert-installation-state.cjs", "--runtime", "--json"]));

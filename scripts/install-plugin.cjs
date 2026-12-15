@@ -161,30 +161,46 @@ function codexRegistration(home) {
   }
   // Read only local marketplace and plugin tables, ending at the next header.
   const sections = config.split(/(?=^[ \t]*\[)/mu);
-  const table = sections.find(s => /^[ \t]*\[\s*marketplaces\s*\.\s*(?:organon|"organon"|'organon')\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const tables = sections.filter(s => /^[ \t]*\[\s*marketplaces\s*\.\s*(['"]?)organon-pinned\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const pinned = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(["'])organon@organon-pinned\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const legacy = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(["'])organon@organon\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const pin = Boolean(tables.length || pinned.length);
+  const market = pin ? "organon-pinned" : PLUGIN;
+  const table = pin ? tables[0] : sections.find(s => /^[ \t]*\[\s*marketplaces\s*\.\s*(['"]?)organon\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
   const source = table?.match(/^[ \t]*source\s*=\s*(?:'([^']*)'|"([^"]*)")/mu);
   const registeredPath = source ? (source[1] ?? source[2]).replace(/^\\\\\?\\/u, "") : null;
-  const plugins = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(?:"organon@organon"|'organon@organon')\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const plugins = pin ? pinned : legacy;
   const values = plugins.length === 1
     ? [...plugins[0].matchAll(/^[ \t]*(?:enabled|"enabled"|'enabled')\s*=\s*(true|false)[ \t]*(?:#.*)?$/gmu)] : [];
   const enabled = values.length === 1 ? values[0][1] === "true" : null;
   // Unsupported syntax (e.g. an inline table) is not evidence of a fresh install.
-  const unknown = !plugins.length && config.split(/\r?\n/).some(line =>
-    !/^\s*#/.test(line) && line.includes(PLUGIN_ID));
-  return { registeredPath, registered: plugins.length > 0, enabled, unknown };
+  // Codex can retain hook trust records after uninstall. They are not plugin registrations.
+  const lines = config.split(/\r?\n/).filter(line =>
+    !/^\s*#/.test(line) && !/^\s*\[\s*hooks\.state\.["']organon@organon(?:-pinned)?:/.test(line));
+  const unknown = plugins.length > 1 || (!legacy.length && lines.some(l => /organon@organon(?!-pinned)/.test(l))) ||
+    (!pinned.length && lines.some(l => l.includes("organon@organon-pinned"))) ||
+    (pin && (legacy.length > 0 || tables.length !== 1 || !registeredPath ||
+      !/^[ \t]*source_type\s*=\s*(["'])local\1[ \t]*(?:#.*)?$/mu.test(table)));
+  return { market, registeredPath, registered: plugins.length > 0, enabled, unknown };
 }
 
 function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(root, "plugins", PLUGIN)) {
   if (!fs.existsSync(path.join(home, ".codex"))) return null;
   const manifest = readJson(path.join(pluginRoot, ".codex-plugin", "plugin.json"));
   if (!manifest.version) return null;
-  const { registeredPath, registered, enabled, unknown } = codexRegistration(home);
-  const cacheDir = path.join(home, ".codex", "plugins", "cache", PLUGIN, PLUGIN, manifest.version);
+  const { market = PLUGIN, registeredPath, registered, enabled, unknown } = codexRegistration(home);
+  const cacheDir = path.join(home, ".codex", "plugins", "cache", market, PLUGIN, manifest.version);
   const tree = compareTree(pluginRoot, cacheDir);
+  let marketplace = marketplaceState(registeredPath, root);
+  if (market !== PLUGIN && registered && !unknown) {
+    const { identities, inventory } = require("./installation-identity.cjs");
+    const [info] = identities(home);
+    marketplace = enabled && info?.market === market && ["RELEASE","SNAPSHOT"].includes(info.status) && info.loadedPlugin === inventory(pluginRoot)
+      ? "current" : "elsewhere";
+  }
   return {
     runtime: "codex",
-    registeredPath,
-    marketplace: marketplaceState(registeredPath, root),
+    registeredPath, market, marketplace,
     cacheDir,
     registered, enabled, unknown,
     ...tree,
@@ -212,6 +228,7 @@ function planActions(home = os.homedir(), root = ROOT, runtime) {
   const cli = (runtime, args) => actions.push({ kind: "cli", runtime, args });
   for (const state of states) {
     const command = state.runtime;
+    if (state.market === "organon-pinned") throw Error("Use --runtime=codex --pin-source=PATH for a pinned installation");
     if (state.unknown || ((state.registered || state.installed) && typeof state.enabled !== "boolean"))
       throw Error(command + " plugin enabled state unknown; inspect before upgrading");
     if (state.enabled === false) throw Error(command + " plugin is disabled; preserve this state before upgrading");
@@ -268,6 +285,16 @@ function main(argv) {
     return links.move(scan(), home, token, apply, scan);
   }
   const targets = argv.filter(arg => /^--runtime=(claude|codex)$/u.test(arg));
+  const source = option("pin-source");
+  if (source && targets[0] === "--runtime=codex") {
+    const confirm = option("confirm");
+    if (argv.length !== 2 + Number(apply) + Number(Boolean(confirm)) || (!apply && confirm) || !path.isAbsolute(source))
+      throw Error("Usage: --runtime=codex --pin-source=ABSOLUTE_PATH [--apply --confirm=TOKEN]");
+    if (process.env.CODEX_HOME && !samePath(process.env.CODEX_HOME, path.join(home, ".codex")))
+      throw Error("CODEX_HOME differs from the inspected Codex home");
+    if (findLinkedSkills(home, ROOT, source).length) throw Error("Resolve linked skills with --unlink-legacy first");
+    return require("./codex-pin.cjs").pin(home, source, confirm, apply, runCli);
+  }
   if (targets.length > 1 || argv.length !== targets.length + Number(apply)) {
     throw new Error("Usage: install-plugin.cjs [--runtime=claude|--runtime=codex] [--apply]");
   }
@@ -298,6 +325,8 @@ function main(argv) {
 // argv-versus-module-URL comparison unreliable. The ESM form this replaced
 // silently exited 0 without running, which for a gate or an installer is the
 // worst failure available.
+module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, planActions };
+
 if (require.main === module) {
   try { main(process.argv.slice(2)); }
   catch (error) {
@@ -305,5 +334,3 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-
-module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, planActions };
