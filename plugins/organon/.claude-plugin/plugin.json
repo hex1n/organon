@@ -1,6 +1,6 @@
 {
   "name": "organon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Instruments for coding agents: decide from the root problem, change code without breaking its contracts, and falsify claims before trusting them.",
   "author": {
     "name": "hex1n"
