@@ -64,8 +64,7 @@ function identities(home, report) {
     const root = codex.registeredPath;
     let source = { status: "UNKNOWN" };
     if (!codex.unknown && root && path.isAbsolute(root)) {
-      if (codex.market === "organon-pinned") source = require("./codex-pin.cjs").snapshot(home, root);
-      else if (codex.market === "organon" && !fs.existsSync(path.join(root, ".git")) &&
+      if (codex.market === "organon" && !fs.existsSync(path.join(root, ".git")) &&
           fs.existsSync(path.join(root, ".agents/plugins/marketplace.json")))
         source = require("./codex-market.cjs").inspectExport(root);
       else {
@@ -76,7 +75,7 @@ function identities(home, report) {
     }
     const row = { runtime: "codex", market:codex.market, verification: "cache", enabled: codex.enabled, ...source };
     const base = path.join(home, ".codex/plugins/cache", codex.market ?? "organon", "organon");
-    if (codex.unknown || !codex.registered || !["RELEASE","DEVELOPMENT","SNAPSHOT"].includes(row.status)) {
+    if (codex.unknown || !codex.registered || !["RELEASE","DEVELOPMENT"].includes(row.status)) {
       if (codex.unknown || !codex.registered) Object.assign(row, { status:"UNKNOWN", reason:codex.unknown ? "unrecognized configuration" : "plugin not registered" });
     } else {
       try {

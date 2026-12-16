@@ -8,15 +8,11 @@ const { identify, inventory } = require("./installation-identity.cjs");
 const file = ".agents/plugins/marketplace.json";
 const plugin = "plugins/organon";
 
-function manifest(name, displayName) {
-  return JSON.stringify({
-    name, interface: { displayName },
-    plugins: [{ name: "organon", source: { source: "local", path: "./plugins/organon" },
-      policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }, category: "Developer Tools" }]
-  }, null, 2) + "\n";
-}
-
-const official = manifest("organon", "Organon");
+const official = JSON.stringify({
+  name: "organon", interface: { displayName: "Organon" },
+  plugins: [{ name: "organon", source: { source: "local", path: "./plugins/organon" },
+    policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }, category: "Developer Tools" }]
+}, null, 2) + "\n";
 
 // A Git-free export proves the registered release bytes, not the checkout's history.
 function inspectExport(root) {
@@ -70,4 +66,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { manifest, build, inspectExport };
+module.exports = { build, inspectExport };

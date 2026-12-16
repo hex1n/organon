@@ -94,8 +94,8 @@ Identity does not replace the strict checkout check or fresh-session verificatio
 ### Codex development and release markets
 
 This checkout advertises `organon@organon-dev`. Use `node scripts/install-plugin.cjs --runtime=codex`
-without pin options only in a separate development environment. Check the preview before adding `--apply`.
-The installer refuses to replace a release or a pin. Do not register a development checkout as a release.
+only in a separate development environment. Check the preview before adding `--apply`.
+The installer refuses to replace another market. Do not register a development checkout as a release.
 Claude Code keeps its existing marketplace. The six skill names do not change.
 
 For release distribution, run the current packager **after** recording the release in the registry:
@@ -113,33 +113,29 @@ Only in a clean Codex environment that never scans historical Organon checkouts,
 with `codex plugin marketplace add /path/to/new-export`, then run `codex plugin add organon@organon`.
 Keep the directory in place. Verify the digest, six loaded paths and hook state in a fresh session.
 
-### Isolated Codex installation
+### Isolate historical checkouts
 
-Codex can discover a checkout's local marketplace during `plugin/list`.
-With the same plugin and marketplace names, a different version can replace the installed cache.
-Changing branches or pulling does not itself refresh that cache. A later scan can.
-Old revisions still advertise `organon@organon`. A new development name cannot change those revisions.
-If you open historical checkouts, keep `organon-pinned` until scans preserve both cache bytes and loaded paths.
-Never enable multiple Organon identities in one Codex home.
+Use `organon@organon` for daily work and `organon@organon-dev` for development.
+Keep only one identity in each Codex home. Use a separate profile with independent configuration and caches
+for historical checkouts. Never point that profile at the daily cache or open old tags in the daily client.
+A Git switch alone does not refresh the cache. A later `plugin/list` scan can replace installed bytes
+because older commits still advertise the daily market name. Check the actual skill paths after any accidental scan.
 
-1. Back up the existing installation as described below. Use the default Codex home.
-   Run `node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout`.
-   Verify the Git revision and SHA-256 against the intended source. The installer reads only committed plugin bytes.
-2. If the old ID remains registered, stop. With separate authorization, remove only that plugin via
-   `codex plugin remove organon@organon`. Never enable a disabled installation during migration.
-   To replace a different pin, first back it up, then remove `organon@organon-pinned` and its
-   `organon-pinned` marketplace with the client. Keep the previous snapshot for recovery.
-   The installer never removes either registration automatically. Repeat the preview.
-3. Repeat the successful preview with `--apply --confirm=TOKEN` using its exact token.
-   It copies the verified plugin under `~/.codex/organon-pins/REVISION-SHA256`.
-   Only this snapshot advertises `organon@organon-pinned`. The skill names stay unchanged.
-   Do not edit it. A changed snapshot blocks reuse. Interrupted registration can resume with the same verified inputs.
-4. Check `node scripts/assert-installation-state.cjs --identity --json` and the fresh session.
-   Verify one enabled Codex ID, six skills, the intended digest and the hook state. Trust does not transfer between IDs.
-   A non-release pin reports SNAPSHOT: its receipt matches its directory and bytes.
-   Git was checked at creation, not reauthenticated from the snapshot. A local receipt is not a signature.
-   For the strict comparison pass `--root=/absolute/path/to/checkout` to the installation check.
-   On failure, stop and restore the previous installation. Never use the old installer to repair a pin.
+### Retire the legacy Codex market
+
+The snapshot installer is retired. Its old registration blocks installation; leftover hook records alone do not.
+Use a neutral working directory. Back up the prior registration, enabled state, snapshot and cache.
+Verify the replacement's source and digest before removing anything. Stop on an unexpected or disabled registration.
+
+1. Remove only the retired plugin with `codex plugin remove organon@organon-pinned`.
+   Then remove its market with `codex plugin marketplace remove organon-pinned`. Skip steps already completed.
+2. If the verified `organon` market is already registered, reuse it. Otherwise register the release directory as above.
+   Install `codex plugin add organon@organon`. Do not grant new hook permissions.
+3. Check `node scripts/assert-installation-state.cjs --identity --json`, one enabled plugin and all six loaded paths.
+   A matching Git checkout outside the registry reports DEVELOPMENT even when its market is named `organon`.
+   Confirm the other runtime did not change. Only then retire the old snapshot.
+4. If a step fails, inspect the current registration before retrying. Undo only this migration's changes.
+   Restore the old market from the saved snapshot with the native client, restore the plugin and verify the previous bytes.
 
 ### Release evidence
 
@@ -150,10 +146,10 @@ Keep the registered checkout intact. Back up both registrations, caches, records
 Use a separate pinned checkout. Resolve legacy skill links as described above before switching.
 Stop if the runtimes cannot be switched independently or if a disabled plugin would be enabled.
 
-1. Follow “Isolated Codex installation” above for this target only.
+1. Use the verified Codex release export above. Retire any legacy market first.
 2. Stop. Verify the registered source and version, cache bytes, enabled state and six entries in a fresh session.
    Confirm that the other runtime still matches its backup. CLI success alone is insufficient.
-3. Only after verification use `--runtime=claude` without pin options. Check the actual loaded folder, not just the recorded version.
+3. Only after verification use `--runtime=claude`. Check the actual loaded folder, not just the recorded version.
    Skip absent runtimes. Run combined checks only after both have switched.
 4. On any failure or uncertainty stop and restore both registrations, caches, records and enabled states from backup.
    Verify the prior sources and entries in new sessions. Record recovery time and unresolved effects.

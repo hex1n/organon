@@ -668,86 +668,31 @@ async function selfTest() {
     } finally { delete releases["v0.7.8"]; }
   });
 
-  test("Codex pins bind a Git revision to an independent marketplace and verified cache", async () => {
-    const { identify, identities } = await import("./installation-identity.cjs");
+  test("retired Codex registrations stop migration without blocking inactive hook records", async () => {
+    const { identities } = await import("./installation-identity.cjs");
     const { planActions } = await import("./install-plugin.cjs");
     const f = fixture("no-directory");
-    const revision = commitFixture(f);
-    const token = revision + "-" + identify(f.root).plugin;
-    const dir = path.join(f.home, ".codex");
-    const target = path.join(dir, "organon-pins", token);
-    const cache = path.join(dir, "plugins/cache/organon-pinned/organon/0.7.8");
-    const config = path.join(dir, "config.toml");
-    fs.mkdirSync(dir);
-    const { pin } = await import("./codex-pin.cjs");
-    const calls = [];
-    const trust = '[hooks.state."organon@organon:plugin.json#hooks[0]:stop:0:0"]\ntrusted_hash = "fixture"\n';
-    const cli = ({runtime,args}) => {
-      assert.equal(runtime, "codex");
-      calls.push(args);
-      if (calls.length === 1) {
-        assert.deepEqual(args, ["plugin","marketplace","add",target]);
-        fs.appendFileSync(config, "[marketplaces.organon-pinned]\nsource_type = 'local'\nsource = '" + target + "'\n");
-        throw Error("interrupted after registration");
-      } else {
-        assert.deepEqual(args, ["plugin","add","organon@organon-pinned"]);
-        fs.appendFileSync(config, '[plugins."organon@organon-pinned"]\nenabled = true\n');
-        fs.cpSync(path.join(target,"plugins/organon"),cache,{recursive:true});
-      }
-    };
-    const apply = () => pin(f.home,f.root,token,true,cli);
-    pin(f.home,f.root,undefined,false,cli);
-    assert.deepEqual(fs.readdirSync(dir),[]);
-    assert.throws(() => pin(f.home,f.root,"wrong",true,cli),/confirm/);
-    fs.writeFileSync(config, "[marketplaces.organon-dev]\nsource_type = 'local'\nsource = '" + f.root + "'\n");
-    const partial = snapshot(f.home);
-    assert.throws(apply,/organon-dev/);
-    assert.deepEqual(snapshot(f.home),partial);
-    assert.deepEqual(calls,[]);
-    fs.writeFileSync(config,'[plugins."organon@organon"]\nenabled = true\n');
-    assert.throws(apply,/organon@organon\b/);
-    assert.deepEqual(calls,[]);
-    fs.writeFileSync(config,trust);
-    assert.throws(apply,/interrupted after registration/);
-    assert.equal(identities(f.home)[0].status,"UNKNOWN");
-    assert.equal(fs.existsSync(cache),false);
-    apply();
-    apply();
-    assert.equal(calls.length,2);
-    const registered = fs.readFileSync(config,"utf8");
-    assert(registered.startsWith(trust));
-    for (const conflict of [registered.replace("enabled = true","enabled = false"),
-      registered + '[plugins."organon@organon"]\nenabled = true\n',
-      registered.replace(target, f.root)]) {
-      fs.writeFileSync(config,conflict);
-      assert.throws(apply,/disabled|ambiguous|Different pin/);
-      assert.equal(fs.readFileSync(config,"utf8"),conflict);
+    developmentMarket(f.root);
+    const { config } = registerCodex(f, "organon-dev");
+    const current = fs.readFileSync(config, "utf8");
+    const market = "[marketplaces.organon-pinned]\nsource_type = 'local'\nsource = '" + f.root + "'\n";
+    const plugin = '[plugins."organon@organon-pinned"]\nenabled = true\n';
+    for (const content of [market, plugin, market + plugin, current + market, current + plugin]) {
+      fs.writeFileSync(config, content);
+      const before = snapshot(f.home);
+      assert.throws(() => planActions(f.home, f.root, "codex"), /unknown/);
+      assert.equal(identities(f.home)[0].status, "UNKNOWN");
+      assert.equal(f.run(false).status, 1);
+      assert.deepEqual(snapshot(f.home), before);
     }
-    fs.writeFileSync(config,registered);
-    assert.equal(identities(f.home)[0].loadedPlugin,identify(f.root).plugin);
-    assert.equal(f.run(false).status,0);
-    assert.throws(()=>planActions(f.home,f.root,"codex"),/pin/);
-    const before = snapshot(target);
-    fs.writeFileSync(path.join(f.source,"skill.md"),"branch change");
-    assert.throws(apply,/source/);
-    assert.deepEqual(snapshot(target),before);
-    assert.equal(identities(f.home)[0].status,"SNAPSHOT");
-    const renamed = target.replace(revision,"1".repeat(40));
-    fs.renameSync(target,renamed);
-    fs.writeFileSync(config,registered.replace(target,renamed));
-    assert.equal(identities(f.home)[0].status,"DRIFT");
-    fs.renameSync(renamed,target);
-    fs.writeFileSync(config,registered);
-    assert.equal(f.run(false).status,1);
-    fs.writeFileSync(path.join(f.source,"skill.md"),"current\n");
-    fs.writeFileSync(path.join(cache,"skill.md"),"same version, other bytes");
-    assert.equal(identities(f.home)[0].status,"DRIFT");
-    fs.writeFileSync(path.join(cache,"skill.md"),"current\n");
-    fs.writeFileSync(path.join(target,".agents/plugins/marketplace.json"),"{}");
-    assert.throws(apply,/snapshot/);
-    assert.equal(identities(f.home)[0].status,"DRIFT");
-    assert.equal(f.run(false).status,1);
-    assert.equal(calls.length,2);
+    fs.writeFileSync(config, current + '[hooks.state."organon@organon-pinned:plugin.json#hooks[0]:stop:0:0"]\ntrusted_hash = "fixture"\n');
+    assert.deepEqual(planActions(f.home, f.root, "codex"), []);
+    const refresh = codexRefreshFixture();
+    const before = snapshot(refresh.home);
+    const result = refresh.run(["--runtime=codex", "--pin-source=" + f.root, "--apply"]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Usage/);
+    assert.deepEqual(snapshot(refresh.home), before);
   });
 
   test("identity distinguishes the source revision, effective bytes and runtime evidence", async () => {
