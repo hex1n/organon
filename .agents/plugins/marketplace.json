@@ -1,7 +1,7 @@
 {
-  "name": "organon",
+  "name": "organon-dev",
   "interface": {
-    "displayName": "Organon"
+    "displayName": "Organon (development)"
   },
   "plugins": [
     {

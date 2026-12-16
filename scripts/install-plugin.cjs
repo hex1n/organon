@@ -19,6 +19,7 @@ const ROOT = path.join(__dirname, "..");
 const { inspectRules, showRules } = require("./host-rules.cjs");
 const PLUGIN = "organon";
 const PLUGIN_ID = `${PLUGIN}@${PLUGIN}`;
+const DEV = "organon-dev";
 const links = require("./install-links.cjs");
 
 // Windows refuses directory symlinks without Developer Mode or elevation; a
@@ -138,6 +139,13 @@ function readJson(file) {
   }
 }
 
+function matchesCodexMarket(root, name) {
+  const market = readJson(path.join(root, ".agents/plugins/marketplace.json"));
+  const entry = market?.plugins?.[0];
+  return market?.name === name && Array.isArray(market.plugins) && market.plugins.length === 1 && entry?.name === PLUGIN &&
+    entry.source?.source === "local" && entry.source?.path === "./plugins/organon";
+}
+
 function marketplaceState(registeredPath, root) {
   if (registeredPath == null) return "absent";
   return samePath(registeredPath, root) ? "current" : "elsewhere";
@@ -161,25 +169,26 @@ function codexRegistration(home) {
   }
   // Read only local marketplace and plugin tables, ending at the next header.
   const sections = config.split(/(?=^[ \t]*\[)/mu);
-  const tables = sections.filter(s => /^[ \t]*\[\s*marketplaces\s*\.\s*(['"]?)organon-pinned\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
-  const pinned = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(["'])organon@organon-pinned\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
-  const legacy = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(["'])organon@organon\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
-  const pin = Boolean(tables.length || pinned.length);
-  const market = pin ? "organon-pinned" : PLUGIN;
-  const table = pin ? tables[0] : sections.find(s => /^[ \t]*\[\s*marketplaces\s*\.\s*(['"]?)organon\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const entries = sections.map(s => [s, s.match(/^[ \t]*\[\s*marketplaces\s*\.\s*(['"]?)(organon(?:-pinned|-dev)?)\1\s*\][ \t]*(?:#.*)?$/mu)?.[2]]);
+  const plugins = sections.filter(s => /^[ \t]*\[\s*plugins\s*\.\s*(["'])organon@organon(?:-pinned|-dev)?\1\s*\][ \t]*(?:#.*)?$/mu.test(s));
+  const ids = new Set(entries.map(([,name]) => name).filter(Boolean));
+  const market = plugins[0]?.match(/organon@(organon(?:-pinned|-dev)?)/)?.[1] ??
+    (ids.has("organon-pinned") ? "organon-pinned" : ids.has(DEV) ? DEV : PLUGIN);
+  const tables = entries.filter(([,name]) => name === market);
+  const table = tables[0]?.[0];
   const source = table?.match(/^[ \t]*source\s*=\s*(?:'([^']*)'|"([^"]*)")/mu);
   const registeredPath = source ? (source[1] ?? source[2]).replace(/^\\\\\?\\/u, "") : null;
-  const plugins = pin ? pinned : legacy;
   const values = plugins.length === 1
     ? [...plugins[0].matchAll(/^[ \t]*(?:enabled|"enabled"|'enabled')\s*=\s*(true|false)[ \t]*(?:#.*)?$/gmu)] : [];
   const enabled = values.length === 1 ? values[0][1] === "true" : null;
   // Unsupported syntax (e.g. an inline table) is not evidence of a fresh install.
   // Codex can retain hook trust records after uninstall. They are not plugin registrations.
   const lines = config.split(/\r?\n/).filter(line =>
-    !/^\s*#/.test(line) && !/^\s*\[\s*hooks\.state\.["']organon@organon(?:-pinned)?:/.test(line));
-  const unknown = plugins.length > 1 || (!legacy.length && lines.some(l => /organon@organon(?!-pinned)/.test(l))) ||
-    (!pinned.length && lines.some(l => l.includes("organon@organon-pinned"))) ||
-    (pin && (legacy.length > 0 || tables.length !== 1 || !registeredPath ||
+    !/^\s*#/.test(line) && !/^\s*\[\s*hooks\.state\.["']organon@organon(?:-pinned|-dev)?:/.test(line));
+  const unknown = plugins.length > 1 || lines.filter(l => l.includes("organon@organon")).length !== plugins.length ||
+    (market !== "organon-pinned" && ids.has("organon-pinned")) ||
+    (ids.has(DEV) && ids.size > 1) || tables.length > 1 ||
+    (market !== PLUGIN && (tables.length !== 1 || !registeredPath ||
       !/^[ \t]*source_type\s*=\s*(["'])local\1[ \t]*(?:#.*)?$/mu.test(table)));
   return { market, registeredPath, registered: plugins.length > 0, enabled, unknown };
 }
@@ -192,7 +201,9 @@ function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(roo
   const cacheDir = path.join(home, ".codex", "plugins", "cache", market, PLUGIN, manifest.version);
   const tree = compareTree(pluginRoot, cacheDir);
   let marketplace = marketplaceState(registeredPath, root);
-  if (market !== PLUGIN && registered && !unknown) {
+  if (marketplace === "current" && market !== "organon-pinned" && !matchesCodexMarket(root, market))
+    marketplace = "mismatch";
+  if (market === "organon-pinned" && registered && !unknown) {
     const { identities, inventory } = require("./installation-identity.cjs");
     const [info] = identities(home);
     marketplace = enabled && info?.market === market && ["RELEASE","SNAPSHOT"].includes(info.status) && info.loadedPlugin === inventory(pluginRoot)
@@ -209,7 +220,7 @@ function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(roo
 }
 
 function singleVersionCache(home, state) {
-  const base = path.join(home, ".codex", "plugins", "cache", PLUGIN, PLUGIN);
+  const base = path.join(home, ".codex", "plugins", "cache", state.market, PLUGIN);
   if (path.dirname(state.cacheDir) !== base) return false;
   if (!fs.existsSync(base)) return false;
   const entries = fs.readdirSync(base, { withFileTypes: true });
@@ -232,7 +243,13 @@ function planActions(home = os.homedir(), root = ROOT, runtime) {
     if (state.unknown || ((state.registered || state.installed) && typeof state.enabled !== "boolean"))
       throw Error(command + " plugin enabled state unknown; inspect before upgrading");
     if (state.enabled === false) throw Error(command + " plugin is disabled; preserve this state before upgrading");
-    if (state.marketplace === "elsewhere") cli(command, ["plugin", "marketplace", "remove", PLUGIN]);
+    if (command === "codex") {
+      if (!matchesCodexMarket(root, DEV))
+        throw Error("Expected the local organon-dev marketplace");
+      if (state.market !== DEV && (state.registered || state.registeredPath))
+        throw Error("Refusing to replace organon@organon with organon-dev; use an isolated development home");
+    }
+    if (state.marketplace === "elsewhere") cli(command, ["plugin", "marketplace", "remove", state.market ?? PLUGIN]);
     if (state.marketplace !== "current") cli(command, ["plugin", "marketplace", "add", root]);
     // Removing a marketplace can take its plugin with it; reinstalling an installed plugin is a no-op.
     if (command === "claude" && (state.marketplace !== "current" || !state.installed)) {
@@ -242,7 +259,7 @@ function planActions(home = os.homedir(), root = ROOT, runtime) {
       if (state.marketplace === "current" && state.registered && singleVersionCache(home, state)) {
         actions.push({ kind: "refresh-cache", sourceDir: path.join(root, "plugins", PLUGIN), cacheDir: state.cacheDir });
       } else {
-        cli(command, ["plugin", "add", PLUGIN_ID]);
+        cli(command, ["plugin", "add", PLUGIN + "@" + DEV]);
       }
     }
   }
@@ -300,6 +317,9 @@ function main(argv) {
   }
   const runtime = targets[0]?.split("=")[1];
   const hosts = ["claude", "codex"].filter(name => fs.existsSync(path.join(os.homedir(), "." + name)));
+  if (runtime !== "claude" && hosts.includes("codex") && process.env.CODEX_HOME &&
+      !samePath(process.env.CODEX_HOME, path.join(home, ".codex")))
+    throw Error("CODEX_HOME differs from the inspected Codex home");
   const actions = planActions(os.homedir(), ROOT, runtime);
   if (apply && !runtime && hosts.length !== 1) {
     throw new Error("Select one runtime with --runtime=claude or --runtime=codex; verify it before switching another");
@@ -312,7 +332,7 @@ function main(argv) {
   }
   const runtimes = runtime ? [runtime] : hosts;
   process.stdout.write(
-    `${apply ? "applied" : "plan"}: ${PLUGIN_ID} for ${runtimes.join(", ") || "no runtime"} — ` +
+    `${apply ? "applied" : "plan"}: ${runtimes.map(r => r + " " + (r === "codex" ? "organon@" + DEV : PLUGIN_ID)).join(", ") || "no runtime"} — ` +
       `${actions.length} change(s)\n`,
   );
   if (!apply && actions.length) process.stdout.write("preview one --runtime target, then repeat that command with --apply\n");
@@ -325,7 +345,7 @@ function main(argv) {
 // argv-versus-module-URL comparison unreliable. The ESM form this replaced
 // silently exited 0 without running, which for a gate or an installer is the
 // worst failure available.
-module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, planActions };
+module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, matchesCodexMarket, planActions };
 
 if (require.main === module) {
   try { main(process.argv.slice(2)); }
