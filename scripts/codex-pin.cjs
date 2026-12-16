@@ -8,11 +8,7 @@ const { codexRegistration } = require("./install-plugin.cjs");
 
 const market = "organon-pinned";
 const id = "organon@" + market;
-const manifest = JSON.stringify({
-  name: market, interface: { displayName: "Organon (pinned)" },
-  plugins: [{ name: "organon", source: { source: "local", path: "./plugins/organon" },
-    policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }, category: "Developer Tools" }]
-}, null, 2) + "\n";
+const manifest = require("./codex-market.cjs").manifest(market, "Organon (pinned)");
 const parent = home => path.join(home, ".codex/organon-pins");
 const marketFile = root => path.join(root, ".agents/plugins/marketplace.json");
 const plugin = root => path.join(root, "plugins/organon");
@@ -51,8 +47,8 @@ function pin(home, source, confirm, apply, cli) {
   console.log("Source:",info.status,info.version,"Target:",id,root);
   const check = () => {
     const state = codexRegistration(home);
-    if (state.unknown || (state.registered && state.market !== market))
-      throw Error("Resolve organon@organon or ambiguous registration before pinning; no automatic removal");
+    if (state.unknown || state.market === "organon-dev" || (state.registered && state.market !== market))
+      throw Error("Resolve organon@organon, organon@organon-dev or ambiguous registration before pinning; no automatic removal");
     if (state.market === market && state.registeredPath !== root)
       throw Error("Different pin registered; back up and retire it separately");
     if (state.registered && state.enabled !== true) throw Error("Pinned plugin disabled or unknown");

@@ -5,7 +5,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const { releases } = require("./baselines.cjs");
-const { codexRegistration, claudeState, samePath } = require("./install-plugin.cjs");
+const { codexRegistration, claudeState, samePath, matchesCodexMarket } = require("./install-plugin.cjs");
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 
 // Include directories and all file bytes, even untracked files. No Git filters.
@@ -61,8 +61,19 @@ function identities(home, report) {
   const rows = [];
   const codex = codexRegistration(home);
   if (codex.unknown || codex.registered || codex.registeredPath) {
-    const source = codex.unknown ? {status:"UNKNOWN"} : codex.market === "organon-pinned"
-      ? require("./codex-pin.cjs").snapshot(home, codex.registeredPath) : identify(codex.registeredPath);
+    const root = codex.registeredPath;
+    let source = { status: "UNKNOWN" };
+    if (!codex.unknown && root && path.isAbsolute(root)) {
+      if (codex.market === "organon-pinned") source = require("./codex-pin.cjs").snapshot(home, root);
+      else if (codex.market === "organon" && !fs.existsSync(path.join(root, ".git")) &&
+          fs.existsSync(path.join(root, ".agents/plugins/marketplace.json")))
+        source = require("./codex-market.cjs").inspectExport(root);
+      else {
+        source = identify(root);
+        if (source.status !== "UNKNOWN" && !matchesCodexMarket(root, codex.market))
+          Object.assign(source, { status: "DRIFT", reason: "checkout marketplace differs from registration" });
+      }
+    }
     const row = { runtime: "codex", market:codex.market, verification: "cache", enabled: codex.enabled, ...source };
     const base = path.join(home, ".codex/plugins/cache", codex.market ?? "organon", "organon");
     if (codex.unknown || !codex.registered || !["RELEASE","DEVELOPMENT","SNAPSHOT"].includes(row.status)) {

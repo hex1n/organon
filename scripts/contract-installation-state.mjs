@@ -79,15 +79,22 @@ async function selfTest() {
     return { root, home, source, cache, bin, report, run };
   }
 
-  function registerCodex({ root, home, source }) {
+  function registerCodex({ root, home, source }, market = "organon") {
+    const file = path.join(root, ".agents/plugins/marketplace.json");
+    if (!fs.existsSync(file)) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify({ name: market, plugins: [
+        { name: "organon", source: { source: "local", path: "./plugins/organon" } }
+      ] }));
+    }
     const { version } = JSON.parse(fs.readFileSync(path.join(source, ".codex-plugin/plugin.json"), "utf8"));
-    const cache = path.join(home, ".codex/plugins/cache/organon/organon", version);
+    const cache = path.join(home, ".codex/plugins/cache", market, "organon", version);
     fs.cpSync(source, cache, { recursive: true });
     const registered = process.platform === "win32" ? "\\\\?\\" + root : root;
     const config = path.join(home, ".codex/config.toml");
     fs.writeFileSync(config,
-      "[marketplaces.organon]\nsource_type = \"local\"\nsource = '" + registered +
-      "'\n\n[plugins.\"organon@organon\"]\nenabled = true\n\n[unrelated]\nkeep = true\n");
+      "[marketplaces." + market + "]\nsource_type = \"local\"\nsource = '" + registered +
+      "'\n\n[plugins.\"organon@" + market + "\"]\nenabled = true\n\n[unrelated]\nkeep = true\n");
     return { cache, config };
   }
 
@@ -98,9 +105,15 @@ async function selfTest() {
     }));
   }
 
+  function developmentMarket(root) {
+    fs.mkdirSync(path.join(root, ".agents/plugins"), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, ".agents/plugins/marketplace.json"), path.join(root, ".agents/plugins/marketplace.json"));
+  }
+
   function codexRefreshFixture() {
     const f = fixture("no-directory");
-    const { cache, config } = registerCodex(f);
+    developmentMarket(f.root);
+    const { cache, config } = registerCodex(f, "organon-dev");
     fs.writeFileSync(path.join(cache, "skill.md"), "stale\n");
     fs.unlinkSync(path.join(cache, ".claude-plugin/plugin.json"));
     fs.writeFileSync(path.join(cache, "extra.md"), "extra\n");
@@ -152,7 +165,7 @@ async function selfTest() {
     function run(args = [], failActivation = false) {
       const result = spawnSync(process.execPath, ["--require", preload, path.join(scripts, "install-plugin.cjs"), ...args], {
         cwd: f.root, encoding: "utf8", windowsHide: true, timeout: 15000,
-        env: { ...process.env, ORGANON_CONTRACT_FAIL_ACTIVATION: failActivation === "link" ? "link" : failActivation ? "1" : "0" },
+        env: { ...process.env, CODEX_HOME: path.join(f.home, ".codex"), ORGANON_CONTRACT_FAIL_ACTIVATION: failActivation === "link" ? "link" : failActivation ? "1" : "0" },
       });
       assert.ifError(result.error);
       assert.equal(fs.existsSync(externalAttempt), false, "same-version refresh must avoid the runtime CLI");
@@ -598,6 +611,63 @@ async function selfTest() {
     return revision;
   }
 
+  test("development cannot upgrade or remove another Codex identity", async () => {
+    const { planActions, codexRegistration } = await import("./install-plugin.cjs");
+    const f = fixture("no-directory");
+    developmentMarket(f.root);
+    fs.mkdirSync(path.join(f.home, ".codex"));
+    const plan = () => planActions(f.home, f.root, "codex");
+    assert.deepEqual(plan().map(a => a.args), [
+      ["plugin", "marketplace", "add", f.root], ["plugin", "add", "organon@organon-dev"]
+    ]);
+    const { config } = registerCodex(f);
+    const before = snapshot(f.home);
+    assert.throws(plan, /Refusing to replace/);
+    assert.deepEqual(snapshot(f.home), before);
+    fs.appendFileSync(config, '[plugins."organon@organon-dev"]\nenabled = true\n');
+    assert(codexRegistration(f.home).unknown);
+    assert.throws(plan, /unknown/);
+    registerCodex(f, "organon-dev");
+    assert.deepEqual(plan(), []);
+    commitFixture(f);
+    const { identities } = await import("./installation-identity.cjs");
+    assert.equal(identities(f.home)[0].status, "DEVELOPMENT");
+    const file = path.join(f.root, ".agents/plugins/marketplace.json");
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("organon-dev", "organon"));
+    assert.equal(identities(f.home)[0].status, "DRIFT");
+    assert.equal(f.run(false).status, 1);
+    assert.throws(plan, /organon-dev/);
+  });
+
+  test("Codex exports bind approved releases to a standalone, verified marketplace", async () => {
+    const { build, inspectExport } = await import("./codex-market.cjs");
+    const { releases } = await import("./baselines.cjs");
+    const { identities, inventory } = await import("./installation-identity.cjs");
+    const f = fixture("no-directory");
+    const revision = commitFixture(f);
+    const target = path.join(f.home, "standalone");
+    assert.throws(() => build(f.root, target), /verified release/);
+    assert(!fs.existsSync(target));
+    releases["v0.7.8"] = { revision, plugin: inventory(f.source) };
+    try {
+      assert.throws(() => build(f.root, path.join(f.root, "nested")), /outside/);
+      assert.equal(build(f.root, target).revision, revision);
+      const before = snapshot(target);
+      assert.throws(() => build(f.root, target), /EEXIST/);
+      assert.deepEqual(snapshot(target), before);
+      const source = path.join(target, "plugins/organon");
+      const { cache } = registerCodex({ ...f, root: target, source });
+      assert.equal(identities(f.home)[0].status, "RELEASE");
+      fs.appendFileSync(path.join(cache, "skill.md"), "changed");
+      assert.equal(identities(f.home)[0].status, "DRIFT");
+      fs.appendFileSync(path.join(source, "skill.md"), "changed");
+      assert.equal(inspectExport(target).status, "DRIFT");
+      fs.copyFileSync(path.join(f.source, "skill.md"), path.join(source, "skill.md"));
+      developmentMarket(target);
+      assert.equal(inspectExport(target).status, "DRIFT");
+    } finally { delete releases["v0.7.8"]; }
+  });
+
   test("Codex pins bind a Git revision to an independent marketplace and verified cache", async () => {
     const { identify, identities } = await import("./installation-identity.cjs");
     const { planActions } = await import("./install-plugin.cjs");
@@ -629,6 +699,11 @@ async function selfTest() {
     pin(f.home,f.root,undefined,false,cli);
     assert.deepEqual(fs.readdirSync(dir),[]);
     assert.throws(() => pin(f.home,f.root,"wrong",true,cli),/confirm/);
+    fs.writeFileSync(config, "[marketplaces.organon-dev]\nsource_type = 'local'\nsource = '" + f.root + "'\n");
+    const partial = snapshot(f.home);
+    assert.throws(apply,/organon-dev/);
+    assert.deepEqual(snapshot(f.home),partial);
+    assert.deepEqual(calls,[]);
     fs.writeFileSync(config,'[plugins."organon@organon"]\nenabled = true\n');
     assert.throws(apply,/organon@organon\b/);
     assert.deepEqual(calls,[]);
@@ -749,12 +824,12 @@ async function codexRefreshContract(executable, scratch) {
   const home = path.join(temporary, "home space-中文");
   const source = path.join(ROOT, "plugins/organon");
   const version = JSON.parse(fs.readFileSync(path.join(source, ".codex-plugin/plugin.json"), "utf8")).version;
-  const cache = path.join(home, ".codex/plugins/cache/organon/organon", version);
+  const cache = path.join(home, ".codex/plugins/cache/organon-dev/organon", version);
   const config = path.join(home, ".codex/config.toml");
   const installer = path.join(ROOT, "scripts/install-plugin.cjs");
   const { compareTree } = await import("./install-plugin.cjs");
   fs.cpSync(source, cache, { recursive: true });
-  fs.writeFileSync(config, `[marketplaces.organon]\nsource_type = "local"\nsource = '${ROOT}'\n\n[plugins."organon@organon"]\nenabled = true\n`);
+  fs.writeFileSync(config, `[marketplaces.organon-dev]\nsource_type = "local"\nsource = '${ROOT}'\n\n[plugins."organon@organon-dev"]\nenabled = true\n`);
   const configBefore = fs.readFileSync(config);
   const payload = path.join(cache, "skills/design/SKILL.md");
   const planFile = path.join(temporary, "plan.json");
@@ -803,7 +878,7 @@ $held = [CacheReadHandle]::Open($plan.heldPath, $plan.directory)
 try {
   $original = $null
   if ($plan.mode -ne 'version') {
-    $original = Invoke-Child $plan.codex @('plugin','add','organon@organon','--json')
+    $original = Invoke-Child $plan.codex @('plugin','add','organon@organon-dev','--json')
     if ($plan.mode -eq 'config') { [IO.File]::AppendAllText($plan.payload, "stale after native install") }
   }
   $updated = Invoke-Child $plan.node @($plan.installer,'--apply')

@@ -41,7 +41,7 @@ Leave it intact. Preview old links with `node scripts/install-plugin.cjs --unlin
 Use the [separate cleanup and recovery steps](MIGRATION.md) before upgrading.
 Check registered bytes with `node scripts/assert-installation-state.cjs --identity`. A version alone does not identify a release.
 If you open Organon checkouts in Codex, see “Isolated Codex installation” in the [migration guide](MIGRATION.md).
-The original GitHub and development identity can refresh from another checkout during plugin discovery.
+This checkout advertises `organon@organon-dev`. A historical checkout can still replace the cache of `organon@organon` during plugin discovery.
 From this installer, preview a separate, verified source. Apply only after checking the token:
 
 ```sh
@@ -53,7 +53,8 @@ Stop. In a fresh session verify the version, source and six entries. Check that 
 If verification fails or is incomplete, restore both and stop. Only then upgrade Claude Code from the selected checkout with `--runtime=claude` and no pin options.
 For a single runtime select only that target. Finally run `node scripts/assert-installation-state.cjs`.
 With Claude Code installed, also run `node scripts/contract-installation-state.mjs` to check its load path.
-The GitHub marketplace `hex1n/organon` still provides `organon@organon`. Do not enable both identities in Codex.
+For Codex, use a [standalone release export](MIGRATION.md) only in an environment that never scans old checkouts.
+Keep one Organon plugin enabled per Codex home. Claude Code still uses `organon@organon`.
 
 ## Compatibility
 

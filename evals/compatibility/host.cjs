@@ -16,9 +16,11 @@ function check() {
   const shared = path.join(kit, "AGENTS.md");
   const entry = path.join(kit, "CLAUDE.md");
   function run(script, ...args) {
+    const env = { ...process.env, HOME: home, USERPROFILE: home, PATH: home };
+    delete env.CODEX_HOME; // Use the fixture's default Codex directory, never the caller's.
     const result = spawnSync(process.execPath, [path.join(root, "scripts", script + ".cjs"), ...args], {
       cwd: home, timeout: 15000, encoding: "utf8",
-      env: { ...process.env, HOME: home, USERPROFILE: home, PATH: home }
+      env
     });
     a.ifError(result.error);
     return result;

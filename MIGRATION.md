@@ -91,13 +91,36 @@ Inspect the enabled flag separately. A missing flag does not prove activation.
 Codex checks cache bytes. Claude registration alone cannot prove loading: add `--runtime` to inspect its CLI report.
 Identity does not replace the strict checkout check or fresh-session verification.
 
+### Codex development and release markets
+
+This checkout advertises `organon@organon-dev`. Use `node scripts/install-plugin.cjs --runtime=codex`
+without pin options only in a separate development environment. Check the preview before adding `--apply`.
+The installer refuses to replace a release or a pin. Do not register a development checkout as a release.
+Claude Code keeps its existing marketplace. The six skill names do not change.
+
+For release distribution, run the current packager **after** recording the release in the registry:
+
+```sh
+node scripts/codex-market.cjs /path/to/verified-release-checkout /path/to/new-export
+```
+
+Use a new directory outside all development checkouts. The command does not install or publish anything.
+It copies the verified plugin and generates the Codex `organon` marketplace. Distribute the entire directory, including `.agents`.
+For this Git-free export, `--identity --json` reports `source: "export"` and the revision matched by the registered digest.
+This verifies the release payload, not a Git history or a signature.
+
+Only in a clean Codex environment that never scans historical Organon checkouts, register the extracted directory
+with `codex plugin marketplace add /path/to/new-export`, then run `codex plugin add organon@organon`.
+Keep the directory in place. Verify the digest, six loaded paths and hook state in a fresh session.
+
 ### Isolated Codex installation
 
 Codex can discover a checkout's local marketplace during `plugin/list`.
 With the same plugin and marketplace names, a different version can replace the installed cache.
 Changing branches or pulling does not itself refresh that cache. A later scan can.
-The original installer without `--pin-source` and GitHub installs use `organon@organon`.
-Keep these in a separate development environment if you also use a pinned installation.
+Old revisions still advertise `organon@organon`. A new development name cannot change those revisions.
+If you open historical checkouts, keep `organon-pinned` until scans preserve both cache bytes and loaded paths.
+Never enable multiple Organon identities in one Codex home.
 
 1. Back up the existing installation as described below. Use the default Codex home.
    Run `node scripts/install-plugin.cjs --runtime=codex --pin-source=/absolute/path/to/checkout`.

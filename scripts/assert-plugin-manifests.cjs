@@ -25,6 +25,11 @@ function check() {
   const claudeMarket = readJson(".claude-plugin/marketplace.json", failures);
   const codexMarket = readJson(".agents/plugins/marketplace.json", failures);
   if (!claudeMarket || !codexMarket) return { failures };
+  if (claudeMarket.name !== "organon" || codexMarket.name !== "organon-dev")
+    failures.push("expected Claude market organon and Codex development market organon-dev");
+  if (codexMarket.plugins?.[0]?.source?.source !== "local" ||
+      codexMarket.plugins?.[0]?.source?.path !== "./plugins/organon" || codexMarket.plugins?.[0]?.name !== "organon")
+    failures.push("expected the local organon plugin at ./plugins/organon");
 
   const claudeEntry = claudeMarket.plugins?.[0];
   const codexEntry = codexMarket.plugins?.[0];
