@@ -1,7 +1,7 @@
 ---
 name: implement
 description: >
-  Implement a requested code change, fix, refactor, migration or agreed plan. Start before searching for the edit, including short requests (改成, 加个, 补一个, 改名, 改一下). Use for 实施, 修复, 改进现有代码, 落地, 实现, 重构, 迁移 or 按切片实施. Preserve caller and data contracts.
+  Implement a requested code change, fix, refactor, migration or agreed plan. Start before searching for the edit, including short requests (改成, 加个, 补一个, 改名, 改一下). Use for 实施, 修复, 改进现有代码, 落地, 实现, 重构 or 迁移. Preserve caller and data contracts.
 ---
 
 # Implement
@@ -24,7 +24,7 @@ For a defect, use an independent expectation and [reproduce it](references/evide
 
 ## Deliver an observable change
 
-Follow the [implementation contract](references/implementation.md) for each slice.
+Follow the [implementation contract](references/implementation.md) for each verifiable change.
 Read [Tests](references/tests.md) before writing or changing tests or doubles, or assessing structural checks and reduced contexts.
 For business tests, find the governing decision and trace the result back to its inputs.
 Choose an input where competing rules predict different results. Check a known defect and a valid alternative.
@@ -60,7 +60,6 @@ Use the applicable method before the change:
 
 - For a guard, identify the [real input, owner and oracle](references/guards.md).
 - For migration or restructuring, verify [ownership, compatibility and recovery](references/refactoring.md).
-- For indexed plans, retain [verified IDs, dependencies and implementation records](references/delivery.md).
 
 ## Close the requested outcomes
 
