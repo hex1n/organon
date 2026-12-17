@@ -74,6 +74,13 @@ evals/regression/outcomes/*
 !evals/regression/outcomes/requests.md
 !evals/regression/outcomes/service.mjs
 !evals/regression/outcomes/variants.mjs
+!evals/regression/quality/
+evals/regression/quality/*
+!evals/regression/quality/README.md
+!evals/regression/quality/rubric.json
+!evals/regression/quality/check.cjs
+!evals/regression/quality/controls.mjs
+!evals/regression/quality/pairs.cjs
 !evals/compatibility/
 evals/compatibility/*
 !evals/compatibility/host.cjs
