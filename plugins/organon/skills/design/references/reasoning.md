@@ -4,7 +4,6 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 ## Contents
 
-- [Localized Request and Output Rules](#localized-request-and-output-rules): localized routing signals, examples, and labels
 - Problem Archaeology: root trace, problem statement, assumption audit, constraint provenance
 - Solution Reconstruction: system model, option categories, independent drafts, bounds and end-to-end inversion test
 - Bestness Check: fit criteria, closest alternative, stop point
@@ -12,47 +11,6 @@ Read the sections selected by `SKILL.md` for the current decision.
 - Plan Synthesis: responsibilities, transition and acceptance evidence
 - Decision Views: source identity, layout and inspection of derived diagrams and comparisons
 - Evidence Conventions: verified evidence, derived conclusions, and unverified premises
-- Artifact Location: default path rules for saved Markdown plans
-- Plan File Output: saved plan output shape
-
-## Localized Request and Output Rules
-
-Use this section only when request language, route examples, or saved artifact labels need localized handling. Keep planner mechanics in `SKILL.md`. This section maps language-specific signals and labels.
-
-### Chinese Routing Signals
-
-| Route | Signals |
-|---|---|
-| Planner | `第一性原理`, `最佳方案`, `最佳实现`, `给出方案`, `先写方案`, `还有更好`, `是否应该`, `最佳了吗`, `取舍`, `架构演进`, `优化方案`, `ROI`, `值不值得做`, `现在要不要做` |
-| Research-first | `深度分析`, `排查`, `定位`, `为什么`, `根因`, `掌握链路` |
-| Review/critique | `计划评审`, `方案评审`, `审查计划`, `审查方案`, `看看这个计划有没有问题` |
-
-### Chinese Route Examples
-
-- `是否应该替换 X?` / `还有更好的吗?` / `最佳了吗?` -> Planner.
-- `先不写代码，给最佳方案` / `给一个架构演进方案` -> Planner. `给最佳方案` selects the route, `先不写代码` only bounds scope.
-- `深度分析为什么失败` -> Research-first. Plan only if the user asks for a fix path.
-- `把方案转成实施计划` -> preserve the chosen solution. For an unavailable conversion, report that limit.
-- `审查这个方案有没有问题` -> evaluate the existing proposal read-only. State any missing review capability.
-
-### Chinese Output Labels
-
-For Chinese requests, use Chinese prose and section labels. Keep code identifiers, commands, paths, status tokens, and quoted source text unchanged.
-
-| English label | Chinese label |
-|---|---|
-| Input sources | 输入来源 |
-| Recommendation | 建议 |
-| Current-best path | 当前最佳路径 |
-| Bestness Check | 最佳性检查 |
-| Coverage map | 覆盖映射 |
-| Next verification step | 下一步验证 |
-| Root problem | 根问题 |
-| True constraints | 真实约束 |
-| Assumptions | 假设 |
-| Closest alternative | 最接近替代方案 |
-| Failure mode | 失败条件 |
-| Open questions | 开放问题 |
 
 ## Problem Archaeology
 
@@ -315,7 +273,7 @@ to build speculative capacity now.
 ## Plan Synthesis
 
 For an implementation plan, apply the [plan requirements](plan.md#plan-synthesis).
-Keep open decisions separate from any requested breakdown of settled work.
+Keep open decisions separate from the plan for settled work.
 
 ## Decision Views
 
@@ -354,35 +312,3 @@ interactions used in the explanation and state what remains unverified.
 - Quantify decision-relevant claims when evidence supports them.
 - Present tradeoffs honestly. Do not force a pick when constraints do not
   support one.
-
-## Artifact Location
-
-For saved Markdown artifacts, select the first applicable location:
-
-1. The path that the user supplies.
-2. The existing workspace documentation area for that artifact type, not the skill name.
-3. A new workspace directory: `docs/plans/` for plans, `docs/decisions/` for decision memos or `docs/adr/` for formal ADRs.
-4. The environment's designated user-facing output directory.
-5. The OS temporary directory. Return the full path and explain why no workspace location was available.
-
-Write to ADRs, issues, memory or canonical project documents only on request or at a supplied path.
-
-Use `YYYY-MM-DD-topic.md` for new plans by default.
-Update the same file for the same topic and date.
-If multiple artifacts must coexist, add `-2` or use `-HHmm` for time-sensitive snapshots.
-Do not date canonical files such as `CONTEXT.md`, ADRs or project profiles.
-
-## Plan File Output
-
-When you save a plan, write or update the artifact first.
-Start with the decision, acceptance evidence and next check. Put supporting analysis after them.
-
-For a handoff, link the sources for confirmed constraints and the evidence needed to resume.
-Use paths or URLs the recipient can resolve.
-
-For a command-based check, verify the full command against the target revision's documentation or code.
-
-- If verified, include all required arguments, prerequisites and inputs the recipient must supply.
-- Otherwise, name the source to inspect next. Do not supply a run command.
-
-After you save the plan, give only the summary, path and unresolved risks in chat.

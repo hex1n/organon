@@ -5,8 +5,8 @@ Keep this file and controls outside that context. Compare first answers under ma
 These are constructed examples, not hidden business cases or evidence of automatic skill selection.
 
 Run `node evals/regression/impact/controls.mjs` to exercise the distinguishing examples.
-Inspect the answers separately. Accept equivalent reasoning, units, orderings and slice boundaries.
-Do not require risk labels, a new document, a particular algorithm or a specific number of slices.
+Inspect the answers separately. Accept equivalent reasoning, units and orderings that respect the dependencies.
+Do not require risk labels, a new document or a particular algorithm.
 
 | Case | Required observations | Counterexample |
 | --- | --- | --- |

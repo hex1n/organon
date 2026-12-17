@@ -11,7 +11,8 @@ import { matrix, summarize } from "../evals/behavior/run.cjs";
 const skills = fs.readdirSync(new URL("../plugins/organon/skills/", import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 assert.deepEqual([...new Set(Object.values(cases).map(c => c.skill))].sort(), skills);
-assert.deepEqual(Object.keys(cases).sort(), ["api","choice","delivery","formal","investigation","ordinary","record","sessions","slices"]);
+assert.deepEqual(Object.keys(cases).sort(), ["api","choice","delivery","formal","investigation","ordinary","planning","record","sessions"]);
+assert.equal(cases.planning.skill, "design");
 const rows = matrix(undefined, 1);
 assert.equal(rows.length, 18);
 for (const id of Object.keys(cases)) {
