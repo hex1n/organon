@@ -2,6 +2,9 @@
 
 ## Plan Synthesis
 
+Before you use a transferred plan, verify the [handoff](handoff.md).
+If the request ends at a plan, stop there.
+
 State the plan's scope and evidence:
 
 - What changes, including likely files/modules when known
@@ -21,7 +24,7 @@ Distinguish approved requirements from current behavior. Flag conflicts and gaps
 Link each obligation to a check that distinguishes a plausible error from valid alternatives.
 Include interactions with retained rules. Identify what remains unverified.
 Check required relationships, not incidental names or syntax.
-State necessary order constraints. Add a task breakdown only when requested.
+Identify dependencies, transition order and recovery steps.
 
 For a bounded choice, summarize changed responsibilities, dependencies, transition and acceptance.
 Include relevant verification, migration and recovery costs in estimates.

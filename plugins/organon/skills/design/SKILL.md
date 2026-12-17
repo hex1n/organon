@@ -1,7 +1,7 @@
 ---
 name: design
 description: >
-  Resolve open choices from first principles, including architecture and system design. Use for 第一性原理, 最佳方案, 选型, 选哪个, 哪个更好, 该设多少, 要不要做, 架构设计, 系统设计 or A 还是 B. Record or split settled decisions for 记一下这个决定, 留痕, 写 ADR, 实施计划 or 拆成实施切片.
+  Resolve open choices from first principles, including architecture and system design. Use for 第一性原理, 最佳方案, 选型, 选哪个, 哪个更好, 该设多少, 要不要做, 架构设计, 系统设计 or A 还是 B. Record settled decisions or prepare implementation plans for 记一下这个决定, 留痕, 写 ADR or 实施计划.
 ---
 
 # Design
@@ -20,7 +20,7 @@ For a supplied proposal or settled choice, go directly to the requested conversi
 
 - For a requested task trail, use [the trail tool](references/record-only.md#task-trail).
 - To document it, use [record a decision](references/record-only.md).
-- To plan or split it, use [implementation slices](references/split-only.md).
+- To prepare an [implementation plan](references/plan.md#plan-synthesis), preserve the agreed design.
 
 For conversion alone, skip option analysis and system design. Use the following checks only for open choices.
 
@@ -29,7 +29,7 @@ For conversion alone, skip option analysis and system design. Use the following 
 For open design work, reconsider only the choices affected by a failed premise.
 Name the observer, required result and success condition.
 Trace disputed constraints to their source and scope. Separate them from conventions, measurements and assumptions.
-For localized routing or output, consult [language examples](references/reasoning.md#localized-request-and-output-rules).
+For localized routing or output, consult [language examples](references/localization.md).
 
 If impact is unclear, establish the affected operation before treating the choice as local.
 For a proven mechanical change, verify the local effect.
@@ -71,7 +71,6 @@ For deadlines, uncertain outcomes or retries, apply the [guarantee checks](refer
 For a decision set, preserve [decision IDs and dependencies](references/reasoning.md#decision-synthesis).
 
 For a requested plan, [map obligations to checks](references/plan.md#plan-synthesis).
-For requested slices, [split settled choices](references/split-only.md) and isolate unresolved ones.
 For an open choice followed by a requested ADR, use the [record format](references/decision.md).
 Name the unresolved risks and the evidence that would reverse the recommendation.
 Check every summary against the same premises before delivery.

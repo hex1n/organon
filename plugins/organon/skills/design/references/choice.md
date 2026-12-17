@@ -77,5 +77,5 @@ Stop when further comparison cannot change the recommendation or next check.
 If the user challenges the decision again, identify the new evidence or criterion that changes it.
 Otherwise, retain the supported recommendation and next check.
 
-For saved output, check [artifact location](reasoning.md#artifact-location) and [plan delivery](reasoning.md#plan-file-output).
+For saved output, check [artifact location](plan.md#artifact-location) and [plan delivery](plan.md#plan-file-output).
 For comparisons, use [decision views](reasoning.md#decision-views).

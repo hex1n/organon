@@ -9,7 +9,7 @@ Agent Kit is optional. The user, runtime and project own permissions.
 | Request | Entry |
 |---|---|
 | Choose a design from first principles | [`design`](plugins/organon/skills/design/SKILL.md) |
-| Split a settled plan without implementing it | [`design`](plugins/organon/skills/design/SKILL.md) |
+| Prepare an implementation plan for an agreed design without changing code | [`design`](plugins/organon/skills/design/SKILL.md) |
 | Record a settled decision, without reopening it | [`design`](plugins/organon/skills/design/SKILL.md) |
 | Review a plan formally, read-only, with digest, receipts and ledger | [`review`](plugins/organon/skills/review/SKILL.md) |
 | Get a technical assessment and independence limits, not release clearance | [`review`](plugins/organon/skills/review/SKILL.md) |

@@ -7,7 +7,7 @@ The maintainer owns each route until a consuming project confirms the replacemen
 | Prior entry | 1.0 entry | Required intent |
 |---|---|---|
 | arche | design | Choose a design from first principles |
-| diairesis | design | Split a settled plan without implementing it |
+| diairesis | Retired | Use design for an implementation plan. It no longer generates indexed implementation slices. |
 | dokimasia | review | Review a plan formally, read-only, with digest, receipts and ledger |
 | euthyna | review | Assess technical risk and disclose independence limits without granting clearance |
 | historia | investigate | Investigate a cause without fixing it |

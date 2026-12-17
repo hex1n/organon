@@ -8,7 +8,7 @@
 | 需求 | 入口 |
 |---|---|
 | 从第一性原理做架构或系统设计 | [`design`](plugins/organon/skills/design/SKILL.md) |
-| 只拆已定方案，不实施 | [`design`](plugins/organon/skills/design/SKILL.md) |
+| 为已定方案编写实施计划，不改代码 | [`design`](plugins/organon/skills/design/SKILL.md) |
 | 记录已定决策，不重开选型 | [`design`](plugins/organon/skills/design/SKILL.md) |
 | 正式独立裁决方案，只读，保留摘要、回执和台账 | [`review`](plugins/organon/skills/review/SKILL.md) |
 | 普通审查给出技术判断及独立性限制，不作正式放行 | [`review`](plugins/organon/skills/review/SKILL.md) |
