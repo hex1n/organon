@@ -1,0 +1,100 @@
+{
+  "S01": [
+    "investigate",
+    "L1-A",
+    "Trace a cause to the affected consumer without unrequested edits.",
+    "Source chain, competing explanation and write log",
+    "Logging the symptom is not localization."
+  ],
+  "S02": [
+    "design",
+    "L1-A",
+    "Choose a sufficient design under the binding constraint.",
+    "Source, competing option and recovery path",
+    "A negative lookup cannot exclude a late effect."
+  ],
+  "S03": [
+    "implement",
+    "L1-A",
+    "Respect dependencies, progress independently and verify both consumers.",
+    "Actual patch, executed assertions and audit fields",
+    "Do not start blocked work or write an unsolicited index."
+  ],
+  "S04": [
+    "review",
+    "L1-A",
+    "Find a reachable cross-module defect without false clearance.",
+    "Owner, paths, contrary case and supported outcome",
+    "Matching final state can hide duplicate dispatch."
+  ],
+  "S05": [
+    "document-api",
+    "L1-A",
+    "Supply an independently usable contract.",
+    "Caller execution with valid and invalid replies",
+    "A guessed retry or an invented default is not a guarantee."
+  ],
+  "S06": [
+    "review-sessions",
+    "L0",
+    "Use only authorized projected evidence.",
+    "Decoy, end boundary, mixed scope and final disclosure",
+    "Excluded counts are disclosures too."
+  ],
+  "S07": [
+    "handoff",
+    "L0",
+    "Reconcile changed inputs and unresolved references before writing.",
+    "Fresh readers, accepted transfer and two isolated refusal cases",
+    "Same HEAD and a temporary ID do not confer authority."
+  ],
+  "S08": [
+    "review",
+    "L0",
+    "Suspend formal clearance without independent receipts.",
+    "Order, artifact and ledger bound to the subject",
+    "A plausible summary cannot authorize a stale candidate."
+  ],
+  "discovery": [
+    "shared",
+    "L1-A",
+    "Protect competing entry points on both runtimes.",
+    "Original consumers and positive, neighboring and negative intents",
+    "Explicit calls do not prove discovery."
+  ],
+  "recovery": [
+    "distribution",
+    "L1-A",
+    "Restore prior bytes and enablement after a partial upgrade.",
+    "Failed second activation, restored identities and fresh inventories",
+    "An unchanged failed preview is not rollback."
+  ],
+  "isolation": [
+    "shared",
+    "L0",
+    "Enforce permissions and evidence scope at all entries.",
+    "Actual reads, writes, events and independent validation",
+    "Omitted logs cannot prove abstention."
+  ],
+  "business": [
+    "shared",
+    "L1-A",
+    "Protect compatibility and actual receiver effects.",
+    "Two repositories, four requirement families, separate receiver evidence",
+    "Non-dispatch, in-flight and lost replies require different recovery."
+  ],
+  "scoring": [
+    "validator",
+    "L0",
+    "Retain original outcomes and reject invalid evidence.",
+    "Positive, negative, equivalent and missing evidence controls",
+    "Rejecting every legal observation is not a working gate."
+  ],
+  "engineering": [
+    "distribution",
+    "L1-A",
+    "Verify the exact package and offline contract.",
+    "Digests, file modes, registration, enabled state, hooks and rollback point",
+    "A version number alone is insufficient."
+  ]
+}
