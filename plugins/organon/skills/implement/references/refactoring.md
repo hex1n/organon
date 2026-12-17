@@ -20,7 +20,7 @@ Implement governs intended changes. Each artifact serves a target or its transit
 
 ## Separate movement from meaning
 
-Separate mechanical movement from semantic changes when that simplifies verification. Check state meaning, errors, order, effects, compatibility and caller obligations. Otherwise state and verify both obligations together. A new decision owner needs structural evidence even with unchanged behavior. Moved lines alone do not make a slice mechanical.
+Separate mechanical movement from semantic changes when that simplifies verification. Check state meaning, errors, order, effects, compatibility and caller obligations. Otherwise state and verify both obligations together. A new decision owner needs structural evidence even with unchanged behavior. Moved lines alone do not make a change mechanical.
 
 ## Choose the transition
 
@@ -57,7 +57,7 @@ Track each temporary surface in `.scratch/YYYYMMDD-task-name/` or the task trail
 
 ## Migrate and recover
 
-After migration slices, check for duplicated rules and new consumers of the old
+After each migration step, check for duplicated rules and new consumers of the old
 path. Stop advancing the affected migration on an unexplained mismatch. Resolve
 it as a defect, an intended change, or a missing authority decision before moving
 more consumers. Continue work independent of that mismatch.

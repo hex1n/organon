@@ -1,6 +1,6 @@
 # Tests
 
-Read before writing or changing tests. Also read before judging structural checks, test doubles or reduced contexts such as slices.
+Read before writing or changing tests. Also read before judging structural checks, test doubles or reduced contexts.
 
 ## Writing tests
 

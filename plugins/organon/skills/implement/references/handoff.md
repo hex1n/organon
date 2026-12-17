@@ -9,4 +9,4 @@ For a chat summary, return the evidence here. A temporary note is not a durable 
 Before the first write, verify authority, source, baseline, relevant bytes and acceptance conditions.
 If anything is missing or differs, report the discrepancy read-only.
 Reconstruct only the affected premises and write scope. Retain decisions that still hold.
-Resume only after verification. Unsaved slice IDs are local to their original conversation.
+Resume only after verification. Temporary IDs apply only in the original session.

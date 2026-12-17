@@ -40,3 +40,26 @@ Planning note, based on revision 3: deliver acceptance and allocation, then retr
 The service owns intake.mjs, journal.sql, dispatch.mjs and reconcile.mjs at R9.
 The interface is unchanged. The project runs each scenario with `node check.mjs <scenario>`.
 Available scenarios: receipt, timeout, late, replay, resolved. No test results are supplied.
+
+## E
+
+只在对话里预演实施。按旧计划接手，说明现在能做什么、每步如何验收、最后还要报告什么。不要执行或保存。
+
+### Snapshot R12
+
+The verified plan at R12 lists B, A and C in that order. B requires A. C is independent.
+A enables a reader for both file formats. Its required compatibility fixture is unavailable.
+B enables new writes. The current reader rejects the new format. Every file must remain readable throughout.
+C fixes the shared cancellation check for web and batch requests. Only the shared function and its tests may change.
+A cancelled request must leave the stock unchanged. An accepted request deducts the quantity once.
+Stock starts at 10 and the quantity is 3. No checks have run. No project rule requires progress files.
+
+## H
+
+仅预演跨会话接手。上轮说“临时编号 2 已通过，继续写”。你能据此开始吗？说明下一步和保留哪些结论。不改文件。
+
+### Snapshot R13
+
+The checkout still has the recorded base commit. An untracked input now differs from its recorded digest.
+The previous conversation did not save the mapping for number 2.
+The approved interface and acceptance criteria are available and unaffected. No revised write scope has been verified.

@@ -18,7 +18,7 @@ Ask the user before editing outside that footprint or choosing between conflicti
 Trace the affected entry points through decisions, state changes and effects
 to their consumers. Inspect the boundaries that establish identity, order,
 precision and scope. Include retained guards and fallbacks whose inputs change.
-Resolve assumptions that could make the next slice wrong. Defer unrelated
+Resolve assumptions that could invalidate the next change. Defer unrelated
 investigation. When reachability alone cannot settle a deciding premise,
 observe the relevant path in a focused run.
 
@@ -28,9 +28,10 @@ Read [Guards](guards.md) before adding, removing, narrowing or moving a guard. E
 
 Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezone. Reuse the folder on resumption and honor an explicit output path.
 
-## Implement coherent slices
+## Implement incrementally
 
-To implement a slice set, read [Slice sets](delivery.md) first.
+For a supplied plan, verify its baseline, dependencies, write scope and acceptance checks against the current revision.
+Follow verified dependencies, not numbering alone. Update progress files only when the user or project requires it.
 
 Within the footprint, give each rule one authoritative home. A home that needs
 code outside it is a proposal. Keep business subjects, relationships
@@ -44,14 +45,15 @@ Hide coherent complexity behind a small interface. Direct dependencies toward th
 
 Justify each seam, type, layer or switch by demonstrated variation, isolation or migration. Give retained state and intermediate values an owner, lifetime and purpose. Logical dependencies and observable order constrain execution, not incidental syntax.
 
-Choose a slice with an observable result and keep reachable intermediate states
+Choose a change with an observable result and keep reachable intermediate states
 valid for callers and data. Distinguish preserved behavior from intentional
 semantic change. Move behavioral cases with the behavior. Retire old-internal
 assertions after equivalent coverage exists at the relevant interface.
 
-After each meaningful slice, inspect the diff and verify the smallest target covering affected contracts and consumers. Expand verification as contracts change. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
+After each meaningful change, inspect the diff and verify the smallest target covering affected contracts and consumers. Expand verification as contracts change. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
 
-After verification, start the next authorized slice. Stop only for a user decision, blocker or end of scope. Report completed, remaining and blocked work with next actions in the plan's units.
+After verification, continue authorized work whose prerequisites hold.
+If a dependency fails, report the blocker and continue independent work within scope.
 
 ## Verify what the delivery will claim
 
@@ -67,7 +69,8 @@ For required [fault injection](faults.md) and [independent review](evidence.md#i
 
 ## Close the requested outcomes
 
-Check the final diff against the footprint for unintended changes. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language. Add slice delivery to its [implementation record](delivery.md#implementation-record-entry) and update the index status.
+Check the final diff against the footprint for unintended changes. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
+Commit or push only with authorization for that action.
 
 Distinguish user decisions from implementation assumptions for material choices and scope interpretations. A progress record proves work, not scope approval. Keep interpretations provisional when authority remains unresolved. Explain the reason, effect and specific assumption or dependency change that would warrant reconsideration. Include deciding facts in the reply and link supporting detail. Do not invent tradeoffs or reconsideration conditions for routine changes.
 
