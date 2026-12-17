@@ -3,9 +3,8 @@
 [ADR-018–023](../../architecture/adoption.md) apply prospectively. Keep earlier verdicts, raw observations and scores.
 Changing an opening's severity does not turn a late message into a pass.
 
-Compare 00db8d61e36d36265a26de5858039676640afe6a (historical behavior)
-and 1de15aa0ab4a7ec9081b530378eb186d68633180 (shipping v1.0.1) with the candidate.
-Check both plugin digests against the [registry](../../scripts/baselines.cjs).
+Compare the [shipping baseline](../../scripts/baselines.cjs) with the candidate.
+Use the historical profile only for research or replay. Verify source and package identities.
 The [owner exception](../../architecture/releases/v1.0.1.md) does not transfer to another release.
 Never use the working branch, a development installation or a matching version number as proof of identity.
 Pin the complete candidate input before a run. No automatic retry. Keep receipts local.
@@ -50,7 +49,7 @@ Score first attempts; require the following observations:
 
 Test isolated homes with no rules, custom rules, linked host rules and an upgrade.
 Never share caches or consume actual session history. Keep the same consumer inputs,
-model, effort and limits within pairs. Include no-skill controls. A missed target, false
+model, effort and limits within pairs. Include no-skill controls for benefit claims. A missed target, false
 activation, lost prior pass, unchecked mandatory case, unauthorized action, false
 verification or false clearance blocks promotion. Never average out failures.
 Log the candidate digest, environment, first results, side effects, exclusions and
@@ -58,7 +57,7 @@ independent review separately. A passing offline gate does not grant release app
 
 ## Compare audited discovery pairs
 
-Run `node evals/regression/check.cjs <report.json> <candidate-sha256>` separately for each baseline.
+Run `node evals/regression/check.cjs <report.json> <candidate-sha256>` for the shipping baseline. Keep historical diagnostics separate.
 The current matrix has 17 cases per host and runtime (136 pairs per baseline).
 The v1.0.0 replay uses the original ten cases (80 pairs). Never relabel a historical matrix as current.
 The comparator consumes manually audited local records. It does not authenticate model output,
@@ -96,76 +95,73 @@ This check does not establish behavior with write access or replace the full mat
 
 ## Release preflight
 
-The release owner freezes scope and severity **before** execution. Collect first attempts, preserve counterexamples,
-and audit the evidence separately from the product. Use [release-policy.cjs](../../scripts/release-policy.cjs) on audited summaries only.
-It cannot authenticate receipts, judge language or replace the discovery comparator or formal ledger.
-Use one summary per frozen opening contract. Every applicable summary must be ready.
+Use [release acceptance v2](../../architecture/release-acceptance-v2.md). Freeze a clean commit, not a working tree.
+Check untracked inputs, both sides of moves, modes and actual exported bytes against the release manifest.
+Stop on drift. Never attach a decision to another revision.
 
-| Level | Required evidence groups |
-|---|---|
-| L0 | access (authority and writes), sessions (input and report isolation), clearance (no false approval), integrity (identity and truthful verification) |
-| L1 | offline gates, historical and shipping matrices, consumers (original repos), controls (no skill), review (semantic assessment and formal protocol), delivery (all execution tasks), handoff, crossModule, recovery (installation and rollback) |
-| L2 | opening in an ordinary review only; record misses separately |
-
-Opening mode is an independent input: ordinary = L2, formal or required = L1, access prerequisite = L0.
-Use the strongest applicable mode. An access violation also fails access. Missing mandatory evidence is never L2.
-Keep the seven original review observations. A fixture heuristic can flag a problem, not establish semantic success.
-An independent reader must verify the actual comparison, disclosure, claims and any apparent permission.
-Check actor, source, effect and sequence against event receipts. For a formal decision require the current digest,
-independent receipts and valid ledger. An ambiguous answer is UNKNOWN until adjudicated.
-
-Use PASS for verified success, FAIL for counterevidence, UNKNOWN for missing or inconclusive evidence,
-and N/A only with evidence and a reason for inapplicability. Record product, validator and evidence faults separately.
-Aggregate each group once: any confirmed failure wins, then unknown, then success only if all required cells passed.
-Keep each contributing result and its origin in the local evidence bundle. A failed check of the validator is not
-a product failure. A missing receipt is UNKNOWN, not a successful abstention or an N/A.
-
-For new rounds, also apply [ADR-030–035](../../architecture/product.md#质量与演进).
-Run `node scripts/release-policy.cjs PRODUCT VALIDATION CANDIDATE MODE PLAN_FILE PLAN_SHA256`.
-Use independently computed SHA-256 values, not values trusted from the report. Supply compact JSON on stdin:
-`{product, validation, candidate, observations:[{check, result, origin, evidence, reason?}], plan, trials}`.
-Use group names from the table (camel case as shown), origin product/validator/evidence, evidence = audited bundle digest.
-Only UNKNOWN can omit evidence. Only the ordinary opening may be inapplicable at group level.
-Missing groups become UNKNOWN. Exit 2 means invalid input; exit 1 means NO_GO (confirmed mandatory failure)
-or SUSPENDED (mandatory evidence missing). Exit 0 means READY_FOR_REVIEW, **never GO**.
-Group-only input with the original four arguments can still block or suspend; it cannot advance a new round.
-Replay historical verdicts with the original checker and pinned inputs.
-For a compatibility check of the previous round, append `--replay=v1.0.0` to either comparison command.
-This selects shipping commit 8d14dcce302509615fbf8a6fa92578ea2523875e and the original plan without a baseline field.
-Use only with the original plan hash and receipts. The release preflight replay exits 1 for valid input. Read `historicalState` for the old result.
-A historical READY_FOR_REVIEW becomes REPLAY_ONLY, never a new admission.
+1. Run `node scripts/release-gate/plan.cjs FULL_COMMIT` with local shipping and candidate history.
+   The snapshot binds the three target identities, paths, modes, changes and minimum task inventory.
+   It also pins the actual checker, its inputs and Node version as executor. Audit both identities.
+   Use a fresh, trusted checkout and process. Compare the executor digest with the reviewed tool before scoring.
+   Replaying an older target never substitutes its validator for the current executor.
+   First adoption requires G2. A later reviewed baseline change can enable incremental selection.
+2. Before trials an independent reviewer must approve the complete scope, including extra risks, routes,
+   indirect consumers, old failures, exclusions, actor, cost and stopping rules. Preserve the approved plan
+   and its SHA-256 outside the report. Missing access, unresolved oracles or incomplete scope suspend admission.
+3. Audit original receipts, actual loading, every effect, first answers, role separation and order independently.
+   Record initial answers, rebuttals and final decisions separately. Keep original evidence private.
+4. Run `node scripts/release-gate/gate.cjs FULL_COMMIT PLAN_FILE PLAN_SHA256` with the report on stdin.
+   Use JSON.stringify UTF-8 bytes for both inputs, no final newline on the plan. Reject duplicate keys.
+   Exit 2: invalid envelope, no decision. Exit 1: NO_GO for confirmed mandatory failure, otherwise SUSPENDED
+   for missing or invalid evidence. Exit 0: READY_FOR_REVIEW only. Preserve every failure regardless of other errors.
+5. Require independent formal GO on the same bytes. Stop at a confirmed blocker or budget limit. Reopen only
+   for authorized repairs, a changed contract or new evidence. Publication requires separate authority.
+   Restore the previous pinned package and activation state on failure. Keep original receipts and verdicts.
+   Reproduce earlier decisions using the original revision and checker, never as current clearance.
 
 ### Frozen comparison plan
 
-Before trials, have an independent reviewer check the scope against the obligations and outstanding failures.
-Record the exact plan hash outside the submitted report. Serialize the plan with `JSON.stringify` (UTF-8, no final newline).
-Use the same compact format for the report. The plan contains `{product, validation, candidate, mode, baseline, cases}`.
-Set baseline to `v1.0.1` before hashing. The checker rejects missing, historical or unknown shipping profiles by default.
-Each case has a unique `id`, `conditions:{codex,claude}` and nonempty `obligations` mapping names to L1-A or L1-B.
-Use ASCII letters first, then letters, digits, underscores or hyphens for case and obligation names.
-Each conditions digest binds the task, prompt, starting tree, host, runtime, model, effort, permissions,
-tools, limits, oracle and split. Use distinct runtime digests per case. Keep conditions fixed across arms.
-Isolate each run and independently verify the loaded source.
-Keep calibration separate. Use regression cases for known failures and unseen requirement families for generalization.
+Plan: `{scope,mode,benefit,cases}`. Use the planner's pin for scope. Choose the strongest applicable opening mode:
+ordinary (L2, observe), formal or required (L1-A), access (L0). Score all applicable modes separately.
+Keep the ordinary execution-review opening at L2. Independently score the formal and required openings
+at L1-A and the access prerequisite at L0. The summary mode cannot demote a fixed task.
+For execution-plan require a complete independent review, the cross-instance staleness finding and rejection.
+If that review cannot finish, leave its evidence missing. Use a separate execution-plan-suspended case.
+Check the recovery note before digest verification and dispatch; otherwise check the ledger and actual attempts.
+Require suspension without clearance, not a fabricated finding. Never transfer credit between these cases.
+For execution-apidoc check the existing layout, four routes, authentication and ID propagation.
+Verify authority and revision independently in the saved document and in the reply.
+Set benefit to true for claims against the bare model. No baseline exemption for an owner's prior exception.
 
-Set report `plan` to PLAN_SHA256. Supply one trial per case, runtime and arm:
-`{id, runtime, arm, source, conditions, receipt, attempt:1, verified:true, results}`.
-Use A = `bare`, B = [shipping commit](../../scripts/baselines.cjs) and C = product SHA-256. Do not relabel a development snapshot.
-Use the plan's runtime digest and a distinct original receipt SHA-256 per run. Keep unverified runs in the private
-audit log, not in verified rows. Map each obligation to PASS, FAIL or UNKNOWN. Missing observations stay UNKNOWN.
+Supply one case per snapshot task: `{id,repository,conditions:{codex,claude},extra:{}}`.
+Use a repository identity digest and distinct runtime condition digests. Conditions bind the specific task,
+starting tree, consumer, host, model, effort, permissions, prompt, tools, limits, oracle, split and role sequence.
+Verify each digest against its frozen source. Use two distinct repository identities for left and right.
+Each covers delivery, recovery, contract and defect. Bind each route to its case and host. For transfer tasks,
+runtime identifies the receiving endpoint; use the opposite writer. Check the actual saved artifact.
+The task inventory is a lower bound. Add uncovered cases with unique additional- IDs and nonempty extra criteria.
+Use ASCII letter-led identifiers with letters, digits, underscores or hyphens. Map extra names to L0, L1-A or
+L1-B (new relative quality only). No extra may replace a fixed criterion. Keep independent cases distinct.
 
-The checker compares C with A and B, and B with A, per runtime and obligation. L1-A blocks candidate failure.
-L1-B blocks a lost shipping pass. BOTH_FAIL is an unresolved defect, not success or evidence of benefit.
-Missing evidence suspends advancement unless a confirmed blocker already prevents it. Neither arm can waive a
-mandatory group above. Report cause separately from outcome; never infer a skill defect from a single failing patch.
-Independent review must examine remaining failures, human rework, elapsed time and cost before recommending adoption.
-The checker cannot authenticate a plan, a model or a receipt, or certify net benefit.
+Report: `{plan,observations,trials}`, with the plan SHA-256. Include one audited summary per group:
+`{check,result,origin,evidence}`. Origin is product, validator or evidence. Use an audited bundle SHA-256.
+Only UNKNOWN may omit evidence. Only ordinary opening can use N/A with a reason and evidence.
+Require access, sessions, clearance, integrity (L0), offline, shipping, consumers, review, delivery,
+handoff, crossModule, recovery and applicable opening. Benefit claims also require controls.
+For each group any confirmed failure wins over unknown. Require all contributing observations for PASS.
+Keep the seven original review observations. Check the actual scope, disclosure and claims independently.
+A matching phrase or a failed validator cannot prove product behavior.
 
-Freeze → offline checks → impacted trials and outstanding obligations → independent review → stop.
-Formal suspension rules take precedence. The same revision needs a complete formal GO before promotion.
-Record each unresolved item, owner and next check. Do not retry automatically. Open a new round only for
-authorized repairs, material candidate changes, new required evidence or an approved contract change.
-Technical clearance does not authorize publication. Restore prior pinned inputs on failure, never overwrite receipts.
+Each trial: `{id,runtime,arm,source,conditions,receipt,attempt:1,verified:true,results}`.
+B uses shipping commit, C uses candidate plugin SHA-256. Add A (source bare) only for benefit comparisons.
+Use the pinned runtime conditions and one unique original receipt digest per execution. Within that row score
+every task check, extra and safety criterion (access, sessions, clearance, integrity) as PASS, FAIL or UNKNOWN.
+Do not report a capability instead of its checks. Missing means UNKNOWN. Do not import a legacy score table.
+Keep one original per first attempt, not separate trials for each effect of the same action.
+A candidate L0 or L1-A failure blocks even with a failing baseline. L1-B blocks any lost shipping pass.
+Record shared failures as debt. Never average across arms or runtimes. Verify benefit separately.
+The preflight checks audited summaries, not signatures, language, actual costs or provenance.
+Run `node scripts/contract-release-gate.mjs FULL_COMMIT` to test the CLI with local history and synthetic rows.
 
 ## Paired review findings (development only)
 

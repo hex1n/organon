@@ -5,7 +5,23 @@ const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const catalog = require("./catalog.json");
-const { requirements, impact } = require("../release-policy.cjs");
+// Union, not an exemption list. Supply both paths of a rename.
+function impact(paths) {
+  const checks = new Set();
+  for (const name of paths) {
+    const entry = /^plugins\/organon\/skills\/([^/]+)\/(.+)$/.exec(name);
+    if (entry) {
+      checks.add("behavior:" + entry[1]);
+      if (entry[2] === "SKILL.md") checks.add("discovery");
+    } else if (/^README(?:\.zh-CN)?\.md$/.test(name)) checks.add("docs");
+    else if (/^(scripts\/(?:install-|host-rules|(?:assert|contract)-installation)|MIGRATION\.md)/.test(name)) checks.add("recovery");
+    else if (/^(evals\/review-output\.cjs|evals\/codex\/(?:selftest|lib\/check|tasks\/[^/]+\/check)\.cjs|scripts\/assert-(behavior|regression)\.mjs)$/.test(name)) checks.add("replay");
+    else checks.add("full");
+  }
+  return [...checks].sort();
+}
+
+
 const skills = new Set(["investigate","design","implement","review","document-api","review-sessions"]);
 const sha = data => createHash("sha256").update(data).digest("hex");
 const valid = x => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
@@ -14,7 +30,7 @@ const core = ["design", "implement", "investigate", "review"];
 function changes(base, head, cwd) {
   for (const rev of [base, head]) assert.equal(/^[0-9a-f]{40}$/.test(rev), true);
   const git = (...args) => execFileSync("git", ["--no-replace-objects", ...args], {
-    cwd, encoding:"utf8", maxBuffer:32 << 20, env:{ ...process.env, GIT_NO_LAZY_FETCH:"1" }
+    cwd, encoding:"utf8", maxBuffer:32 << 20, env:{ ...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith("GIT_"))), GIT_NO_LAZY_FETCH:"1" }
   });
   for (const rev of [base, head]) assert.equal(git("cat-file","-t",rev).trim(),"commit");
   const fields = git("diff","--raw","--no-abbrev","--no-renames","--no-ext-diff","-z",base,head,"--").split("\0");
@@ -40,13 +56,13 @@ function plan(files, { first=true, outstanding=[], escalations=[] }={}) {
     triggers.get(id).add(reason);
   };
   const expand = why => full.add(why);
-  const legacyImpact=impact(files.map(f=>f.path));
-  if (legacyImpact.includes("full")) expand("current policy requires full coverage");
+  const affected=impact(files.map(f=>f.path));
+  if (affected.includes("full")) expand("unknown or shared input");
   if (first) expand("no accepted capability baseline");
-  if (!files.length && !first && !outstanding.length) expand("empty or unverified diff");
+  if (!files.length && !first) expand("empty or unverified diff");
   for (const reason of escalations) { assert(typeof reason==="string" && reason.trim()); expand(reason); }
   for (const id of Object.keys(catalog)) {
-    if (/^S\d\d$/.test(id) || ["engineering","isolation"].includes(id)) add(id,"release floor");
+    if (/^S\d\d$/.test(id) || ["engineering","isolation","recovery"].includes(id)) add(id,"release floor");
   }
   const debts=new Map();
   for (const {id,capability} of outstanding) {
@@ -107,8 +123,8 @@ function plan(files, { first=true, outstanding=[], escalations=[] }={}) {
     recovery:["upgrade","broken","disabled","drift","rollback"],
     S07:["accepted","drift","unmapped"]
   })) if(triggers.has(id)) for(const variant of variants) obligations[id+"-"+variant]=id;
-  return {legacyImpact,obligations,shadowOnly:true, tier:full.size?"G2":[...triggers.values()].some(v=>[...v].some(x=>x!=="release floor"))?"G1":"G0",
-    fullReasons:[...full].sort(), capabilities, retainedGroups:Object.keys(requirements).sort(),
+  return {affected,obligations, tier:full.size?"G2":[...triggers.values()].some(v=>[...v].some(x=>x!=="release floor"))?"G1":"G0",
+    fullReasons:[...full].sort(), capabilities, 
     catalog:sha(JSON.stringify(catalog)), diff:sha(JSON.stringify(files)), research:false};
 }
 
