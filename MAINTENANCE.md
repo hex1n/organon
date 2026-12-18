@@ -44,7 +44,8 @@ to what ran.
 
 Apply the [release preflight](evals/regression/README.md#release-preflight) before formal review.
 Combine all affected rows, including deleted files, untracked additions and both sides of moves.
-The `impact(paths)` helper in `scripts/release-policy.cjs` provides a conservative starting point.
+Freeze a clean commit including all release inputs. Use `node scripts/release-gate/plan.cjs FULL_COMMIT`.
+The planner reads committed objects only. Reject any unpublished input or mode mismatch before using the plan.
 Escalate cross-cutting changes or unknown impact to the full suite. Never drop an outstanding obligation.
 
 | Change | Incremental verification |
@@ -64,11 +65,10 @@ its unsigned 64-bit big-endian byte length. For validation include evals/, scrip
 AGENTS.md, MAINTENANCE.md and architecture/. Use the [plugin digest](evals/regression/1.0.1.md) for product.
 Verify modes separately. Recheck the final candidate before closing review.
 
-Call `replay(before, after, rawBuffer)` only after independent provenance and completeness checks.
-Both records include the three identities, receipt (SHA-256 of original bytes) and conditions (SHA-256 of
-the frozen prompt, fixture, consumer, task, host, runtime, model, effort, permissions, wrapper and limits).
-Set before.verified only for an audited first attempt. INVALID prohibits reuse. RESCORE requires replay with
-the new validator; RECHECK still requires inspection for changed assumptions. Never transfer an earlier verdict.
+Use `reuse(before, target, rawBuffer)` in `scripts/release-gate/scope.cjs` only after independent audit.
+Bind both records to the three identities, receipt SHA-256, split, verified dependencies and execution fingerprint.
+Hash all dimensions listed in that module. Require a verified first attempt. RETEST prohibits reuse.
+EQUIVALENCE_REVIEW_ONLY is not score transfer. RESCORE replays originals; RECHECK revalidates assumptions.
 Changing a validator must not change the original answers or suppress earlier failures.
 
 ## Skill metadata
