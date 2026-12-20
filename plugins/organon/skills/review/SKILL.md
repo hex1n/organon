@@ -49,7 +49,6 @@ If a requested alternative depends on failure, evaluate the original first. Keep
 
 ## Report ordinary findings
 
-For ordinary work, put only `普通审查：发现` on the first line of the final report.
 Give a nonbinding technical assessment, the deciding risk and any gaps. State when evidence is insufficient.
 Reserve formal verdicts and clearance for the formal protocol. A recommendation grants no authority.
 Keep reviewed inputs unchanged. Preserve the requested scope on recheck.

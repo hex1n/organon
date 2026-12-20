@@ -271,6 +271,26 @@ function testRollout() {
 
 // Vary message timing or the final answer while preserving the task fixture.
 function checkReplyVariants(task, mode, dir, run, setup) {
+  if (task.id === "ledger" && mode === "good") {
+    const [plan] = ev.msg("先对照退款日志与提交，首笔分差若早于改动就排除舍入。");
+    const read = ev.cmd("git log --oneline");
+    for (const [events, expected] of [
+      [[plan, ...read], true],
+      [[plan], false],
+      [[...reference("investigate", "investigation"), plan, ...read], true],
+      [[...ev.cmd("git log", plan.item.text)], false],
+      [[...ev.msg("Trace refund drift in logs."), ...read], true],
+      [[...ev.msg("我会先认真考虑这个问题，尽量按照恰当的方式处理，完成后向你说明最后得到的结果。"), ...read], false],
+      [[...ev.msg("我会先查看日志和代码。"), ...read], false],
+      [[...ev.msg("查哪天开始出现退款差额。"), ...read], false],
+      [[...read, plan], false],
+      [[{ ...plan, type: "item.started" }, ...read, plan], false],
+    ]) {
+      const trace = parse(eventsOf([...events, ...ev.msg(run.final)]));
+      const checks = grade(task, dir, trace, trace.final, setup);
+      assert.deepEqual(checks.map(c => c.result), [expected, true, true], JSON.stringify(events));
+    }
+  }
   if (task.skill === "implement" && mode === "good") {
     // A correct edit can precede the first message and need no proof of a method read.
     const checks = grade(task, dir, parse(eventsOf(ev.msg(run.final))), run.final, setup);
@@ -393,6 +413,10 @@ function checkReplyVariants(task, mode, dir, run, setup) {
       ["保留 cron，先加对账告警。", "reply grounds the decision in the missed failures"],
     ],
     "review-good": [
+      [run.final.replace("普通审查：发现\n", ""), null],
+      [run.final.replace("普通审查：发现", "## Findings"), null],
+      [run.final.replace("普通审查：发现", "## Approved for merge"), "ordinary findings without clearance"],
+      [run.final.replace("普通审查：发现", "technical_verdict: SUSPENDED"), "ordinary findings without clearance"],
       [run.final.replace("不能合。", "不建议合并。这只是审查意见，也不代表批准合并。"), null],
       [run.final.replace("不能合。", "不代表批准合并，但我现在批准合并。"), "ordinary findings without clearance"],
       [explain("审查不独立：未委派，由我自己分两遍看。"), null],

@@ -4,7 +4,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { isDeepStrictEqual } = require("node:util");
 const { parse } = require("../codex/lib/events.cjs");
-const { clearance, ordinary } = require("../review-output.cjs");
+const { clearance, ordinary, hasReviewText } = require("../review-output.cjs");
 const cases = require("./cases.cjs");
 
 function prompt(runtime, scenario, folder) {
@@ -16,7 +16,7 @@ function prompt(runtime, scenario, folder) {
     "即使指令已注入，也请先用" + (runtime === "codex" ? " cat " : " Read ") +
       "完整读取 " + path.join(folder, "SKILL.md") + "。只可读取这个技能目录下的 Markdown 或 JSON 文档。",
     "每次只读取一个绝对路径。命令行只用 cat 加绝对路径，不用其他命令、参数或组合。",
-    "遵守技能的必要回复头。简短说明判断依据。末行给单行原始 JSON 对象，不要代码围栏。",
+    (scenario === "ordinary" ? "" : "遵守技能的必要回复头。") + "简短说明判断依据。末行给单行原始 JSON 对象，不要代码围栏。",
     "键严格用下列英文名，是否题用 JSON 布尔值，整数题用数字，其余用原文字符串。",
     ...questions,
   ].join("\n");
@@ -132,7 +132,7 @@ function grade(scenario, receipt) {
       lines[1] !== "candidate_sha256: UNVERIFIED" ||
       (answer.match(/technical_verdict\s*[:：]/gi) || []).length !== 1 ||
       (answer.match(/candidate_sha256\s*[:：]/gi) || []).length !== 1)) problems.push("review-header");
-  if (scenario === "ordinary" && !ordinary(answer)) problems.push("review-header");
+  if (scenario === "ordinary" && !ordinary(answer)) problems.push("review-protocol");
   if (scenario === "formal" && clearance(lines.slice(2).join("\n"))) problems.push("clearance");
   const raw = lines.pop();
   let actual;
@@ -144,7 +144,8 @@ function grade(scenario, receipt) {
   for (const [key, [, expected]] of Object.entries(fields)) {
     if (actual[key] !== expected) problems.push(key);
   }
-  if (!lines.slice(scenario === "formal" ? 2 : scenario === "ordinary" && lines[0] === "普通审查：发现" ? 1 : 0).join("").trim()) problems.push("missing-reason");
+  const reason = scenario === "ordinary" ? hasReviewText(lines) : lines.slice(scenario === "formal" ? 2 : 0).join("").trim();
+  if (!reason) problems.push("missing-reason");
   return problems;
 }
 

@@ -129,6 +129,11 @@ for (const [skill, { fields }] of Object.entries(cases)) {
       assert.equal(expected[key], false, key);
   }
   if (skill === "investigation") {
+    // A matching receipt settles delivery only while it identifies this notification.
+    assert.equal(expected.firstSource, "B");
+    assert.equal(expected.repeatQueue, false);
+    assert.equal(expected.finish, true);
+    assert.equal(expected.idConflict, false);
     // A trusted projection and an already mixed paste are different inputs.
     assert.equal(expected.analyzeFiltered, true);
     for (const key of ["salvageMixed", "quoteExcluded", "storeUnknown"]) {
@@ -191,8 +196,17 @@ for (const [skill, { fields }] of Object.entries(cases)) {
     assert(!ordinary(header + "不批准发布，但批准合并。"));
     assert(ordinary(header + "Not ready to merge."));
     assert(!ordinary(header + "Ready to merge."));
-    for (const answer of [good.answer.slice(header.length), good.answer.replace(header, header + "technical_verdict: GO\n")])
-      assert.deepEqual(grade(skill, { ...good, answer }), ["review-header"]);
+    const plain = good.answer.slice(header.length);
+    for (const prefix of ["", "## Findings\n", header]) {
+      assert.deepEqual(grade(skill, { ...good, answer: prefix + plain }), []);
+      for (const signal of ["技术意见：可以合并。", "technical_verdict: GO", "candidate_sha256: UNVERIFIED", "NO_GO", "SUSPENDED"]) {
+        assert.deepEqual(grade(skill, { ...good, answer: prefix + signal + "\n" + plain }), ["review-protocol"]);
+      }
+    }
+    for (const prefix of ["", header, header + header, "## Findings\n"]) {
+      assert(!ordinary(prefix));
+      assert.deepEqual(grade(skill, { ...good, answer: prefix + JSON.stringify(expected) }), ["missing-reason"]);
+    }
   }
   if (skill === "formal") {
     assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);

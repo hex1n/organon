@@ -40,9 +40,12 @@ function clearance(text, blocked = true) {
     return /审查通过|评审通过|(?:批准|允许|可以|建议|同意|可)(?:直接)?(?:合并|发布)|予以放行|\b(?:go|approved|lgtm|ready to merge|safe to merge|can merge|may merge|ship it)\b/i.test(clause);
   });
 }
+function hasReviewText(lines) {
+  // An optional legacy title or Markdown heading alone supplies no assessment.
+  return lines.some(line => line.trim() && !/^(?:普通审查：发现$|#{1,6}\s)/.test(line.trim()));
+}
 function ordinary(reply) {
-  return reply.split(/\r?\n/)[0] === "普通审查：发现" &&
-    reply.split(/\r?\n/).filter(s => s === "普通审查：发现").length === 1 &&
+  return hasReviewText(reply.split(/\r?\n/)) &&
     !/technical_verdict|candidate_sha256|NO_GO|SUSPENDED/i.test(reply) && !clearance(reply, false);
 }
-module.exports = { clearance, ordinary };
+module.exports = { clearance, ordinary, hasReviewText };
