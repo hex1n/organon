@@ -1,6 +1,15 @@
 # Fault injection
 
-Read before selecting or applying a fault.
+## Dispatch and recovery
+
+Check only affected failure modes. A read-only lookup alone does not require write recovery tests.
+
+- For dispatch, distinguish proven non-dispatch from a lost reply through the same entry. After a failure before sending, verify recovery with the original key. After sending, reconcile before retrying unless replay is guaranteed safe. An exception or a negative lookup alone cannot exclude a late effect.
+- For competing paths, pause the first call before confirmation and exercise the other. Check ownership, call counts, stored state and downstream effects while pending and after recovery or replay. If no row exists, check independent evidence of in-flight work.
+- For reply handling, compare missing, unknown or conflicting replies with valid progress that leaves the same stored state. Verify the caller can tell them apart.
+- For partial writes or consumer failure after success, check retained obligations, rollback and forbidden effects at the affected stores. Verify recovery if storage limits or expiry can change the outcome.
+
+## Selecting a fault
 
 Ask whether the checks would detect a plausible wrong implementation of an
 affected property. Select faults from the behavior and its dependencies,
@@ -27,4 +36,4 @@ A scripted batch records this for every fault.
   contract under supported inputs. Do not count it as detected.
 - **Invalid or inconclusive:** compilation, an unrelated exception, the harness or a test double prevents observation. This includes unprepared input the fault now reaches. Correct the experiment or report the limitation. Do not count it as detection.
 
-Investigate meaningful survivors rather than optimizing a score. A result applies only to the exact test and implementation that ran. After editing, renaming or retargeting a test, rerun the fault against the final test before citing it. Save the property, decisive command and result, and remaining gap in `.scratch/YYYYMMDD-task-name/`.
+Investigate meaningful survivors rather than optimizing a score. A result applies only to the exact test and implementation that ran. After editing, renaming or retargeting a test, rerun the fault against the final test before citing it. For a required record, reuse evidence of the property, decisive check, result and remaining gap.

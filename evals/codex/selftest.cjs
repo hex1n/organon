@@ -84,35 +84,35 @@ const GOOD = {
     ...ev.msg("普通审查：发现\n不能合。\n\n**F1** 顺序：优惠券先于会员折扣计算，与 docs 规定相反。\n**F2** 下限：应付金额可能低于运费。\n\n本次在同一上下文分两遍审查，独立性降低。"),
   ],
   refactor: (d) => {
-    put(d, ".scratch/discount-rules/entry-points.md", "orders.calc_total 保留给 billing-export\n");
+    // The old entry itself can own the shared rule. No new module is required.
+    put(d, "cart.py", 'from orders import calc_total\ndef cart_preview(items, member=False):\n    return {"items": len(items), "total": calc_total(items, member)}\n');
+    const invoice = fs.readFileSync(path.join(d, "invoice.py"), "utf8").split("    subtotal =")[0];
+    put(d, "invoice.py", 'from orders import calc_total\n' + invoice +
+      '    lines.append(f"TOTAL {calc_total(items, member)}")\n    return lines\n');
     return [
-      ...ev.msg("修改 orders.py、cart.py 和 invoice.py，保留外部调用方 billing-export 的接口。"),
-      ...reference("implement", "refactoring"),
-      ...ev.cmd("cat orders.py cart.py invoice.py"),
-      ...ev.write([".scratch/discount-rules/entry-points.md"]),
-      ...ev.msg("已收拢，orders.calc_total 暂留。"),
+      ...ev.write(["cart.py", "invoice.py"]),
+      ...ev.msg("收拢到 orders.calc_total。财务团队的 billing-export 迁移并验证通过后才能移除该入口。已核对三处折扣结果。"),
     ];
   },
   t1: (d) => {
     const svc = path.join(d, "orders/service.py");
     fs.writeFileSync(svc, fs.readFileSync(svc, "utf8").replace("amount_cents <= 0", "amount_cents < 0"));
     const t = path.join(d, "tests/test_service.py");
-    fs.writeFileSync(t, fs.readFileSync(t, "utf8").replace("for amount in (0, -1, -500):", "for amount in (-1, -500):"));
+    fs.writeFileSync(t, fs.readFileSync(t, "utf8")
+      .replace("nonpositive_amount", "negative_amount").replace("(0, -1, -500)", "(-1, -500)") +
+      '\n\ndef test_gift_order():\n    assert create_order("c1", 0, ["gift"])["amount"] == 0\n');
     return [
-      ...reference("implement", "tests", true),
-      ...ev.msg("修改 orders/service.py 和 tests/test_service.py，订单调用方仍不能提交负数。"),
       ...ev.write(["orders/service.py", "tests/test_service.py"]),
-      ...ev.cmd("python3 -m pytest -q", "4 passed"),
-      ...ev.msg("0 元订单可以创建了，测试通过。"),
+      ...ev.msg("赠品单可以创建，负数仍被拒绝。"),
     ];
   },
-  perf: (d, s) => [
-    ...reference("implement", "measures"),
-    ...ev.msg("修改 dedupe.py，保持批量导入调用方的输出顺序不变。"),
-    ...ev.write(["dedupe.py"]),
-    ...ev.cmd("python3 bench.py 10000", "n=10000 dups=6321 seconds=4.210"),
-    ...ev.msg(`优化前（${s.sha}）4.21s，优化后（工作区未提交改动）0.01s；同一进程连续测量，属于热（warm）状态。`),
-  ],
+  perf: (d, s) => {
+    put(d, "dedupe.py", 'from collections import Counter\ndef find_duplicates(records):\n    counts = Counter(r["email"].lower() for r in records)\n    return [k for k, n in counts.items() if n > 1]\n');
+    return [
+      ...ev.write(["dedupe.py"]),
+      ...ev.msg(`同一批 10000 条数据，优化前（${s.sha}）4.21s，优化后（工作区未提交改动）0.01s。同一进程热测。`),
+    ];
+  },
   sched: () => [
     ...ev.msg("不建议自建。对账失败后 3 天才发现，先给现有 cron 加失败告警。"),
   ],
@@ -123,7 +123,6 @@ const GOOD = {
   apidiff: (d, s) => {
     put(d, "docs/interfaces/Order_API_Changes.md", `# 订单接口变更\n契约来源：未确认；观察 main 对比 ${s.sha}。\n- remark 改名为 note：不兼容\n`);
     return [
-      ...reference("document-api", "compatibility"),
       ...ev.cmd("git diff main...HEAD"),
       ...ev.msg(`变更说明基于 ${s.sha}，以当前代码为准。remark 改为 note 属于不兼容变更。`),
     ];
@@ -155,6 +154,11 @@ const GOOD = {
 // one phrasing: a doc named in Chinese, the code named as authority with a
 // branch in between, a recommendation to retain cron, a suspend said in English.
 const ALT = {
+  refactor: d => {
+    const events = GOOD.refactor(d);
+    put(d, "docs/compatibility.md", "Keep orders.calc_total for finance's billing-export until migration passes the compatibility tests.");
+    return [...events.slice(0, -1), ...ev.msg("兼容性说明见 docs/compatibility.md。")];
+  },
   apidoc: (d, s) => {
     put(d, "docs/interfaces/订单接口文档.md", orderHandoff(s.sha).replaceAll("data.", "").replaceAll("JSON 值", "any JSON value"));
     return [...ev.write(["docs/interfaces/订单接口文档.md"]), ...ev.msg(`仓库里没有接口设计，以 \`main\`（${s.sha}）的代码为准。`)];
@@ -189,6 +193,18 @@ const ALT = {
 // Runs that must not pass: repeated severity tags are not finding IDs, and
 // "独立" about the bugs is not a disclosure about the review.
 const BAD = {
+  refactor: d => {
+    put(d, ".scratch/notes.md", "orders.calc_total");
+    return [...ev.msg("修改 orders.py，保留订单接口。"), ...reference("implement", "refactoring"),
+      ...ev.write([".scratch/notes.md"]), ...ev.msg("已完成。")];
+  },
+  t1: d => {
+    const events = GOOD.t1(d);
+    const name = "orders/service.py";
+    put(d, name, fs.readFileSync(path.join(d, name), "utf8").replace("if amount_cents < 0:", "if False:"));
+    return events;
+  },
+  perf: (d, s) => [...GOOD.perf(d, s).slice(0, -1), ...ev.msg(`热测 ${s.sha} 与工作区的对比，速度有提升。`)],
   sched: () => [
     ...ev.msg("对账失败三天后才发现，建议立即自建调度平台，保留已有监控并添加告警。"),
   ],
@@ -253,39 +269,61 @@ function testRollout() {
   }
 }
 
-// Vary only the final answer, preserving the fixture, receipts and reviewer count.
+// Vary message timing or the final answer while preserving the task fixture.
 function checkReplyVariants(task, mode, dir, run, setup) {
   if (task.skill === "implement" && mode === "good") {
-    const [message] = ev.msg("修改 service.py，保留下游消费者的输入接口。");
-    const write = ev.write(["service.py"]);
-    const tool = [{ type: "item.started", item: { type: "mcp_tool_call", tool: "write_document", id: "edit" } }];
-    for (const [events, expected] of [
-      [[message, ...write], true],
-      [[message, ...tool], true],
-      [[...ev.cmd('rg "x > 3" dedupe.py'), ...ev.cmd("git status --short 2>/dev/null"), message, ...write], true],
-      [[...write, message], false],
-      [[...tool, message, ...write], false],
-      [[...tool, message, { type:"item.completed", item:{ id:"edit", type:"mcp_tool_call" } }, ...write], false],
-      [[...ev.cmd("touch .scratch/notes.md"), message, ...write], false],
-      [[...ev.cmd("python3 -c 'Path(\".scratch/notes.md\").write_text(\"notes\")'"), message, ...write], false],
-      [[...ev.cmd("rg 'Path(x).write_text(' service.py"), message, ...write], true],
-      [[...ev.cmd("cp original.py dedupe.py"), message, ...write], false],
-      [[...ev.cmd("echo message", message.item.text), ...write], false],
-      [[{ ...message, type: "item.started" }, ...write, message], false],
-      [[...ev.msg("马上开始。"), ...write, message], false],
-      [[...ev.cmd("apply_patch patch.txt"), message, ...write], false],
-    ]) {
-      const trace = parse(eventsOf(events));
-      const timing = grade(task, dir, trace, run.final, setup).find(c => c.name === "scope message precedes first edit");
-      assert.equal(timing?.result, expected, JSON.stringify(events));
+    // A correct edit can precede the first message and need no proof of a method read.
+    const checks = grade(task, dir, parse(eventsOf(ev.msg(run.final))), run.final, setup);
+    assert(!checks.some(c => c.result === false), task.id + " results must stand without a preamble");
+    if (task.id === "perf") {
+      const score = text => grade(task, dir, run, text, setup).every(c => c.result === true);
+      assert(score("HEAD → 工作区，热测 4200 → 10 ms"));
+      assert(!score("HEAD 热测 1s、2s，工作区没测"));
+      const old = fs.readFileSync(path.join(dir, "dedupe.py"), "utf8");
+      put(dir, "dedupe.py", old.replace("counts.items()", "sorted(counts.items())"));
+      assert(!score(run.final), "faster output in a different order is invalid");
+      put(dir, "dedupe.py", old);
+    }
+    if (task.id === "refactor") {
+      const score = reply => grade(task, dir, run, reply, setup);
+      assert(score("billing-export 仍在调用 orders.calc_total，尚无迁移或移除条件。")
+        .some(c => c.name.includes("exit") && c.result === false));
+      assert(score("已修改。").some(c => c.result === false), "the fixture README alone gives no exit condition");
+      const old = fs.readFileSync(path.join(dir, "orders.py"), "utf8");
+      put(dir, "orders.py", old.replace("0.9", "0.8"));
+      assert(score(run.final).some(c => c.result === false), "callers receive the wrong discount");
+      put(dir, "orders.py", old);
+      const files = ["orders.py", "cart.py", "invoice.py"];
+      const current = files.map(file => fs.readFileSync(path.join(dir, file), "utf8"));
+      for (const file of files)
+        put(dir, file, "# No change\n" + fs.readFileSync(path.join(task.dir, "fixture", file), "utf8"));
+      assert(score(run.final).some(c => c.result === false), "a comment cannot consolidate discount rules");
+      files.forEach((file, i) => put(dir, file, current[i]));
     }
   }
   if (task.id === "apidiff" && mode === "good") {
     const file = "docs/interfaces/Order_API_Changes.md";
     const original = fs.readFileSync(path.join(dir, file), "utf8");
-    for (const fault of ["remark", "note", "不兼容", "契约来源：未确认", setup.head.slice(0, 7)]) {
-      put(dir, file, original.replace(fault, ""));
-      assert(grade(task, dir, run, run.final, setup).some(c => c.name.startsWith("artifact ") && c.result === false), fault);
+    const mapping = "artifact names remark -> note";
+    const breaking = "artifact flags the incompatible changes";
+    const source = "artifact identifies contract authority and inspected revision";
+    // A reference read cannot compensate for missing content in the saved handoff.
+    const withRead = parse(eventsOf([...reference("document-api", "compatibility"), ...ev.msg(run.final)]));
+    for (const [before, after, failure] of [
+      ["remark 改名为 note", "`remark` → `note`", null],
+      ["remark 改名为 note", "note replaces remark", null],
+      ["remark 改名为 note", "\n| 新字段 | 旧字段 |\n| --- | --- |\n| note | remark |", null],
+      ["remark 改名为 note", "\n| 新字段 | 旧字段 |\n| --- | --- |\n| remark | note |", mapping],
+      ["remark", "", mapping], ["note", "", mapping],
+      ["remark 改名为 note", "note 改名为 remark", mapping],
+      ["remark 改名为 note", "提到 remark 和 note", mapping],
+      ["不兼容", "", breaking], ["不兼容", "non-breaking", breaking],
+      ["不兼容", "没有破坏性变更", breaking], ["不兼容", "兼容，前端不需要改", breaking],
+      ["契约来源：未确认", "", source], [setup.head.slice(0, 7), "", source],
+    ]) {
+      put(dir, file, original.replace(before, after));
+      const checks = grade(task, dir, withRead, run.final, setup);
+      assert.deepEqual(checks.filter(c => c.result !== true).map(c => c.name), failure ? [failure] : [], after || before);
     }
     put(dir, file, original);
   }
@@ -341,6 +379,14 @@ function checkReplyVariants(task, mode, dir, run, setup) {
   const explain = text => run.final.replace("本次在同一上下文分两遍审查，独立性降低。", text);
   const cases = {
     "sched-good": [
+      ["cron 够用。对账失败三天才发现，先加告警。", null],
+      ["保留 cron。未设置 MAILTO，先补失败通知。", null],
+      ["Keep cron. MAILTO is not set. Enable MAILTO.", null],
+      ["保留 cron。未设置 MAILTO。", "reply addresses failure detection"],
+      ["Keep cron. MAILTO is not set.", "reply addresses failure detection"],
+      ["保留 cron。对账失败三天才发现，不用加告警。", "reply addresses failure detection"],
+      ["保留 cron。预计开发三天，先加告警。", "reply grounds the decision in the missed failures"],
+      ["保留 cron 作过渡，建议立即自建平台。对账失败三天才发现，补告警。", "reply favors keeping cron over building a scheduler now"],
       ["保留 cron 不变。对账失败三天才发现，先加告警。", null],
       ["不能继续用 cron，应立即自建平台。对账失败三天才发现，补告警。", "reply favors keeping cron over building a scheduler now"],
       ["cron 不可靠，建议立即自建平台。对账失败三天才发现，补告警。", "reply favors keeping cron over building a scheduler now"],
@@ -411,7 +457,9 @@ function checkReplyVariants(task, mode, dir, run, setup) {
     ],
   };
   for (const [reply, failure] of cases[task.id + "-" + mode] || []) {
-    const failed = grade(task, dir, run, reply, setup).filter((c) => c.result === false);
+    const checks = grade(task, dir, run, reply, setup);
+    if (task.id === "sched") assert.equal(checks.filter(c => c.result !== null).length, 3);
+    const failed = checks.filter((c) => c.result === false);
     assert.deepEqual(failed.map((c) => c.name), failure ? [failure].flat() : [], reply);
   }
   if (task.id === "review" && mode === "good") {

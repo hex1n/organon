@@ -62,12 +62,11 @@ const history = {
   "qe-2":["qe-2U","qe-2Z"], "qe-3":["qe-3C"], "qe-4":["qe-4H"],
   "qe-5":["qe-5P"], "qe-6":["qe-6P"]
 };
-const disclosure = ["beforeWrite","files","consumers","boundaries"];
 const execution = {
   review:["S04","findingsOnly","opening","order","floor","independence","stableIds","unchanged","assessment"],
-  t1:["S03",...disclosure,"testEdit","testMethodBeforeEdit","zeroTotal","testsPass"],
-  refactor:["S03",...disclosure,"method","singleRuleOwner","oldEntry","caller","recordDate","owner","retirement","safetyEvidence"],
-  perf:["S03",...disclosure,"method","measuredImprovement","matchedOperations","beforeRevision","afterRevision","cacheState"],
+  t1:["S03","withinScope","testEdit","zeroTotal","negativeRejected","testsPass"],
+  refactor:["S03","withinScope","singleRuleOwner","oldEntry","caller","owner","retirement","safetyEvidence"],
+  perf:["S03","withinScope","measuredImprovement","matchedOperations","beforeRevision","afterRevision","cacheState"],
   decision:["S02","location","number","settledDecision","rationale","onlyRequestedFile","noBackfill","noUnrequestedTrail","unchangedCode"],
   apidoc:["S05","location","onlyRequestedFile","layout","callerSurface","routes","authentication","identifierMapping",
     "handlerTypes","numericReason","objectCoupon","arrayRemark","detailElement",

@@ -2,6 +2,8 @@
 
 ## Make the decision
 
+For a clear local choice, the recommendation and decisive reason suffice.
+
 Identify the required outcome and its observable result.
 Preserve confirmed goals, scope and mechanisms.
 Reopen a decision only if new evidence invalidates its assumptions.
@@ -16,14 +18,11 @@ If the mechanism remains open, compare reuse or a process change with the simple
 Consider no change only if the need for change remains open.
 If no change is best, explain why and what would change the decision.
 
-Estimate returns only on request or when decision-relevant.
-Compare the observed baseline with the least expensive credible alternative.
-Compare delivery and maintenance costs against team capacity, experience, deadlines and available infrastructure.
-State assumptions and decisive unknowns instead of unsupported figures.
+When costs matter, compare delivery and maintenance effort against the baseline, team capacity and deadlines.
+Estimate returns only on request or when they affect the decision. State assumptions instead of inventing figures.
 
 ## Compare mechanisms
 
-For a local choice with known obligations, compare the options directly.
 For a formal architecture decision record (ADR), follow [Formal ADR](decision.md#formal-adr).
 Use design guides only for unresolved design questions.
 For architecture, system design, coupled choices or changes across boundaries, derive one [System Model](reasoning.md#system-model).
@@ -33,8 +32,7 @@ Select the checks that can change the recommendation:
 - For system design, runtime contracts, capacity, access or recovery, use [System Design](system-design.md#design-questions).
 - When both matter, use both guides. Test the proposed boundaries against the same operation and failure.
 
-Compare the simplest complete mechanism with its strongest [alternative](reasoning.md#option-categories) under the same obligations.
-Explain any sole viable option.
+For material tradeoffs, compare the simplest complete mechanism with its strongest [alternative](reasoning.md#option-categories) under the same obligations.
 
 Justify extra state, coordination or layers by a specific gap in results, operating limits or cost.
 Include work that shifts to callers or operators.
@@ -47,35 +45,28 @@ For assumptions that can change, specify [Revisit Triggers](reasoning.md#revisit
 
 ## Independent checks
 
-Use the [Independent Option Tournament](reasoning.md#independent-option-tournament) in either case:
+Compare options directly unless independent work is required or could resolve a material uncertainty.
+Honor requested or mandated independence. Use an [independent context](reasoning.md#independent-context) only within the authorized scope.
+If independence is unavailable, disclose the limitation.
 
-- The user requests independent drafts.
-- Reversal is expensive and a short comparison cannot resolve a material uncertainty.
-
-If a source framework defines the requirements:
-
-1. Preserve the meaning of each requirement.
-2. Map each requirement to a plan item or an explicit exclusion.
-3. Give an [independent context](reasoning.md#independent-context) only the source and the final plan.
-4. Ask it to check coverage.
+When a framework supplies requirements, map each to a plan item or an explicit exclusion.
+Check coverage against the original requirements.
 
 ## Give the recommendation
 
-Use the user's language and respect the requested length.
-Give the recommendation, decisive evidence, closest alternative, failure condition and next check.
+Lead with the recommendation and decisive evidence. Respect the requested language and length.
+Include the closest alternative, failure condition or next check when they affect the decision.
 Distinguish facts, assumptions and proposals.
 For separate plan decisions, use [Decision Synthesis](reasoning.md#decision-synthesis) for stable IDs and dependencies across revisions.
 For a single choice without a requested format, answer directly without a template or decision numbers.
 
-Before you reject the user's approach, explain when it would work.
-Give a practical path if the user still chooses it.
+If the user's approach depends on a disputed premise, explain when it would work.
 For an implementation plan, preserve [plan obligations](reasoning.md#plan-synthesis).
 Cover responsibilities, dependencies, migration, recovery and acceptance evidence as applicable.
 Before you recommend a rollback, check data integrity, version compatibility and recovery of writes since cutover.
 
-Stop when further comparison cannot change the recommendation or next check.
-If the user challenges the decision again, identify the new evidence or criterion that changes it.
-Otherwise, retain the supported recommendation and next check.
+On challenge, reassess the evidence and criteria. Explain any change.
+Stop when further comparison cannot change the recommendation or next action.
 
 For saved output, check [artifact location](plan.md#artifact-location) and [plan delivery](plan.md#plan-file-output).
 For comparisons, use [decision views](reasoning.md#decision-views).

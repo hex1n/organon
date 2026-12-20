@@ -1,39 +1,41 @@
 # Adapter: HTTP / REST
 
-An HTTP interface is a method plus a path. Find both in the project's route declarations. Use framework names below as search seeds, not defaults.
+Identify the HTTP method, full path, inputs and response from the approved operation definition when available.
+Use the active route for implementation claims or missing details. Distinguish actual behavior from the documented contract.
 
 ## Interface Discovery
 
-+ Start with a current published schema (OpenAPI, JSON Schema, GraphQL SDL) if available. Check it against the route code it describes.
-+ Otherwise find the route declarations: controller annotations (Spring `@GetMapping`, ASP.NET `[HttpGet]`, NestJS `@Get`), router registrations (Express, Koa, Gin, chi), or decorators (FastAPI, Flask).
-+ Build the full path from all applicable prefixes and the route path. Check gateway prefix, application context or mount path, router or class-level prefix, and method-level path.
-+ Verify module layout in the target project. Do not assume a fixed package or directory.
-+ Completion criterion: handler, HTTP method, full path, request model, and response model are located.
+For a route in code, combine gateway, application, router and method prefixes.
+Check annotations, router registrations or decorators in the target project.
+Verify the base URL from the applicable schema, configuration or deployment documents.
 
 ## Address And Response Wrapper
 
-+ Base URL: read server port, context or mount path, gateway prefix, README, or deployment docs.
-+ API line: write `METHOD {baseUrl}{prefix}{path}` or the project profile's equivalent.
-+ Check the wrapper fields and status codes the handler and its error handling actually produce. Put the wrapper in conventions. Expand the business payload in the response table. If only a success response is known, mark other responses `unconfirmed`. Do not classify undocumented statuses or tell callers how to handle them.
+Use `METHOD {baseUrl}{prefix}{path}` or the project's equivalent.
+Describe the response wrapper once. Include status codes, error payloads and the business result.
+When checking behavior, include the handler's error paths.
+Mark undocumented responses `unconfirmed`. Do not invent handling for them.
 
 ## Parameter Positions
 
-Include a Position column in HTTP request tables: `path`, `query`, `header`, `cookie`, or `body`. Read the handler binding, such as a parameter annotation, typed extractor, or request property. Follow request body fields to their leaves and mark them `body`.
+Identify each request field as `path`, `query`, `header`, `cookie` or `body`.
+Use the operation schema or active binding. Include nested body fields.
 
 ## Auth
 
-Read existing declarations only: method or class annotations, route guards,
-middleware, filters, interceptors, security configuration, and path-prefix
-rules. If auth cannot be established, mark it `unconfirmed` and name the missing
-source in the document.
+Check applicable security declarations and operation overrides.
+For enforcement, check route guards, middleware, filters and path rules.
+If auth remains unknown, mark it `unconfirmed` and name the missing source.
 
 ## Requiredness
 
-+ Resolve requiredness per concrete route and active parameter binding, including optional parameter types and declared defaults. Document the effective default.
-+ A path variable in a matched route template is required. Where a framework lets one handler serve a route without the variable, document the routes separately.
-+ Query and header parameters: read the binding's own rule and any validation that can still reject the bound value.
-+ Body fields: inspect the validation that runs on this route. Check schema libraries, validation annotations with their groups, deserializers and hand-written checks. A cascade validates a nested object when present. It does not make the object required. Record conditional constraints explicitly.
-+ Distinguish an absent request body from an absent, null, or empty field.
+Use the schema's presence rules and defaults for the contract.
+A path variable is required in its matched route. Document any route without it separately.
+Distinguish an absent request body from an absent, null or empty field.
+
+For enforcement, check binding, defaults and active validation, including group selection, deserializers and custom checks.
+A bound value can still fail validation. A cascade validates a nested object when present without requiring its presence.
+Record conditional constraints explicitly.
 
 ## ID Type
 

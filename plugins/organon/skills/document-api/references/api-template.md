@@ -5,14 +5,14 @@ For one simple operation, a compact contract with its source, limits and example
 
 ## Integration overview
 
-{Audience, goal, scope, operation count, protocol, applicable version and comparison base.}
+{Audience, goal, scope, protocol and applicable version. Include a comparison base for changes or migrations.}
 {Approved authority or absence, inspected snapshot, discrepancies, coverage limits and blocking decisions.}
 
 For a migration, lead with required changes. Include [compatibility](compatibility.md) and map each affected use:
 
 | Old operation | Use | Decision | Caller action |
 | --- | --- | --- | --- |
-| {identifier} | {condition} | {switch / retain / pending} | {replacement or existing call} |
+| {identifier} | {condition} | {switch / retain / pending} | {safe call or condition for resuming} |
 
 ## Workflow
 

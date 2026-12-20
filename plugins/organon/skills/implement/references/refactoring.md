@@ -53,7 +53,7 @@ Shadow or differential execution is useful only when duplicate effects are
 suppressed or isolated. Keep one authoritative result and effect path while
 comparing observable behavior.
 
-Track each temporary surface in `.scratch/YYYYMMDD-task-name/` or the task trail if requested and authorized. Record its purpose, accountable owner, removal condition and safety evidence. Keep removal pending while owner or exit remains unknown. Continue independent reversible preparations.
+For retained entry points, identify dependent callers, accountable owner, exit condition and evidence of compatibility. Reuse current project records or explain these in the handoff. Follow any required migration record format. Defer removal while ownership or safe retirement remains unclear.
 
 ## Migrate and recover
 

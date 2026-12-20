@@ -1,19 +1,14 @@
 # Implementation contract
 
-Deliver the requested behavior and structural improvement with evidence that
-affected contracts hold. Add records or design comparison only when they
-resolve a concrete decision or risk.
+Deliver the requested change and verify the affected contracts. Reuse evidence for decisions, migration and handoff.
 
 ## Establish the contract
 
 Identify the outcome, preserved contracts and evidence that would expose a plausible wrong implementation. Characterization supports preservation. A fix needs an expectation independent of the defect. Before fixing a defect, read [Closing a defect](evidence.md#closing-a-defect). Close it where reproduced. If exact values are unavailable, justify an invariant, comparison or replay.
 
-For a replacement, first capture what the old entry sends and does. Use that evidence as the oracle, not a declared type. Declare new inputs and outputs as specifically as the old ones.
-
-Apply [the scope check](../SKILL.md#establish-scope) before issuing any edit, including a test edit.
-Identify affected callers and preserved interfaces, code paths and shared configuration. Exclude verification-only needs.
-
-Ask the user before editing outside that footprint or choosing between conflicting user constraints. Also ask before adopting an interpretation that changes scope, observable behavior or operating responsibilities. Give the basis and consequence first. Apply user corrections to every decision of the same kind in this task.
+[Scope](../SKILL.md#establish-scope) follows the authorized outcome and explicit limits. A file estimate can change as dependencies emerge.
+Ask about unresolved choices that change promised behavior or operating responsibilities.
+Apply corrections to every affected decision in this task.
 
 Trace the affected entry points through decisions, state changes and effects
 to their consumers. Inspect the boundaries that establish identity, order,
@@ -33,7 +28,7 @@ Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezon
 For a supplied plan, verify its baseline, dependencies, write scope and acceptance checks against the current revision.
 Follow verified dependencies, not numbering alone. Update progress files only when the user or project requires it.
 
-Within the footprint, give each rule one authoritative home. A home that needs
+Give each rule one authoritative home. A home that needs
 code outside it is a proposal. Keep business subjects, relationships
 and required dependencies recognizable in executable structure. Trace reused
 helpers through their implementations. Matching output shapes alone do not
@@ -65,11 +60,11 @@ For each claim, choose the cheapest check that could falsify it. Use the target 
 
 For performance work, inspect operation counts, sharing scope, invalidation and retained state on effectful and no-effect paths at relevant scale. Reuse may change cost only within its valid observation scope. Before reporting numbers, read [Measured numbers](measures.md). Use the reporting conditions in [Close the requested outcomes](../SKILL.md#close-the-requested-outcomes).
 
-For required [fault injection](faults.md) and [independent review](evidence.md#independent-review), apply [the same risk triggers](../SKILL.md#close-the-requested-outcomes).
+Apply the [verification requirements](../SKILL.md#close-the-requested-outcomes) for the affected risk.
 
 ## Close the requested outcomes
 
-Check the final diff against the footprint for unintended changes. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
+Check the final diff against the authorized scope. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
 Commit or push only with authorization for that action.
 
 Distinguish user decisions from implementation assumptions for material choices and scope interpretations. A progress record proves work, not scope approval. Keep interpretations provisional when authority remains unresolved. Explain the reason, effect and specific assumption or dependency change that would warrant reconsideration. Include deciding facts in the reply and link supporting detail. Do not invent tradeoffs or reconsideration conditions for routine changes.

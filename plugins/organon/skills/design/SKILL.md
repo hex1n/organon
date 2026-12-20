@@ -26,25 +26,22 @@ For conversion alone, skip option analysis and system design. Use the following 
 
 ## Choose from first principles
 
-For open design work, reconsider only the choices affected by a failed premise.
-Name the observer, required result and success condition.
-Trace disputed constraints to their source and scope. Separate them from conventions, measurements and assumptions.
+Reopen only choices affected by a failed premise.
+If impact is unclear, establish the affected operation before treating a choice as local.
+For a simple local choice with known effects, give the recommendation and decisive reason.
+That resolves the choice unless the request or project requires more. Complete any other requested work.
+
+For open tradeoffs, identify the observer, required result and success condition.
+Trace disputed constraints to their source. Separate them from conventions, measurements and assumptions.
+For a feature within one boundary, check the caller, success and refusal.
+Compare credible alternatives under the same obligations. Include reuse or no change when feasible.
+Explain what extra state, coordination or operating work buys.
+For disputed constraints, coupled choices, independent drafts, frameworks or costs, use [comparison rules](references/choice.md).
 For localized routing or output, consult [language examples](references/localization.md).
 
-If impact is unclear, establish the affected operation before treating the choice as local.
-For a proven mechanical change, verify the local effect.
-For a feature within one boundary, check the caller, success and refusal.
-For local choices, give the recommendation, decisive reason, closest alternative, failure condition and next check.
-
-Check sufficiency and necessity separately.
-For sufficiency, test every allowed path under the stated premises.
-For necessity, try to achieve the same result without the proposed condition. One valid alternative disproves necessity.
-Apply this test to implementation claims as well as to the requested outcome.
-
-Compare the simplest complete option with its strongest alternative under the same obligations.
-Include reuse or no change when feasible. State what extra state, coordination or operating work buys.
-For disputed constraints, coupled choices, independent proposals, formal frameworks or decision costs, use [comparison rules](references/choice.md).
-If the user challenges a decision, identify which evidence or criterion changes it.
+For claims about sufficiency, check every allowed path under the stated premises.
+For claims about necessity, try to achieve the same result without the proposed condition.
+One valid alternative disproves necessity, including claims about a required implementation.
 
 ## Connect structure and operation
 
@@ -72,5 +69,4 @@ For a decision set, preserve [decision IDs and dependencies](references/reasonin
 
 For a requested plan, [map obligations to checks](references/plan.md#plan-synthesis).
 For an open choice followed by a requested ADR, use the [record format](references/decision.md).
-Name the unresolved risks and the evidence that would reverse the recommendation.
-Check every summary against the same premises before delivery.
+For consequential choices, name remaining risks and evidence that could reverse the recommendation.

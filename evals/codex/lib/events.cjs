@@ -118,19 +118,6 @@ function legacy(msg, steps, byId, usage, state) {
   else if (t === "error" || t === "stream_error") steps.push({ kind: "error", type: t, text: textOf(msg.message) });
 }
 
-// Observe each phase separately. A completion may omit the original tool or command.
-function editAttempt(step) {
-  if (step.kind === "file_change") return true;
-  if (step.kind === "tool") return /(?:^|[._])(?:write_document|write_file|apply_patch|edit_file|write|edit)$/i.test(step.tool);
-  if (step.kind !== "command") return false;
-  const raw = (step.command || "").replace(/^(?:\S*\/)?(?:ba|z)?sh -l?c /, "")
-    .replace(/^(["'])(.*)\1$/s, "$2").trim();
-  if (/(?:^|[;&|]\s*)(?:\S*\/)?python[\d.]*\s+.*?-c\s+.*?\.(?:write_text|write_bytes)\s*\(/s.test(raw)) return true;
-  const command = raw.replace(/'[^']*'|"[^"]*"/g, "ARG")
-    .replace(/\d*>>?\s*\/dev\/null\b|\d*>&\d+/g, "");
-  return /(?:^|[;&|]\s*)(?:\S*\/)?(?:apply_patch|touch|cp|mv|tee|sed\s+-i|perl\s+-pi)\b|>>?|\bwrite_text\(/.test(command);
-}
-
 function parse(jsonl) {
   const steps = [];
   const byId = new Map();
@@ -164,7 +151,6 @@ function parse(jsonl) {
         if (id != null) byId.set(id, step);
       }
       fill(step, item);
-      if (editAttempt(step)) step.editAt ??= step.startedAt ?? state.events;
       // A display step may start before an edit but acquire its text afterwards.
       if (type === "item_completed" && event.item && !event.data && !event.msg &&
           ["agent_message", "assistant_message"].includes(item.type) &&

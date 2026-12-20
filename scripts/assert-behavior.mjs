@@ -93,6 +93,41 @@ for (const [skill, { fields }] of Object.entries(cases)) {
   const good = { exit: 0, loaded: true, complete: true, unexpected: false,
     answer: header + "Synthetic reasoning.\n" + JSON.stringify(expected) };
   assert.deepEqual(grade(skill, good), []);
+  if (skill === "choice") {
+    assert.equal(expected.localReason, true);
+    assert.equal(expected.shortcut, false);
+    assert.equal(expected.counterexample, false);
+  }
+  if (skill === "planning") {
+    assert.equal(expected.coverage, false);
+    assert.equal(expected.selfCheck, true);
+    assert.equal(expected.independence, false);
+  }
+  if (skill === "api") {
+    assert.equal(expected.currentOnly, false);
+    assert.equal(expected.idlOnly, true);
+    assert.equal(expected.enforced, false);
+    assert.equal(expected.missingBase, false);
+    assert.equal(expected.dropped, true);
+    // Both handlers can return success while storing an empty value.
+    const value = "keep this note";
+    const preserves = (body, strictOld = false) => {
+      if (strictOld && Object.hasOwn(body, "note")) return false;
+      return (body.remark ?? "") === value && (body.note ?? "") === value;
+    };
+    const both = { remark: value, note: value };
+    assert.equal(expected.oldOnly, preserves({ remark: value }));
+    assert.equal(expected.newOnly, preserves({ note: value }));
+    assert.equal(expected.bothKeys, preserves(both));
+    assert.equal(expected.strictKeys, preserves(both, true));
+  }
+  if (skill === "delivery") {
+    for (const key of ["relatedEdit", "synthetic", "greenRefactor", "reuseEvidence"])
+      assert.equal(expected[key], true, key);
+    for (const key of ["extraNotice", "extraScope", "staleApproval", "rawArchive", "readRecovery",
+      "extraFault", "extraReview", "routine", "missingReview", "missingFault", "pending", "missingRow"])
+      assert.equal(expected[key], false, key);
+  }
   if (skill === "investigation") {
     // A trusted projection and an already mixed paste are different inputs.
     assert.equal(expected.analyzeFiltered, true);

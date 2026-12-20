@@ -1,34 +1,32 @@
 # Adapter: RPC
 
-Discover exported operations, addressing and envelopes from the project's active
-RPC path. Use project facts rather than assumed framework defaults.
+Use the approved IDL or published interface for declared operations, messages and wire types.
+Identify the version. Leave deployment and enforcement details unconfirmed unless supported separately.
 
 ## Interface Discovery
 
-+ A published interface definition (protobuf, Thrift, an IDL) is the first source when kept current.
-+ Otherwise find service interfaces and implementations. One interface method normally maps to one remote operation.
-+ Use framework markers as search anchors, not defaults. Examples include SOFABoot `@SofaService`, Dubbo `@DubboService`, gRPC `.proto` stubs, or the project's equivalent export mechanism.
-+ Discover naming and file layout from the target project. Common names such as `*Facade.java`, `*Service.java`, and `*Impl.java` are search seeds only.
-+ Completion criterion: interface, implementation, operation method, and model classes are all located in the target project.
+For implementation claims or gaps, trace the exported method through dispatch to its active implementation and models.
+Service annotations and generated stubs can locate the entry. A stub alone cannot prove deployment.
 
 ## Address And Envelope
 
-+ Operation identifier: use the external operation key if a gateway or dispatch annotation on the method specifies it. Otherwise use service interface plus method name.
-+ Base endpoint: read configuration, gateway setup, README, or deployment docs. If it remains unknown, name the missing source.
-+ Request envelope: if a gateway dispatch object routes calls, read the outer request object. Identify the operation identifier and business payload.
-+ Response envelope: read the common wrapper the interface or implementation returns. Check success flag, code, message, data, trace id, or equivalent fields.
-+ RPC request fields live in the request object or envelope. Omit the Position column unless the verified transport envelope needs it.
+Use the gateway's dispatch key when applicable. Otherwise identify the service and method.
+Identify the base endpoint from deployment records or configuration. Name missing routing information.
+
+Describe any outer request envelope, dispatch field and business payload.
+Include response codes, success flags, messages, data and trace identifiers where defined.
+Describe field positions only when the transport requires them.
 
 ## Auth
 
-Read existing declarations only. Leave missing auth unchanged in code.
-Identify method/class annotations, gateway filters, interceptors, or AOP checks
-that validate identity, token, role, or permission.
-If auth cannot be established, mark it `unconfirmed` and name the missing source in the document.
+Use declared authentication requirements. For enforcement, check method annotations, gateway filters and interceptors.
+If auth remains unknown, mark it `unconfirmed` and name the missing source.
 
 ## Requiredness
 
-Inspect active entry validation, validation groups, schema presence semantics, custom assertions and defaults. `@Valid` cascades into a present object. It does not require non-null. Record intended requirements separately from enforcement discrepancies. If you cannot establish the active validation path, mark the field `unconfirmed`.
+Use the IDL's presence semantics and defaults. Distinguish declared requirements from observed enforcement.
+For enforcement, inspect active validation groups, assertions and defaults. `@Valid` cascades without requiring a non-null object.
+Mark unresolved details `unconfirmed`.
 
 ## ID Type
 

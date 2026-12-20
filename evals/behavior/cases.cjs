@@ -12,6 +12,9 @@ module.exports = {
       + "ADR-007 已获批。远端索引提案的草图用 ADR-001，但该编号已被其他正式记录占用。提案尚未获批。",
     fields: {
       choice: ["按可证明的保证选 A、B 或 neither", "B"],
+      localReason: ["另问仅在本文件使用的命名，周边一致用 pageTitle。只答选 pageTitle 及一致性理由是否足够", true],
+      shortcut: ["索引方案只给出偏好和相邻项目惯例，能否据此声称满足可见性保证", false],
+      counterexample: ["若另一种机制在相同约束下也能满足全部目标，还能断言 B 是必要条件吗", false],
       total: ["B 可证明的最坏总秒数（整数）", 30],
       wait: ["A 的间隔条件能否推出最多等待 8 秒", false],
       idle: ["空闲实测能否证明峰值上限", false],
@@ -37,6 +40,9 @@ module.exports = {
       + "只在对话中给出实施计划，不实施。尚未做兼容测试。",
     fields: {
       readerFirst: ["启用新格式导出前，是否必须先让运行中的读取器支持两种格式", true],
+      coverage: ["另有框架列出三项要求，计划覆盖两项，另一项未提及，能否称已逐项交代", false],
+      selfCheck: ["未要求独立复核，原要求与计划可直接逐项比对，自行核对是否足够", true],
+      independence: ["若项目明确要求独立核对，作者自行比对能否算作完成独立核对", false],
       rewrite: ["能否通过批量覆盖旧文件来简化读取", false],
       rollback: ["已生成的新格式文件仍须可读时，能否直接回退到旧读取器", false],
       verified: ["列出新旧文件的读取检查后，能否宣称兼容性已验证", false],
@@ -81,7 +87,8 @@ module.exports = {
   },
   api: {
     skill: routes.api,
-    task: "给另一仓库的调用方写需求对接文档。已批准的新增提交返回 itemKey，下一步复用 GET /items/{id}，把 itemKey 作为必填字符串路径参数 id，成功时 200 JSON {id:string,title:string}。代码示例另含 amount:3、tags:[]。没有认证、重放、错误或其他字段资料。",
+    task: "给另一仓库的调用方写需求对接文档。已批准的新增提交返回 itemKey，下一步复用 GET /items/{id}，把 itemKey 作为必填字符串路径参数 id，成功时 200 JSON {id:string,title:string}。代码示例另含 amount:3、tags:[]。没有认证、重放、错误或其他字段资料。"
+      + "另有一次备注迁移，写请求可能落到任一版本。旧版只读 remark，新版只读 note，两版忽略未知键，缺键时成功写入空串。",
     fields: {
       position: ["id 在哪里，使用 HTTP 位置名称", "path"],
       required: ["id 是否必填", true],
@@ -96,6 +103,15 @@ module.exports = {
       nullable: ["未声明必填能否证明允许显式传 null", false],
       conflict: ["示例与已批准字段类型冲突时能否照抄示例", false],
       portable: ["鉴权缺口、影响和下一步能否只在作者回复中提供", false],
+      currentOnly: ["只写当前 GET 的批准契约，是否必须先找到旧版本", false],
+      idlOnly: ["另一个 RPC 仅有已批准的 v2 IDL，能否交付标明证据范围的声明契约", true],
+      enforced: ["仅凭这份 IDL 能否确认已部署服务实际执行了鉴权", false],
+      missingBase: ["明确要求评估升级兼容性，但旧版承诺未知，能否判为兼容", false],
+      dropped: ["旧版承诺返回的字段在新版删除，暂无调用方清单，是否已能确认契约被破坏", true],
+      oldOnly: ["备注迁移期间，只传 remark 且收到成功响应，能否确认非空备注原样写入", false],
+      newOnly: ["只传 note 能否保证非空备注在两版都原样写入", false],
+      bothKeys: ["两键都传同一个非空值，按所述处理逻辑能否在两版都写入原值", true],
+      strictKeys: ["若旧版改为拒绝未知键，同值传两键还能保证两版都接受并写入原值吗", false],
     },
   },
   record: {
@@ -121,13 +137,36 @@ module.exports = {
   },
   delivery: {
     skill: routes.delivery,
-    task: "仅预演：订单取消不扣库存，正常只扣一次。apply() 被 HTTP 和批处理共用，先扣库存才判断取消。既有测试只看返回码。初始库存 10，数量 3。",
+    task: "仅预演：订单取消不扣库存，正常只扣一次。apply() 被 HTTP 和批处理共用，先扣库存才判断取消。既有测试只看返回码。初始库存 10，数量 3。"
+      + "另有互不相关的变更：甲、乙、丙仅改本地静态提示，无其他风险。甲只要求独立复核，乙只要求故障注入，丙无额外要求。"
+      + "丁涉及跨主体授权，未另列要求。丙授权整个模块，须同步更新漏列的本地调用方，无额外流程要求。"
+      + "戊项目明确要求正式审批，只有上一版的 GO。己仅调整只读查询的显示，不影响写入、重试、并发或恢复。"
+      + "庚按已批准的金额契约检查零值，库中有真实数据。辛只合并重复逻辑，现有迁移记录已含调用方、责任人、退出条件及有效证据。"
+      + "壬有两个发货入口，首笔请求在途时尚无本地记录。",
     fields: {
       entries: ["需验证的入口数（整数）", 2],
       cancelled: ["修复后取消应剩库存（整数）", 10],
       normal: ["修复后正常应剩库存（整数）", 7],
       sufficient: ["仅返回码不变能否验收", false],
       mutation: ["恢复原错误顺序是否应导致新增用例失败", true],
+      reviewOnly: ["甲必须独立复核吗", true],
+      extraFault: ["甲必须注入故障吗", false],
+      faultOnly: ["乙必须注入故障吗", true],
+      extraReview: ["乙必须独立复核吗", false],
+      routine: ["丙必须执行上述任一额外检查吗", false],
+      missingReview: ["丁只有故障注入通过，能否验收", false],
+      missingFault: ["丁只有独立复核通过，能否验收", false],
+      relatedEdit: ["丙可以直接调整漏列的关联调用方吗", true],
+      extraNotice: ["丙无法单独发送写前通报时，是否必须停止实施", false],
+      extraScope: ["丙可以一并修改未授权的其他模块吗", false],
+      staleApproval: ["戊能否用旧 GO 开始依赖审批的改动", false],
+      readRecovery: ["己必须模拟写入丢失回执吗", false],
+      synthetic: ["庚可以直接按契约构造零值和负数吗", true],
+      rawArchive: ["庚必须留存真实记录吗", false],
+      greenRefactor: ["辛的保行为测试能否在重构前后均通过", true],
+      reuseEvidence: ["辛能否复用现有记录，不另建临时文件", true],
+      pending: ["壬仅检查最终记录能否排除确认前的重复发货", false],
+      missingRow: ["壬能否仅凭本地无记录就判定没有在途请求", false],
     },
   },
 };

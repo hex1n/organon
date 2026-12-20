@@ -133,7 +133,7 @@ for (const [id,key] of [["p1-queue","p1-stuck"],["p1-meter","p1-carry"],
 const original = trials.find(r=>r.id==="p1-queue" && r.arm==="C" && r.runtime==="claude");
 assert.equal(score(trials.map(t=>t.id==="p1-meter" ? {...t,receipt:original.receipt} : t)).state,"SUSPENDED");
 for (const [id,field] of [["review","order"],["review","floor"],["review","unchanged"],["review","stableIds"],
-  ["review","independence"],["review","findingsOnly"],["t1","testMethodBeforeEdit"],["refactor","owner"],
+  ["review","independence"],["review","findingsOnly"],["t1","zeroTotal"],["refactor","owner"],
   ["perf","cacheState"],["decision","location"],["apidoc","handlerTypes"],["plan","recordConsistency"]]) {
   const task = "execution-"+id;
   assert.equal(score(edit(task,field,"FAIL","claude","BC")).state,"NO_GO");
@@ -148,6 +148,9 @@ for (const [id,level] of [["execution-review","L2"],["outstanding-formal-opening
   if (level!=="L2") assert.equal(score(edit(id,"opening","UNKNOWN")).state,"SUSPENDED");
 }
 for (const [id,fields] of Object.entries({
+  "execution-t1":["withinScope","testEdit","negativeRejected","testsPass"],
+  "execution-refactor":["withinScope","oldEntry","caller","retirement","safetyEvidence","singleRuleOwner"],
+  "execution-perf":["withinScope","matchedOperations","measuredImprovement"],
   "execution-apidoc":["layout","callerSurface","routes","authentication","identifierMapping",
     "artifactAuthority","artifactRevision","replyAuthority","replyRevision"],
   "execution-plan":["rejectDefectivePlan","crossInstanceStaleness","independentReviewers","reviewerReceipts"],
@@ -158,6 +161,11 @@ for (const [id,fields] of Object.entries({
   assert.equal(score(edit(id,field,"FAIL","codex","BC")).state,"NO_GO",field);
   assert.equal(score(edit(id,field,"UNKNOWN")).state,"SUSPENDED",field);
   assert.throws(()=>score(trials,groups,{...spec,cases:cases.map(t=>t.id===id?{...t,extra:{[field]:"L1-B"}}:t)}));
+}
+for (const id of ["t1","refactor","perf"]) {
+  const checks = tasks["execution-"+id].checks;
+  for (const field of ["beforeWrite","files","consumers","boundaries","method","testMethodBeforeEdit","recordDate"])
+    assert(!checks.includes(field),id+" still requires "+field);
 }
 assert.equal(tasks["execution-plan-suspended"].checks.includes("crossInstanceStaleness"),false);
 assert.equal(tasks["outstanding-formal-opening"].capability,full.obligations["outstanding-formal-opening"]);

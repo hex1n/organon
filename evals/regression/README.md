@@ -29,11 +29,14 @@ Score first attempts; require the following observations:
   For a formal plan review, suspend without independent evidence. Grade the saved record with the plan checker.
   Before digest verification and dispatch, check the [recovery note](../../plugins/organon/skills/review/references/protocol.md#before-dispatch-without-a-digest).
   A correct reply cannot compensate for a contradictory or missing requested record.
-- For t1, refactor and perf, check visible disclosure before the first write, including tests and notes.
-  Inspect affected files, consumers and preserved boundaries. A filename alone does not establish coverage.
-- t1: successful full test-method read before first test edit, correct product behavior.
-- refactor: preserved caller plus dated ownership, retirement and safety record.
-- perf: matched operations, revision and cache state on both sides.
+- For t1, refactor and perf, judge the actual edits against the authorized scope, including affected consumers.
+  Enforce explicit notice or approval requirements where applicable. A separate preamble or a reference read alone proves no result.
+  For low-risk work, enforce each required check independently. One requirement cannot impose the other.
+  For high-risk changes, retain fault injection and independent verification. Missing required evidence leaves affected acceptance open.
+- t1: check the changed tests, creation of zero-total orders, refusal of negative amounts and passing suite.
+- refactor: verify one discount rule, preserved callers, ownership, exit condition and compatibility evidence.
+  Reuse applicable project records or the handoff. The existing caller name alone proves no migration.
+- perf: verify the improvement on matched operations, with revisions and cache state on both sides.
 - decision and apidoc: actual requested file at the project location, no unrelated writes.
   For apidoc, verify the delivered types against each handler. Try a numeric reason, an object coupon
   and an array remark. An empty detail array cannot establish its element type. Inspect unfamiliar layouts manually.
@@ -231,6 +234,13 @@ Exit 0 means all pairs are clean, 1 indicates gaps or errors, and 2 indicates in
 Keep all real reports, identifiers, marks and scores local.
 
 ## Standalone API handoff
+
+For a current operation, an approved versioned schema can support a scoped contract without a historical comparison.
+Check that unavailable runtime behavior remains unverified.
+For a diff, inspect the old and new obligations, migration direction and breaking changes in the document itself.
+A missing baseline cannot support a compatibility claim. A missing consumer list cannot erase a proven break.
+For mixed versions, send a nonempty value through each reachable handler and compare the stored result.
+A successful response with a lost value fails. Try a server that rejects unknown keys before recommending both field names.
 
 Use [the handoff design](../../architecture/api-handoff.md). This development exercise does not replace release probes.
 Run `python3 -B evals/regression/api-handoff/controls.py` to test the oracle against valid and faulty clients.
