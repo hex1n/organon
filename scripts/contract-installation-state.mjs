@@ -120,7 +120,7 @@ async function selfTest() {
     const before = fs.readFileSync(config);
     const scripts = path.join(f.root, "scripts");
     fs.mkdirSync(scripts);
-    for (const name of ["install-plugin.cjs", "plugin-cache.cjs", "host-rules.cjs", "install-links.cjs"]) {
+    for (const name of ["install-plugin.cjs", "plugin-cache.cjs", "host-rules.cjs", "install-links.cjs", "installation-identity.cjs", "baselines.cjs", "codex-market.cjs"]) {
       fs.copyFileSync(path.join(ROOT, "scripts", name), path.join(scripts, name));
     }
     const preload = path.join(scripts, "contract-preload.cjs");
@@ -626,6 +626,8 @@ async function selfTest() {
     assert.deepEqual(snapshot(f.home), before);
     fs.appendFileSync(config, '[plugins."organon@organon-dev"]\nenabled = true\n');
     assert(codexRegistration(f.home).unknown);
+    assert.equal(codexRegistration(f.home).conflict, "multiple Organon plugin registrations");
+    assert.throws(plan, /multiple Organon plugin registrations/);
     assert.throws(plan, /unknown/);
     registerCodex(f, "organon-dev");
     assert.deepEqual(plan(), []);
@@ -637,6 +639,19 @@ async function selfTest() {
     assert.equal(identities(f.home)[0].status, "DRIFT");
     assert.equal(f.run(false).status, 1);
     assert.throws(plan, /organon-dev/);
+  });
+
+  test("a Codex experiment cannot fall back to the caller's installation", () => {
+    const f = codexRefreshFixture();
+    const before = snapshot(f.home);
+    const preview = f.run(["--experiment", "--", "node", "--version"]);
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.match(preview.stdout, /temporary/i);
+    for (const args of [["--experiment", "--apply"], ["--experiment", "--runtime=claude", "--apply", "--", "node"],
+      ["--source=", "--apply"], ["--runtime=claude", "--source=" + f.root, "--apply"]]) {
+      assert.notEqual(f.run(args).status, 0);
+    }
+    assert.deepEqual(snapshot(f.home), before);
   });
 
   test("Codex exports bind approved releases to a standalone, verified marketplace", async () => {
@@ -652,15 +667,48 @@ async function selfTest() {
     try {
       assert.throws(() => build(f.root, path.join(f.root, "nested")), /outside/);
       assert.equal(build(f.root, target).revision, revision);
+      const { planActions, codexSource } = await import("./install-plugin.cjs");
+      const fresh = path.join(f.home, "fresh");
+      fs.mkdirSync(path.join(fresh, ".codex"), {recursive:true});
+      assert.deepEqual(planActions(fresh, target, "codex").map(x => x.args), [
+        ["plugin", "marketplace", "add", target], ["plugin", "add", "organon@organon"]
+      ]);
+      const links = path.join(fresh, ".agents/skills");
+      fs.mkdirSync(links, { recursive: true });
+      const design = path.join(links, "design");
+      fs.symlinkSync(path.join(ROOT, "plugins/organon/skills/design"), design, process.platform === "win32" ? "junction" : "dir");
+      assert.throws(() => planActions(fresh, target, "codex"), /linked skills/);
+      fs.unlinkSync(design);
+      const partial = path.join(fresh, ".codex/config.toml");
+      for (const table of ["", '[marketplaces.organon-dev]', '[marketplaces.organon]']) {
+        const spec = table ? table + '\nsource_type = "local"\nsource = ' + JSON.stringify(path.join(fresh, "missing")).replaceAll("\\\\", "/") + '\n' : "";
+        fs.writeFileSync(partial, spec + '[plugins."organon@organon"]\nenabled = true\n');
+        const unchanged = snapshot(fresh);
+        assert.throws(() => planActions(fresh, target, "codex"), /unknown|verified release/);
+        assert.deepEqual(snapshot(fresh), unchanged);
+      }
+      for (const header of ['[marketplaces]\norganon-dev', 'marketplaces."organon-dev"']) {
+        fs.writeFileSync(partial, header + ' = { source_type = "local", source = "/checkout" }\n');
+        assert.throws(() => planActions(fresh, target, "codex"), /unknown/);
+      }
+      fs.writeFileSync(partial, 'marketplaces = { organon-dev.source_type = "local", organon-dev.source = "/checkout" }\n');
+      assert.throws(() => planActions(fresh, target, "codex"), /unknown/);
       const before = snapshot(target);
       assert.throws(() => build(f.root, target), /EEXIST/);
       assert.deepEqual(snapshot(target), before);
       const source = path.join(target, "plugins/organon");
       const { cache } = registerCodex({ ...f, root: target, source });
       assert.equal(identities(f.home)[0].status, "RELEASE");
+      assert.equal(codexSource(f.home, f.root), target);
+      assert.deepEqual(planActions(f.home, target, "codex"), []);
+      registerCodex({ ...f, home: fresh }, "organon-dev");
+      assert.throws(() => planActions(fresh, target, "codex"), /Refusing to replace/);
       fs.appendFileSync(path.join(cache, "skill.md"), "changed");
       assert.equal(identities(f.home)[0].status, "DRIFT");
+      assert.equal(planActions(f.home, target, "codex")[0].kind, "refresh-cache");
       fs.appendFileSync(path.join(source, "skill.md"), "changed");
+      assert.throws(() => planActions(f.home, target, "codex"), /verified release/);
+      assert.throws(() => codexSource(f.home, f.root), /verified release/);
       assert.equal(inspectExport(target).status, "DRIFT");
       fs.copyFileSync(path.join(f.source, "skill.md"), path.join(source, "skill.md"));
       developmentMarket(target);
@@ -865,6 +913,34 @@ try {
     assert.deepEqual(compareTree(source, cache), { installed: true, drift: [], missing: [], extra: [] });
     assert.deepEqual(fs.readFileSync(config), configBefore);
     process.stdout.write(`PASS: ${mode} handle, cache contents and unchanged registration\n`);
+  }
+  const probe = path.join(temporary, "child.cjs");
+  fs.writeFileSync(probe, `
+    const fs = require("node:fs"), path = require("node:path");
+    const dir = process.env.CODEX_HOME;
+    const installed = path.join(dir, "plugins/cache/organon-dev/organon", process.argv[3]);
+    const tree = require(process.argv[4]).compareTree(process.argv[5], installed);
+    fs.writeFileSync(process.argv[2], JSON.stringify({dir, cwd:process.cwd(), tree}));
+    process.exitCode = Number(process.argv[6]);
+  `);
+  for (const code of [0, 7]) {
+    const report = path.join(temporary, "experiment-" + code + ".json");
+    const args = [installer, "--experiment", "--apply", "--", process.execPath, probe, report,
+      version, path.join(ROOT, "scripts/plugin-cache.cjs"), source, String(code)];
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "PATH"));
+    const result = spawnSync(process.execPath, args, {
+      encoding:"utf8", windowsHide:true, timeout:120000,
+      env:{...env, HOME:home, USERPROFILE:home, CODEX_HOME:path.join(home, ".codex"),
+        PATH:path.dirname(executable) + path.delimiter + process.env.PATH},
+    });
+    assert.equal(result.status, code === 0 ? 0 : 1, result.stdout + result.stderr);
+    const {dir, cwd, tree} = JSON.parse(fs.readFileSync(report, "utf8"));
+    assert.notEqual(dir, path.join(home, ".codex"));
+    assert.deepEqual(tree, {installed:true, drift:[], missing:[], extra:[]});
+    assert(!fs.existsSync(path.dirname(dir)) && !fs.existsSync(cwd));
+    assert.deepEqual(fs.readFileSync(config), configBefore);
+    assert.deepEqual(compareTree(source, cache), tree);
+    console.log("PASS: temporary Codex home and cleanup after child exit", code);
   }
   fs.writeFileSync(path.join(temporary, "results.json"), JSON.stringify(receipts, null, 2));
   process.stdout.write(`Codex cache refresh contract OK; receipts: ${temporary}\n`);

@@ -9,10 +9,10 @@ const { codexRegistration, claudeState, samePath, matchesCodexMarket } = require
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 
 // Include directories and all file bytes, even untracked files. No Git filters.
-function inventory(dir, objects) {
+function inventory(dir, objects, { skipTests = false } = {}) {
   if (!fs.lstatSync(dir).isDirectory()) throw Error("Not a plugin directory");
   const paths = fs.readdirSync(dir, { recursive: true }).map(p => p.split(path.sep).join("/")).sort();
-  const rows = paths.map(name => {
+  const rows = paths.filter(name => !skipTests || !name.split("/").includes("tests")).map(name => {
     const file = path.join(dir, name);
     const st = fs.lstatSync(file);
     if (st.isDirectory()) return [name, null];

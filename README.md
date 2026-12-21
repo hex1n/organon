@@ -33,19 +33,22 @@ Run `node scripts/gate.mjs` and `node evals/codex/selftest.cjs` for offline chec
 
 ## Install or upgrade
 
-No global instructions are required. The local installers stop on a broken legacy rule reference to this checkout.
-Follow [migration](MIGRATION.md) to back up both runtimes. Claude Code can read the old checkout directly.
-Leave it intact. Preview old links with `node scripts/install-plugin.cjs --unlink-legacy`.
-Use the [separate cleanup and recovery steps](MIGRATION.md) before upgrading.
-Check registered bytes with `node scripts/assert-installation-state.cjs --identity`. A version alone does not identify a release.
-For everyday use, install `organon@organon` from a [verified release export](MIGRATION.md).
-Claude Code uses the same ID from its selected checkout. The Codex marketplace in this repository is `organon-dev`.
-Use `node scripts/install-plugin.cjs --runtime=codex` only for development in a separate environment.
-Do not open historical checkouts in your daily Codex environment. A plugin scan can replace the installed cache.
+[Back up existing installations](MIGRATION.md) and keep their sources intact. Use the same command for installation and updates, one runtime at a time.
 
-Follow the [migration guide](MIGRATION.md) to retire an old market or switch versions.
-Keep one Organon plugin enabled per Codex home. Verify the source, digest and five loaded entries in a fresh session.
-Check that the other runtime is unchanged before switching it. Stop and restore the prior state if verification fails.
+```sh
+node scripts/install-plugin.cjs --runtime=codex
+node scripts/install-plugin.cjs --runtime=codex --apply
+```
+
+Check the source, version, digest and actions in the preview. Replace `codex` with `claude` for Claude Code.
+Claude Code reads this checkout. Codex reuses its registered release directory or uses this checkout for development.
+To install a verified Codex export or select a new one, append `--source=/path/to/export` to both commands.
+A fresh Codex home without an explicit export uses the development checkout.
+Keep one identity per Codex home. Follow [migration](MIGRATION.md) before changing markets.
+
+Check the result, then confirm the skills in a fresh session. Stop and restore from backup on failure.
+Use an [isolated experiment](MIGRATION.md) for other versions. Scanning historical checkouts can change your daily cache.
+No global rules are required. The installer preserves host instructions and hook trust.
 
 ## Compatibility
 

@@ -96,7 +96,7 @@ Identity does not replace the strict checkout check or fresh-session verificatio
 This checkout advertises `organon@organon-dev`. Use `node scripts/install-plugin.cjs --runtime=codex`
 only in a separate development environment. Check the preview before adding `--apply`.
 The installer refuses to replace another market. Do not register a development checkout as a release.
-Claude Code keeps its existing marketplace. Both runtimes now expose the same five skills.
+Claude Code keeps its existing marketplace. Check each version against its own skill inventory. The current checkout has five skills.
 
 For release distribution, run the current packager **after** recording the release in the registry:
 
@@ -109,9 +109,33 @@ It copies the verified plugin and generates the Codex `organon` marketplace. Dis
 For this Git-free export, `--identity --json` reports `source: "export"` and the revision matched by the registered digest.
 This verifies the release payload, not a Git history or a signature.
 
-Only in a clean Codex environment that never scans historical Organon checkouts, register the extracted directory
-with `codex plugin marketplace add /path/to/new-export`, then run `codex plugin add organon@organon`.
-Keep the directory in place. Verify the digest, five loaded paths and hook state in a fresh session.
+Use a clean Codex home for the first release installation. Keep the export outside your checkout.
+Run the installer from this checkout with the same export on both calls.
+
+```sh
+node scripts/install-plugin.cjs --runtime=codex --source=/path/to/new-export
+node scripts/install-plugin.cjs --runtime=codex --source=/path/to/new-export --apply
+```
+
+Keep that directory in place. Omit `--source` to check or refresh the registered export.
+To upgrade, supply the new verified export explicitly. A version number alone cannot identify it.
+A missing, ambiguous, disabled or unverified registration must be resolved before switching.
+The installer checks the Codex cache or Claude runtime after applying. Confirm the expected skills and hook state in a fresh session.
+
+### Isolated Codex experiments
+
+Use a fresh home and a neutral working directory for each Codex command. Preview without `--apply`.
+
+```sh
+node scripts/install-plugin.cjs --experiment --apply -- codex plugin list --json
+```
+
+On Windows use the native `codex.exe` path where a shell shim would be used.
+Add `--source=/absolute/path/to/export` before `--` to test a release. The default tests the current checkout.
+The installer starts the program after verification and removes the temporary home and working directory on exit.
+Use absolute paths for inputs and save any needed results outside those directories.
+The child inherits environment variables. It has no copy of your usual Codex settings or cache.
+Use trusted commands only. Files outside these directories remain accessible with your normal permissions.
 
 ### Isolate historical checkouts
 
@@ -131,7 +155,7 @@ Verify the replacement's source and digest before removing anything. Stop on an 
    Then remove its market with `codex plugin marketplace remove organon-pinned`. Skip steps already completed.
 2. If the verified `organon` market is already registered, reuse it. Otherwise register the release directory as above.
    Install `codex plugin add organon@organon`. Do not grant new hook permissions.
-3. Check `node scripts/assert-installation-state.cjs --identity --json`, one enabled plugin and all five loaded paths.
+3. Check `node scripts/assert-installation-state.cjs --identity --json`, one enabled plugin and the loaded paths for the selected release.
    A matching Git checkout outside the registry reports DEVELOPMENT even when its market is named `organon`.
    Confirm the other runtime did not change. Only then retire the old snapshot.
 4. If a step fails, inspect the current registration before retrying. Undo only this migration's changes.
@@ -147,7 +171,7 @@ Use a separate pinned checkout. Resolve legacy skill links as described above be
 Stop if the runtimes cannot be switched independently or if a disabled plugin would be enabled.
 
 1. Use the verified Codex release export above. Retire any legacy market first.
-2. Stop. Verify the registered source and version, cache bytes, enabled state and five entries in a fresh session.
+2. Stop. Verify the registered source and version, cache bytes, enabled state and expected entries in a fresh session.
    Confirm that the other runtime still matches its backup. CLI success alone is insufficient.
 3. Only after verification use `--runtime=claude`. Check the actual loaded folder, not just the recorded version.
    Skip absent runtimes. Run combined checks only after both have switched.

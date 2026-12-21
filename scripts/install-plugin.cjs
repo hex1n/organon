@@ -109,7 +109,7 @@ function linkSkill(installPath, sourceDir, io = fs) {
 }
 
 function findLinkedSkills(home = os.homedir(), root = ROOT, prior) {
-  const roots = [root];
+  const roots = samePath(root, ROOT) ? [root] : [root, ROOT];
   // An upgrade runs from the new checkout. Include the registered old sources.
   for (const dir of [claudeState(home, root)?.registeredPath, codexRegistration(home).registeredPath, prior]) {
     if (!dir) continue;
@@ -187,20 +187,25 @@ function codexRegistration(home) {
     !/^\s*#/.test(line) && !/^\s*\[\s*hooks\.state\.["']organon@organon(?:-[\w-]+)?:/.test(line));
   // Retired or unrecognized markets can remain after an interrupted migration.
   const unsupported = lines.some(line =>
-    /^\s*\[\s*marketplaces\s*\.\s*['"]?organon-(?!dev['"]?\s*\])/.test(line));
-  const unknown = unsupported || plugins.length > 1 ||
+    /^\s*\[\s*marketplaces\s*\.\s*['"]?organon-(?!dev['"]?\s*\])/.test(line) ||
+    /^\s*['"]?marketplaces['"]?\s*(?:\.\s*['"]?organon(?:-[\w-]+)?['"]?\s*[.=]|=\s*\{(?:.*,)?\s*['"]?organon(?:-[\w-]+)?['"]?\s*[.=])/.test(line)) ||
+    sections.some(s => /^\s*\[\s*['"]?marketplaces['"]?\s*\]/.test(s) &&
+      /^[ \t]*['"]?organon(?:-[\w-]+)?['"]?\s*[.=]/mu.test(s));
+  const conflict = plugins.length > 1 ? "multiple Organon plugin registrations"
+    : ids.size > 1 || tables.length > 1 ? "multiple Organon marketplace registrations"
+    : null;
+  const unknown = unsupported || conflict !== null ||
     lines.filter(l => l.includes("organon@organon")).length !== plugins.length ||
-    ids.size > 1 || tables.length > 1 ||
-    (market !== PLUGIN && (tables.length !== 1 || !registeredPath ||
+    ((plugins.length > 0 || ids.size > 0) && (tables.length !== 1 || !registeredPath || !path.isAbsolute(registeredPath) ||
       !/^[ \t]*source_type\s*=\s*(["'])local\1[ \t]*(?:#.*)?$/mu.test(table)));
-  return { market, registeredPath, registered: plugins.length > 0, enabled, unknown };
+  return { market, registeredPath, registered: plugins.length > 0, enabled, unknown, conflict };
 }
 
 function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(root, "plugins", PLUGIN)) {
   if (!fs.existsSync(path.join(home, ".codex"))) return null;
   const manifest = readJson(path.join(pluginRoot, ".codex-plugin", "plugin.json"));
   if (!manifest.version) return null;
-  const { market = PLUGIN, registeredPath, registered, enabled, unknown } = codexRegistration(home);
+  const { market = PLUGIN, registeredPath, registered, enabled, unknown, conflict } = codexRegistration(home);
   const cacheDir = path.join(home, ".codex", "plugins", "cache", market, PLUGIN, manifest.version);
   const tree = compareTree(pluginRoot, cacheDir);
   let marketplace = marketplaceState(registeredPath, root);
@@ -209,7 +214,7 @@ function codexState(home = os.homedir(), root = ROOT, pluginRoot = path.join(roo
     runtime: "codex",
     registeredPath, market, marketplace,
     cacheDir,
-    registered, enabled, unknown,
+    registered, enabled, unknown, conflict,
     ...tree,
     installed: registered && tree.installed,
   };
@@ -224,6 +229,27 @@ function singleVersionCache(home, state) {
     && entries[0].name === path.basename(state.cacheDir));
 }
 
+function verifiedExport(root) {
+  if (!path.isAbsolute(root) || fs.existsSync(path.join(root, ".git")) ||
+      require("./codex-market.cjs").inspectExport(root).status !== "RELEASE")
+    throw Error("Expected a verified release export, or use the organon-dev checkout for development");
+  return root;
+}
+
+function codexSource(home, checkout, requested) {
+  if (requested) return verifiedExport(path.resolve(requested));
+  const registration = codexRegistration(home);
+  if (!registration.unknown && registration.market === PLUGIN && registration.registeredPath)
+    return verifiedExport(registration.registeredPath);
+  return checkout;
+}
+
+function marketFor(root) {
+  if (matchesCodexMarket(root, DEV)) return DEV;
+  verifiedExport(root);
+  return PLUGIN;
+}
+
 function planActions(home = os.homedir(), root = ROOT, runtime) {
   const linked = findLinkedSkills(home, root);
   if (linked.length) throw Error("Resolve linked skills with node scripts/install-plugin.cjs --unlink-legacy first: " +
@@ -235,15 +261,16 @@ function planActions(home = os.homedir(), root = ROOT, runtime) {
   const cli = (runtime, args) => actions.push({ kind: "cli", runtime, args });
   for (const state of states) {
     const command = state.runtime;
+    if (state.conflict)
+      throw Error(command + " plugin state unknown: " + state.conflict + ". Separate daily and development homes per MIGRATION.md");
+    if (state.enabled === false) throw Error(command + " plugin is disabled; preserve this state before upgrading");
     if (state.unknown || ((state.registered || state.installed) && typeof state.enabled !== "boolean"))
       throw Error(command + " plugin enabled state unknown; inspect before upgrading");
-    if (state.enabled === false) throw Error(command + " plugin is disabled; preserve this state before upgrading");
-    if (command === "codex") {
-      if (!matchesCodexMarket(root, DEV))
-        throw Error("Expected the local organon-dev marketplace");
-      if (state.market !== DEV && (state.registered || state.registeredPath))
-        throw Error("Refusing to replace organon@organon with organon-dev; use an isolated development home");
-    }
+    const market = command === "codex" ? marketFor(root) : PLUGIN;
+    if (command === "codex" && state.market !== market && (state.registered || state.registeredPath))
+      throw Error("Refusing to replace organon@" + state.market + " with " + market + "; use an isolated home");
+    if (command === "codex" && market === PLUGIN && state.marketplace === "elsewhere")
+      verifiedExport(state.registeredPath);
     if (state.marketplace === "elsewhere") cli(command, ["plugin", "marketplace", "remove", state.market ?? PLUGIN]);
     if (state.marketplace !== "current") cli(command, ["plugin", "marketplace", "add", root]);
     // Removing a marketplace can take its plugin with it; reinstalling an installed plugin is a no-op.
@@ -254,7 +281,7 @@ function planActions(home = os.homedir(), root = ROOT, runtime) {
       if (state.marketplace === "current" && state.registered && singleVersionCache(home, state)) {
         actions.push({ kind: "refresh-cache", sourceDir: path.join(root, "plugins", PLUGIN), cacheDir: state.cacheDir });
       } else {
-        cli(command, ["plugin", "add", PLUGIN + "@" + DEV]);
+        cli(command, ["plugin", "add", PLUGIN + "@" + market]);
       }
     }
   }
@@ -268,16 +295,83 @@ function describe(action) {
 
 function runCli(action) {
   // The runtimes install as .cmd shims on Windows, which only a shell resolves.
+  const local = action.runtime === "codex" && action.args[1] === "marketplace" && action.args[2] === "add";
+  const args = local ? ["plugin", "marketplace", "add", "."] : action.args;
+  const options = { stdio: "inherit", cwd: local ? action.args[3] : undefined };
   const result = process.platform === "win32"
-    ? spawnSync([action.runtime, ...action.args.map((arg) => (/\s/u.test(arg) ? `"${arg}"` : arg))].join(" "), {
-      stdio: "inherit",
-      shell: true,
-    })
-    : spawnSync(action.runtime, action.args, { stdio: "inherit" });
+    ? spawnSync([action.runtime, ...args.map(arg => /\s/u.test(arg) ? `"${arg}"` : arg)].join(" "), { ...options, shell: true })
+    : spawnSync(action.runtime, args, options);
   if (result.status !== 0) throw new Error(`${describe(action)} exited with ${result.status ?? result.error}`);
 }
 
+function payload(root) {
+  const source = path.join(root, "plugins", PLUGIN);
+  return require("./installation-identity.cjs").inventory(source, undefined, { skipTests: true });
+}
+
+function verify(home, target) {
+  const { runtime, root, digest } = target;
+  if (payload(root) !== digest) throw Error("Plugin source changed during installation");
+  if (runtime === "codex") {
+    const state = codexState(home, root);
+    if (state?.unknown || !state?.enabled || !state.installed || state.market !== marketFor(root) ||
+        state.marketplace !== "current" || !singleVersionCache(home, state))
+      throw Error("Check Codex registration and cache before continuing");
+    const { inventory } = require("./installation-identity.cjs");
+    if (!inSync(state) && target.actions.some(a => a.kind === "cli") &&
+        inventory(state.cacheDir, undefined, { skipTests: true }) === digest) {
+      console.log("DO exclude local tests from Codex cache");
+      refreshCodexCache(path.join(root, "plugins", PLUGIN), state.cacheDir, PLUGIN);
+    }
+    if (inventory(state.cacheDir) !== digest) throw Error("Codex cache differs from the selected source");
+  } else {
+    const { readClaudePlugins, scanPlugin } = require("./assert-installation-state.cjs");
+    const rows = scanPlugin(root, home, readClaudePlugins(root, home)).filter(r => r.verification === "runtime");
+    if (rows.length !== 1 || !inSync(rows[0]) || claudeState(home, root)?.enabled !== true)
+      throw Error("Check Claude activation with node scripts/assert-installation-state.cjs --runtime");
+  }
+  console.log("verified", runtime, runtime === "codex" ? "cache" : "runtime", digest);
+}
+
+function experiment(args, command) {
+  const apply = args.includes("--apply");
+  const source = args.find(a => /^--source=.+/u.test(a));
+  if (!command.length || args.length !== 1 + Number(apply) + Number(Boolean(source)))
+    throw Error("Usage: install-plugin.cjs --experiment [--source=EXPORT] [--apply] -- PROGRAM [ARGS...]");
+  const root = source ? verifiedExport(path.resolve(source.slice(9))) : ROOT;
+  console.log("Codex experiment in a temporary home:", marketFor(root), root, payload(root));
+  if (!apply) return;
+  const scratch = path.join(ROOT, ".scratch");
+  fs.mkdirSync(scratch, { recursive: true });
+  const home = fs.mkdtempSync(path.join(scratch, "experiment-"));
+  let cwd;
+  try {
+    cwd = fs.mkdtempSync(path.join(os.tmpdir(), "organon-experiment-"));
+    const env = { ...process.env, USERPROFILE: home, HOME: home, CODEX_HOME: path.join(home, ".codex"),
+      APPDATA: path.join(home, "roaming"), LOCALAPPDATA: path.join(home, "local"),
+      XDG_CONFIG_HOME: path.join(home, "config"), XDG_CACHE_HOME: path.join(home, "cache") };
+    fs.mkdirSync(env.CODEX_HOME);
+    const run = (program, argv) => {
+      const result = spawnSync(program, argv, { env, cwd, stdio: "inherit" });
+      if (result.error) throw result.error;
+      if (result.status !== 0) throw Error(program + " exited with " + (result.status ?? result.signal));
+    };
+    run(process.execPath, [__filename, "--runtime=codex", "--apply", ...(source ? ["--source=" + root] : [])]);
+    run(command[0], command.slice(1));
+  } finally {
+    for (const [dir, parent] of [[home, scratch], [cwd, os.tmpdir()]]) {
+      if (!dir || !fs.existsSync(dir)) continue;
+      if (path.dirname(fs.realpathSync(dir)) !== fs.realpathSync(parent)) throw Error("Unexpected experiment path");
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    }
+  }
+}
+
 function main(argv) {
+  if (argv[0] === "--experiment") {
+    const split = argv.indexOf("--");
+    return experiment(split < 0 ? argv : argv.slice(0, split), split < 0 ? [] : argv.slice(split + 1));
+  }
   if (!showRules(inspectRules(os.homedir(), ROOT))) {
     process.exitCode = 1;
     return;
@@ -296,32 +390,40 @@ function main(argv) {
     const scan = () => findLinkedSkills(home, ROOT, prior);
     return links.move(scan(), home, token, apply, scan);
   }
-  const targets = argv.filter(arg => /^--runtime=(claude|codex)$/u.test(arg));
-  if (targets.length > 1 || argv.length !== targets.length + Number(apply)) {
-    throw new Error("Usage: install-plugin.cjs [--runtime=claude|--runtime=codex] [--apply]");
-  }
-  const runtime = targets[0]?.split("=")[1];
-  const hosts = ["claude", "codex"].filter(name => fs.existsSync(path.join(os.homedir(), "." + name)));
-  if (runtime !== "claude" && hosts.includes("codex") && process.env.CODEX_HOME &&
-      !samePath(process.env.CODEX_HOME, path.join(home, ".codex")))
+  const requested = option("source");
+  const runtime = option("runtime") ?? (requested ? "codex" : undefined);
+  if (argv.length !== Number(apply) + Number(Boolean(requested)) + Number(option("runtime") !== undefined) ||
+      (runtime !== undefined && !["claude", "codex"].includes(runtime)) || (requested && runtime !== "codex"))
+    throw Error("Usage: install-plugin.cjs [--runtime=claude|--runtime=codex] [--source=EXPORT] [--apply]");
+  const hosts = runtime ? [runtime] : ["claude", "codex"].filter(name => fs.existsSync(path.join(home, "." + name)));
+  if (hosts.includes("codex") && process.env.CODEX_HOME && !samePath(process.env.CODEX_HOME, path.join(home, ".codex")))
     throw Error("CODEX_HOME differs from the inspected Codex home");
-  const actions = planActions(os.homedir(), ROOT, runtime);
-  if (apply && !runtime && hosts.length !== 1) {
-    throw new Error("Select one runtime with --runtime=claude or --runtime=codex; verify it before switching another");
+  if (!hosts.length) planActions(home, ROOT);
+  const targets = hosts.map(runtime => {
+    const root = runtime === "codex" ? codexSource(home, ROOT, requested) : ROOT;
+    const actions = planActions(home, root, runtime);
+    const market = runtime === "codex" ? marketFor(root) : PLUGIN;
+    return { runtime, root, market, actions, digest: payload(root) };
+  });
+  if (apply && hosts.length !== 1)
+    throw Error("Select one runtime with --runtime=claude or --runtime=codex; verify it before switching another");
+  for (const target of targets) {
+    const { root, runtime, market, actions, digest } = target;
+    const version = readJson(path.join(root, "plugins", PLUGIN, "." + runtime + "-plugin/plugin.json")).version;
+    console.log(runtime, PLUGIN + "@" + market, version, root, "sha256", digest);
+    for (const action of actions) {
+      console.log(apply ? "DO" : "would", describe(action));
+      if (!apply) continue;
+      if (action.kind === "refresh-cache") refreshCodexCache(action.sourceDir, action.cacheDir, PLUGIN);
+      else runCli(action);
+    }
+    if (apply) verify(home, target);
   }
-  for (const action of actions) {
-    process.stdout.write(`${apply ? "DO" : "would"} ${describe(action)}\n`);
-    if (!apply) continue;
-    if (action.kind === "refresh-cache") refreshCodexCache(action.sourceDir, action.cacheDir, PLUGIN);
-    else runCli(action);
-  }
-  const runtimes = runtime ? [runtime] : hosts;
-  process.stdout.write(
-    `${apply ? "applied" : "plan"}: ${runtimes.map(r => r + " " + (r === "codex" ? "organon@" + DEV : PLUGIN_ID)).join(", ") || "no runtime"} — ` +
-      `${actions.length} change(s)\n`,
-  );
-  if (!apply && actions.length) process.stdout.write("preview one --runtime target, then repeat that command with --apply\n");
-  if (apply) process.stdout.write("Stop here. Verify activation in a fresh session before switching another runtime.\n");
+  const count = targets.reduce((sum, t) => sum + t.actions.length, 0);
+  const names = targets.map(t => t.runtime + " " + PLUGIN + "@" + t.market);
+  console.log((apply ? "applied" : "plan") + ": " + (names.join(", ") || "no runtime") + " — " + count + " change(s)");
+  if (!apply && count) console.log("preview one --runtime target, then repeat that command with --apply");
+  if (apply) console.log("Stop here. Verify activation in a fresh session before switching another runtime.");
 }
 
 // require.main is a module identity, not a path comparison, so it stays correct
@@ -330,7 +432,7 @@ function main(argv) {
 // argv-versus-module-URL comparison unreliable. The ESM form this replaced
 // silently exited 0 without running, which for a gate or an installer is the
 // worst failure available.
-module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, matchesCodexMarket, planActions };
+module.exports = { PLUGIN, samePath, classify, linkSkill, findLinkedSkills, compareTree, claudeState, codexState, codexRegistration, matchesCodexMarket, codexSource, planActions };
 
 if (require.main === module) {
   try { main(process.argv.slice(2)); }

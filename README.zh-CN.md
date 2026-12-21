@@ -30,14 +30,21 @@ Codex 用 `$organon:design`，Claude Code 用 `/organon:design`。
 
 ## 安装或升级
 
-不需要全局规则文件。旧版升级前请先读[迁移说明](MIGRATION.md)。本地安装器遇到指向本仓库的失效旧规则引用时会停止。
-先按[迁移说明](MIGRATION.md)备份两端。Claude Code 可直接读旧检出，不要原地更新。
-日常使用 `organon@organon`。Codex 从[已核验的独立正式包](MIGRATION.md)安装，Claude Code 从选定的独立检出安装。
-本仓库提供的 Codex 市场是 `organon-dev`。`node scripts/install-plugin.cjs --runtime=codex` 仅用于隔离的开发环境。
-不要在日常 Codex 环境打开旧分支或历史检出，插件扫描可能覆盖已安装的缓存。
+先按[迁移说明](MIGRATION.md)备份已有安装，保留旧来源。使用同一命令安装和更新，每次只切换一端。
 
-按[迁移说明](MIGRATION.md)退役旧市场或切换版本，每个 Codex 环境只启用一个 Organon 插件。
-在新会话核对来源、摘要和五个入口，确认另一端未变后再切换。核验失败时停止并恢复原状态。
+```sh
+node scripts/install-plugin.cjs --runtime=codex
+node scripts/install-plugin.cjs --runtime=codex --apply
+```
+
+先核对预览中的来源、版本、摘要和动作。更新 Claude Code 时将 `codex` 换成 `claude`。
+Claude Code 读取当前检出。Codex 已登记的正式包沿用原目录，开发环境使用当前源码。
+首次安装 Codex 正式包或改用另一份已核验的正式包时，两条命令都追加 `--source=/path/to/export`。
+未登记且未指定正式包时使用开发源码。每个 Codex 环境只保留一个来源身份，跨市场切换请先看[迁移说明](MIGRATION.md)。
+
+应用后检查安装器的核验结果，再在新会话核对技能。失败时停止，按备份恢复。
+测试其他版本请用[临时环境](MIGRATION.md)。日常客户端扫描历史检出可能替换缓存。
+无需安装全局规则，安装器不会修改规则或授予钩子信任。
 
 ## 兼容性
 

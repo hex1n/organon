@@ -90,7 +90,7 @@ function scanPlugin(root, home = os.homedir(), claudeRuntime) {
   const codex = codexState(home, root);
   if (codex) {
     const base = { ...empty, skill: PLUGIN, runtime: ".codex" };
-    if (codex.unknown) results.push({ ...base, installed:false, drift:["unrecognized Codex plugin configuration"] });
+    if (codex.unknown) results.push({ ...base, installed:false, drift:[codex.conflict ?? "unrecognized Codex plugin configuration"] });
     else if (!codex.registered) results.push({ ...base, installed: false });
     else {
       const drift = [...codex.drift];
@@ -186,4 +186,4 @@ function main(argv) {
 // worst failure available.
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { scanPlugin, summarize };
+module.exports = { readClaudePlugins, scanPlugin, summarize };
