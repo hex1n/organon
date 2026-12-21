@@ -1,19 +1,12 @@
 # Implementation contract
 
-Deliver the requested behavior and structural improvement with evidence that
-affected contracts hold. Add records or design comparison only when they
-resolve a concrete decision or risk.
-
 ## Establish the contract
 
-Identify the outcome, preserved contracts and evidence that would expose a plausible wrong implementation. Characterization supports preservation. A fix needs an expectation independent of the defect. Before fixing a defect, read [Closing a defect](evidence.md#closing-a-defect). Close it where reproduced. If exact values are unavailable, justify an invariant, comparison or replay.
+Characterization supports preservation. Close defects where reproduced. If exact values are unavailable, justify an invariant, comparison or replay.
 
-For a replacement, first capture what the old entry sends and does. Use that evidence as the oracle, not a declared type. Declare new inputs and outputs as specifically as the old ones.
-
-Apply [the scope check](../SKILL.md#establish-scope) before issuing any edit, including a test edit.
-Identify affected callers and preserved interfaces, code paths and shared configuration. Exclude verification-only needs.
-
-Ask the user before editing outside that footprint or choosing between conflicting user constraints. Also ask before adopting an interpretation that changes scope, observable behavior or operating responsibilities. Give the basis and consequence first. Apply user corrections to every decision of the same kind in this task.
+[Scope](../SKILL.md#establish-scope) follows the authorized outcome and explicit limits. A file estimate can change as dependencies emerge.
+Ask about unresolved choices that change promised behavior or operating responsibilities.
+Apply corrections to every affected decision in this task.
 
 Trace the affected entry points through decisions, state changes and effects
 to their consumers. Inspect the boundaries that establish identity, order,
@@ -22,10 +15,6 @@ Resolve assumptions that could invalidate the next change. Defer unrelated
 investigation. When reachability alone cannot settle a deciding premise,
 observe the relevant path in a focused run.
 
-Preserve observation points whose freshness can change the next decision. Preview evidence cannot establish the effectful path. Earlier observations cannot replace required enforcement at the effect boundary.
-
-Read [Guards](guards.md) before adding, removing, narrowing or moving a guard. Examples include null/empty, duplicate, range or state checks, cross-store equalities and fail-closed branches. Each needs a real entry, an owner and an oracle.
-
 Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezone. Reuse the folder on resumption and honor an explicit output path.
 
 ## Implement incrementally
@@ -33,13 +22,11 @@ Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezon
 For a supplied plan, verify its baseline, dependencies, write scope and acceptance checks against the current revision.
 Follow verified dependencies, not numbering alone. Update progress files only when the user or project requires it.
 
-Within the footprint, give each rule one authoritative home. A home that needs
+Give each rule one authoritative home. A home that needs
 code outside it is a proposal. Keep business subjects, relationships
 and required dependencies recognizable in executable structure. Trace reused
 helpers through their implementations. Matching output shapes alone do not
 establish those relationships.
-
-Read [Refactoring](refactoring.md) before moving callers, merging or splitting code, changing compatibility or migrating data.
 
 Hide coherent complexity behind a small interface. Direct dependencies toward the rule owner. Translate at that boundary in adapters. Follow project practice or the user's named reference.
 
@@ -61,16 +48,15 @@ For each requested or preserved obligation, verify required and forbidden effect
 Check the final consumer, including unchanged paths that receive new inputs.
 Include application build and startup when required or necessary to establish an affected claim. Run required gates.
 
-For each claim, choose the cheapest check that could falsify it. Use the target in project harness notes such as `.stepwitness/harness/HARNESS.md`. Otherwise use the smallest assembly preserving the deciding conditions. Omit checks that serve no claim or gate. Report unchecked claims as unverified.
+Use the project harness when specified. Otherwise choose the smallest assembly preserving the deciding conditions.
 
 For performance work, inspect operation counts, sharing scope, invalidation and retained state on effectful and no-effect paths at relevant scale. Reuse may change cost only within its valid observation scope. Before reporting numbers, read [Measured numbers](measures.md). Use the reporting conditions in [Close the requested outcomes](../SKILL.md#close-the-requested-outcomes).
 
-For required [fault injection](faults.md) and [independent review](evidence.md#independent-review), apply [the same risk triggers](../SKILL.md#close-the-requested-outcomes).
+Apply the [verification requirements](../SKILL.md#close-the-requested-outcomes) for the affected risk.
 
 ## Close the requested outcomes
 
-Check the final diff against the footprint for unintended changes. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
-Commit or push only with authorization for that action.
+Check the final diff against the authorized scope. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
 
 Distinguish user decisions from implementation assumptions for material choices and scope interpretations. A progress record proves work, not scope approval. Keep interpretations provisional when authority remains unresolved. Explain the reason, effect and specific assumption or dependency change that would warrant reconsideration. Include deciding facts in the reply and link supporting detail. Do not invent tradeoffs or reconsideration conditions for routine changes.
 

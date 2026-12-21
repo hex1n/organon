@@ -10,12 +10,14 @@ Express the slowest allowed path with units and a source for each term.
 Use the number of operations that actually trigger, including retries.
 Add sequential delays and include the slowest required branch at each join.
 Include queues, cancellation, recovery and visibility when applicable.
-For each delay, identify which interval already covers it.
+Count each interval once. Allow overlap only when dependencies and concurrent load permit it.
+
+Check capacity, batches and enforcement under load. A feasible schedule that misses the deadline disproves the guarantee.
+An upper bound above the target alone does not establish a failure.
 
 Evaluate each proposed set of bounds as a contract.
 State which allocations suffice, whether the current one already works and how much margin remains.
 Then distinguish the guarantee from its implementation.
-For example, a provider could enforce either allocation without any caller timer.
 Do not infer a mechanism, cancellation or failure path from a number.
 If you propose a timer, distinguish a timely error from successful completion.
 
@@ -32,10 +34,15 @@ Check [bounds and inversion](reasoning.md#bounds) again for each proposed remedy
 
 ## Recovery
 
-Stop the worker just after each durable transition, before any signal or error record.
+Model a stop after each durable transition and before any signal or error record.
+Run fault experiments only in an authorized isolated environment.
 Name the durable evidence, recovery owner and discovery trigger, including earlier pending work and retryable failures.
 After a lost acknowledgment, test non-delivery, a completed effect and an earlier request still in flight.
-The same pending state can fit all three. A negative status read cannot prevent a later effect.
+The same pending state can fit all three. A negative lookup or local lock cannot exclude a later effect.
+
+Identify what prevents competing calls until confirmation.
+Check whether the caller can distinguish missing, unknown or conflicting replies from legitimate progress with identical stored state.
+Compensation can restore state without proving that an effect occurred only once.
 
 For automatic and manual replay, require one of these conditions:
 

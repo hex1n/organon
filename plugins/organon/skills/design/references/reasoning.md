@@ -16,45 +16,13 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 ### Root Trace
 
-Use Five Whys only when the request is a single solution-shaped statement.
-
-Example:
-
-```text
-Stated: "We need to migrate from X to Y"
-Why?   -> "X cannot handle our scale"
-Why?   -> "X assumes single-tenant architecture"
-Why?   -> "X was chosen when we were single-tenant"
-Root:  architectural mismatch with current scale, not migration itself
-```
-
-For complex systems, prefer multiple traces:
-
-| Trace | Question |
-|---|---|
-| Business/user outcome | Who is harmed, and what outcome must improve? |
-| Technical constraint | What must be true because of architecture, data, API, or runtime? |
-| Historical convention | What are we preserving only because it already exists? |
-| Operational/release constraint | What must stay safe because of rollout, ownership, compliance, or support? |
-
-Each trace must end in one of:
-
-- **True constraint**: external contract, physical limit, legal/risk boundary
-- **Convention**: changeable habit, legacy decision, local preference
-- **Unverified assumption**: claim that must be checked before it bears weight
+If a proposed mechanism obscures the goal, trace why the user needs it.
+For complex systems, separate business outcomes, technical constraints, historical conventions and operational or release limits.
+Classify decisive premises as binding constraints, changeable conventions or assumptions to verify.
 
 ### Problem Statement
 
-Write the problem in outcome terms:
-
-- Undesirable state, without naming a solution
-- Who is affected and how
-- What "solved" looks like, measured by outcome rather than mechanism
-
-Bad: "We need to add caching to the API."
-
-Good: "Dashboard P95 response time exceeds 2s, causing user drop-off. Solved =
-P95 below 500ms without sacrificing data freshness."
+Identify the undesirable state, affected party and observable success condition independently of the proposed solution.
 
 ### Assumption Audit
 
@@ -78,7 +46,7 @@ Sources can mix requirements, confirmed choices and proposals.
 For decisive mechanisms, trace the user's decision or governing contract. Do not rely on a document label.
 Preserve the scope and conditions of each confirmed choice, including proposals the user accepted.
 
-For open choices, compare complete alternatives.
+Compare viable alternatives against the same requirements.
 If authority remains unclear, state the decisive assumption.
 Give conditional recommendations instead of silently rejecting an alternative.
 
@@ -132,38 +100,14 @@ Compare each mechanism, favorable conditions, new costs or failures and evidence
 
 ### Independent Context
 
-An independent context is a fresh-context subagent where the runtime supports
-one, and a separate fresh session otherwise. Give it only the inputs its task
-names, excluding the authoring context's reasoning. Use a different model or
-external review service only when the user explicitly requests one.
+For independent drafts, agree on criteria before comparing proposals. Keep other authors' reasoning out of each designer's starting assumptions.
+For a coverage check, supply the requirements and proposed plan.
+Use a fresh context when independence matters. Disclose any limits on independence.
+Use another model or external review service only on explicit user request.
 
-### Independent Option Tournament
-
-Use this procedure for the triggers in [independent checks](choice.md#independent-checks).
-Otherwise compare options in the main context.
-Different mechanism families reduce the risk of similar drafts.
-A fixed rubric limits bias toward the original idea.
-
-1. In the main context, trace the root problem.
-   Record the problem, constraints, conventions and unverified assumptions.
-   For a mechanism, include the required business operations and relationships.
-2. Before any draft exists, record the criteria from [Bestness Check](#bestness-check).
-3. Identify distinct mechanism families with [Option Categories](#option-categories).
-   Assign each family to a different [independent context](#independent-context).
-4. Give each author only the problem, constraint analysis and assigned family.
-   Request a short option card, not a complete plan.
-   Each card describes the mechanism, favorable conditions, failures, costs, risks and evidence.
-5. In the main context, assess every card against the recorded criteria only.
-   If a new criterion is necessary, record the change and its reason.
-   Reassess every card against the revised rubric.
-   Disclose the change in the report.
-6. Apply the [Inversion Test](#inversion-test) to the preferred option.
-   One [independent context](#independent-context) may propose failures from only the problem, constraint analysis and preferred card.
-   The main context decides which failures the design can prevent or mitigate.
-7. Report the result with the recommendation chain and Bestness Check.
-   Identify the strongest other card as the closest alternative.
-
-Use this procedure to generate options, not to review a completed plan.
+Evaluate competing proposals against the same criteria. If a criterion changes, reconsider all affected options.
+For a costly decision, target the uncertainty that could reverse it.
+A direct measurement may settle it better than another proposal.
 
 ### Bounds
 
@@ -225,11 +169,7 @@ confirms their instinct, validate it with evidence.
 
 ### Bestness Check
 
-Use this to resolve close or coupled tradeoffs that the compact comparison in
-`SKILL.md` cannot settle. It expands that comparison. It adds no fixed output
-template or second acceptance pass.
-
-Answer these five checks compactly:
+Use these questions as needed for close or coupled tradeoffs.
 
 | Check | Question |
 |---|---|

@@ -37,7 +37,7 @@ Test whether a module boundary suffices or a requirement demands separate proces
 For each additional boundary, identify the failure it contains or the change it isolates.
 Include coordination, compatibility and recovery costs.
 
-Rehearse one likely change in each viable structure.
+When structures compete, rehearse a change that distinguishes them.
 Trace the modules, callers, data and releases that must change together.
 Check what stays unchanged. If the change still crosses the proposed boundary, explain what the boundary buys.
 Prefer the simpler structure when both meet the same obligations at comparable cost.
@@ -47,10 +47,6 @@ Prefer the simpler structure when both meet the same obligations at comparable c
 Turn each decisive structural constraint into a repeatable check, also called an architecture fitness function.
 State what it inspects, when it runs and which observation fails it.
 Include an allowed change and a plausible violation that the check must distinguish.
-
-For example, callers may depend on public records but must remain independent of a private storage schema.
-Change the private schema without a change to the public contract.
-An unchanged caller should still build. A caller that imports a private type through a public alias should fail the boundary check.
 
 Use a runtime test for a runtime guarantee.
 An import check cannot prove crash isolation.

@@ -9,11 +9,11 @@ description: >
 For code or mixed reviews, start with a brief message before any source or reference tool call.
 State the goal, preserved obligations, comparison scope, sources and open assumptions in the user's language.
 For work received from another context, verify the [handoff](references/handoff.md) before review or revision.
-Separate four questions: what to inspect, which review protocol applies, what may change and what may follow.
-Derive required and forbidden effects from the request and governing sources, independently of the candidate and its tests.
-Then compare them with any handoff or checklist. Check omissions against the applicable source revision.
-If ambiguity affects authority, required review or the result, clarify it before proceeding.
-For an existing architecture, state the read-only interpretation and test the design against its obligations.
+Identify the artifact, revision, protocol, permitted edits and follow-up actions.
+Clarify ambiguity affecting authority, protocol or outcome.
+Derive obligations from the request and governing sources independently of the candidate and tests.
+Check handoffs and checklists for omissions against that revision.
+For architecture, state the read-only scope and test the design against its obligations.
 
 ## Choose the protocol first
 
@@ -33,28 +33,25 @@ For mixed inputs, freeze both and check write permission for each. An unresolved
 
 ## Inspect the candidate
 
-For plans, trace a requirement through dependencies, rollout, failure and recovery. Repeat for distinct material risks.
-Test each critical assumption against available evidence.
-Check feasibility, migration, rollback and acceptance against all requested outcomes.
+Assess this stage's commitments, including dependencies that could break them.
+Trace each material risk through rollout, failure and recovery. Test critical assumptions against evidence.
+Check feasibility, migration, rollback and acceptance for each outcome.
 For code, follow the [two perspectives and mutual challenge](references/code.md).
 For mixed work, check both and trace each promise to actual behavior, including side effects.
-For external effects, challenge a correct final state with different histories:
-
-- While one call awaits confirmation, can another path start it again? Check dispatch separately from the final write.
-- Compare a failure before dispatch with a lost reply. What evidence permits recovery without omission or unsafe replay?
-- Can callers distinguish a missing, unknown or conflicting reply from valid progress when stored state stays unchanged?
-
+For external effects, challenge a correct final state with [different histories](references/probes.md#system-behavior).
+Check competing dispatch, lost replies and the caller's ability to distinguish failure from progress.
 Trace each answer to the enforcing path. Report gaps if tests observe only the final state.
 If a requested alternative depends on failure, evaluate the original first. Keep the alternative and its evidence separate.
 
 ## Report ordinary findings
 
-For ordinary work, put only `普通审查：发现` on the first line of the final report.
+For code reviewed alone, disclose that self-review cannot replace independent review, even without findings.
+
 Give a nonbinding technical assessment, the deciding risk and any gaps. State when evidence is insufficient.
 Reserve formal verdicts and clearance for the formal protocol. A recommendation grants no authority.
 Keep reviewed inputs unchanged. Preserve the requested scope on recheck.
 For code, delegate only for user or project requests for independent review, when permitted and available.
-Otherwise, check behavior and structure in separate passes. Disclose that self-review cannot satisfy required independence.
+Otherwise, check behavior and structure in separate passes.
 Order findings by consequence. Give each location, trigger, broken obligation, evidence and consequence.
 Distinguish confirmed defects from unresolved risks, missing evidence and optional improvements.
 If you find none, identify the inspected scope and remaining limits.

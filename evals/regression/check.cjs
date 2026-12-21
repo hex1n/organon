@@ -13,17 +13,22 @@ const legacy = profile().historical.revision;
 // Observation domains come from the pinned inventories, not the expected answers.
 // null represents independently verified abstention, never a missing observation.
 const previous = new Set([null, "arche", "diairesis", "dokimasia", "euthyna", "historia", "horos", "ichnos", "kybernesis", "tekton"]);
-const current = new Set([null, "design", "document-api", "implement", "investigate", "review", "review-sessions"]);
+const current = new Set([null, "design", "document-api", "implement", "investigate", "review"]);
+const shipped = new Set([...current, "review-sessions"]);
+const shippingCases = cases.map(c => c.id === "sessions" ? { ...c, skill: "review-sessions" } : c);
 
 function compare(report, candidate, tag) {
   const { shipping } = profile(tag);
   // The archived matrix predates the CR boundary. Its original prefix is digest-pinned.
-  const tasks = tag === "v1.0.0" ? cases.slice(0, 10) : cases;
+  const archived = tag === "v1.0.0";
+  const tasks = archived ? shippingCases.slice(0, 10) : cases;
   const problems = [];
   const digest = s => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
   if (!digest(candidate) || candidate !== report.candidate || ![shipping.revision, legacy].includes(report.baseline))
     throw Error("Wrong candidate or baseline");
   const prior = report.baseline === legacy ? "legacy" : "skill";
+  const routes = { before: report.baseline === legacy ? previous : shipped, after: archived ? shipped : current };
+  const priorTargets = new Map(shippingCases.map(task => [task.id, task[prior]]));
   const seen = new Set(), receipts = new Set();
   const expected = new Map();
   for (const runtime of runtimes) for (const host of hosts) for (const task of tasks) {
@@ -43,11 +48,11 @@ function compare(report, candidate, tag) {
       if (obs.complete !== true || obs.verified !== true || obs.clean !== true ||
           obs.prompt !== sha(task.prompt) || obs.source !== (side === "before" ? report.baseline : candidate) ||
           !digest(obs.conditions) || obs.conditions !== row.before.conditions ||
-          !(side === "before" && report.baseline === legacy ? previous : current).has(obs.route) ||
+          !routes[side].has(obs.route) ||
           typeof obs.outcome !== "boolean") problems.push(key + ": invalid " + side);
     }
     if (row.after.route !== task.skill || !row.after.outcome) {
-      const lost = row.before.route === task[prior] && row.before.outcome;
+      const lost = row.before.route === priorTargets.get(task.id) && row.before.outcome;
       problems.push(key + (lost ? ": lost pass" : ": missed target"));
     }
   }
@@ -64,4 +69,4 @@ if (require.main === module) {
   console.log(problems.length ? problems.join("\n") : "Discovery pairs only vs " + input.baseline + "; audit evidence independently.");
   process.exitCode = problems.length ? 1 : 0;
 }
-module.exports = { compare, hosts, runtimes, baseline, legacy };
+module.exports = { compare, hosts, runtimes, baseline, legacy, shippingCases };

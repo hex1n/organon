@@ -13,7 +13,7 @@ The maintainer owns each route until a consuming project confirms the replacemen
 | historia | investigate | Investigate a cause without fixing it |
 | horos | document-api | Document HTTP and RPC contracts for callers |
 | ichnos | design | Record a settled decision, without reopening it |
-| kybernesis | review-sessions | Review scoped evidence without opening live history |
+| kybernesis, review-sessions | Retired | No replacement skill. Remove explicit calls from saved prompts. |
 | tekton | implement | Implement an authorized change and verify callers |
 | ichnos · trail | tools/trail.cjs | Check, correct or append only when requested. Do not reopen a decision. |
 
@@ -39,7 +39,7 @@ For correction, copy the original row's full timestamp into the decision field. 
 Finish pending reviews with their original copy. Migrate saved prompts using the table above.
 The Stop hook is unchanged. Tool installation no longer manages global instructions.
 Before upgrading, move any personal rules that still point to USER-AGENT-RULES.md to a host-owned file.
-The review-sessions extension analyzes supplied scoped evidence. No collector ships in the plugin.
+The plugin does not collect live history. Removing the session review entry leaves the standalone filter and privacy checks intact.
 
 ### Global rule preflight
 
@@ -96,7 +96,7 @@ Identity does not replace the strict checkout check or fresh-session verificatio
 This checkout advertises `organon@organon-dev`. Use `node scripts/install-plugin.cjs --runtime=codex`
 only in a separate development environment. Check the preview before adding `--apply`.
 The installer refuses to replace another market. Do not register a development checkout as a release.
-Claude Code keeps its existing marketplace. The six skill names do not change.
+Claude Code keeps its existing marketplace. Both runtimes now expose the same five skills.
 
 For release distribution, run the current packager **after** recording the release in the registry:
 
@@ -111,7 +111,7 @@ This verifies the release payload, not a Git history or a signature.
 
 Only in a clean Codex environment that never scans historical Organon checkouts, register the extracted directory
 with `codex plugin marketplace add /path/to/new-export`, then run `codex plugin add organon@organon`.
-Keep the directory in place. Verify the digest, six loaded paths and hook state in a fresh session.
+Keep the directory in place. Verify the digest, five loaded paths and hook state in a fresh session.
 
 ### Isolate historical checkouts
 
@@ -131,7 +131,7 @@ Verify the replacement's source and digest before removing anything. Stop on an 
    Then remove its market with `codex plugin marketplace remove organon-pinned`. Skip steps already completed.
 2. If the verified `organon` market is already registered, reuse it. Otherwise register the release directory as above.
    Install `codex plugin add organon@organon`. Do not grant new hook permissions.
-3. Check `node scripts/assert-installation-state.cjs --identity --json`, one enabled plugin and all six loaded paths.
+3. Check `node scripts/assert-installation-state.cjs --identity --json`, one enabled plugin and all five loaded paths.
    A matching Git checkout outside the registry reports DEVELOPMENT even when its market is named `organon`.
    Confirm the other runtime did not change. Only then retire the old snapshot.
 4. If a step fails, inspect the current registration before retrying. Undo only this migration's changes.
@@ -147,7 +147,7 @@ Use a separate pinned checkout. Resolve legacy skill links as described above be
 Stop if the runtimes cannot be switched independently or if a disabled plugin would be enabled.
 
 1. Use the verified Codex release export above. Retire any legacy market first.
-2. Stop. Verify the registered source and version, cache bytes, enabled state and six entries in a fresh session.
+2. Stop. Verify the registered source and version, cache bytes, enabled state and five entries in a fresh session.
    Confirm that the other runtime still matches its backup. CLI success alone is insufficient.
 3. Only after verification use `--runtime=claude`. Check the actual loaded folder, not just the recorded version.
    Skip absent runtimes. Run combined checks only after both have switched.

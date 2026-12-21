@@ -2,7 +2,7 @@
 
 [English](README.md) · [迁移说明](MIGRATION.md)
 
-四个核心技能负责调查、设计、实施和审查，两个扩展负责接口文档和会话复盘。按交付物选入口。
+四个核心技能负责调查、设计、实施和审查，一个扩展负责接口文档。按交付物选入口。
 同一个技能可以服务多个场景。Agent Kit 可选，权限由用户、宿主和项目决定。
 
 | 需求 | 入口 |
@@ -15,12 +15,10 @@
 | 只调查原因，不修复 | [`investigate`](plugins/organon/skills/investigate/SKILL.md) |
 | 按授权实施并验证调用方 | [`implement`](plugins/organon/skills/implement/SKILL.md) |
 | 为开发者和 Agent 编写可独立使用的 HTTP 或 RPC 对接文档 | [`document-api`](plugins/organon/skills/document-api/SKILL.md) |
-| 只分析限定证据，不打开真实历史 | [`review-sessions`](plugins/organon/skills/review-sessions/SKILL.md) |
 
 Codex 用 `$organon:design`，Claude Code 用 `/organon:design`。
 旧正式审查不得降为普通建议。审查通过后实施还需要当前版本正式 GO 和实施授权。
-会话复盘只分析你提供的授权材料，需指明项目和起止时间。插件不采集真实历史。
-混合导出材料可先在本地使用[可选过滤工具](tools/session-filter/README.md)，只将授权片段交给模型。
+插件不采集会话历史。
 
 **已知运行时限制**：[Claude Code 实测](evals/regression/1.0.1.md)中，Opus 5.5 High 自动加载了 `review`，却先读文件，后说明比较基准和审查范围。
 需要审查起点时，请核对消息顺序。事后补述不算通过。
@@ -39,11 +37,11 @@ Codex 用 `$organon:design`，Claude Code 用 `/organon:design`。
 不要在日常 Codex 环境打开旧分支或历史检出，插件扫描可能覆盖已安装的缓存。
 
 按[迁移说明](MIGRATION.md)退役旧市场或切换版本，每个 Codex 环境只启用一个 Organon 插件。
-在新会话核对来源、摘要和六个入口，确认另一端未变后再切换。核验失败时停止并恢复原状态。
+在新会话核对来源、摘要和五个入口，确认另一端未变后再切换。核验失败时停止并恢复原状态。
 
 ## 兼容性
 
-[迁移说明](MIGRATION.md)列出原九个名称的替代入口。新版不注册旧别名。
+[迁移说明](MIGRATION.md)列出旧入口的迁移或停用方式。新版不注册旧别名。
 Stop hook 保留：项目有 `docs/tools/run-agent-gates.mjs` 时仍执行该检查。
 Organon 不安装全局规则。[Git hooks](tools/git-hooks/README.md) 和 [Java 格式化](tools/java-formatter/README.md) 按需单独配置。
 参见[架构提案](architecture/overview.md)和[维护指南](MAINTENANCE.md)。

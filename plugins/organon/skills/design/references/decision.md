@@ -2,7 +2,10 @@
 
 Use the project's template and status terms when available.
 A request for a formal draft specifies the format, not permission to save, approve or implement it.
-For a record of an existing decision, use its evidence without reopening design work.
+For a settled decision, preserve the chosen mechanism and its evidence. Missing rationale does not reopen the choice.
+
+Prefer the authoritative record. Keep unsaved drafts in chat. Verify approval before changing a proposal's status.
+Plan IDs do not reserve project numbers. Use project numbering only for authorized records.
 
 ## Decision history
 

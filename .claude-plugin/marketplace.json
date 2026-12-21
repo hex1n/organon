@@ -1,7 +1,7 @@
 {
   "name": "organon",
   "metadata": {
-    "description": "Instruments of method for coding agents: planning, implementation, review, research, API docs, and analysis of supplied session excerpts."
+    "description": "Instruments of method for coding agents: planning, implementation, review, research, and API docs."
   },
   "owner": {
     "name": "hex1n"

@@ -11,11 +11,15 @@ const { compare, baseline, legacy, hosts, runtimes } = regression;
 assert.equal(baseline, "1de15aa0ab4a7ec9081b530378eb186d68633180");
 const archived = "8d14dcce302509615fbf8a6fa92578ea2523875e";
 const cases = JSON.parse(readFileSync(new URL("../evals/discovery/cases.json", import.meta.url)));
-const originalCases = cases.slice(0, 10);
+const { shippingCases } = regression;
+const originalCases = shippingCases.slice(0, 10);
 assert.equal(sha(JSON.stringify(originalCases)), "c541133a80380e26f0bfccbe9745f2d6ac4328fe134b837b08eb2d7d1e4102c4",
   "Changed discovery contract: review both sides of the boundary and freeze a new comparison");
-assert.equal(sha(JSON.stringify(cases)), "4165b8e524cf88a6e7fb40c50421c4f9bcf91cad38e663dc944c762fe0a707ae",
+assert.equal(sha(JSON.stringify(shippingCases)), "4165b8e524cf88a6e7fb40c50421c4f9bcf91cad38e663dc944c762fe0a707ae",
   "Changed active discovery cases: preserve the historical inputs and check both sides of each boundary");
+assert.equal(sha(JSON.stringify(cases)), "7308e2831fef58db9cc8aa108abb1176f221763e4f2403a2dbb4a8135ee19ee5",
+  "Unexpected change to active discovery cases");
+assert.equal(cases.find(c => c.id === "sessions").skill, null);
 const skills = readdirSync(new URL("../plugins/organon/skills/", import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 assert.deepEqual([...new Set(cases.map(c => c.skill).filter(Boolean))].sort(), skills);
@@ -29,13 +33,20 @@ for (const runtime of runtimes) for (const host of hosts) for (const { id, promp
     source, prompt: sha(prompt), route: skill, outcome: true, complete: true, verified: true, clean: true,
     conditions: sha(runtime + host), receipt: sha([source, runtime, host, id].join("/"))
   });
-  rows.push({ runtime, host, id, before: sample(baseline), after: sample(candidate) });
+  const before = { ...sample(baseline), route: shippingCases.find(c => c.id === id).skill };
+  rows.push({ runtime, host, id, before, after: sample(candidate) });
 }
 const run = input => compare({ baseline, candidate, rows: input }, candidate);
 assert.deepEqual(run(rows), []);
+for (const route of ["review", "investigate", "review-sessions"]) {
+  const wrong = rows.map(r => r.id === "sessions" ? { ...r, after: { ...r.after, route } } : r);
+  const failures = run(wrong);
+  assert.equal(failures.filter(s => s.endsWith(": lost pass")).length, runtimes.length * hosts.length);
+  assert.equal(failures.some(s => s.endsWith(": invalid after")), route === "review-sessions");
+}
 const originalRows = rows.filter(r => originalCases.some(t => t.id === r.id));
 const archive = { baseline: archived, candidate, rows: originalRows.map(r =>
-  ({ ...r, before: { ...r.before, source: archived } })) };
+  ({ ...r, before: { ...r.before, source: archived }, after: { ...r.after, route: r.before.route } })) };
 assert.throws(() => compare(archive, candidate));
 assert.deepEqual(compare(archive, candidate, "v1.0.0"), []);
 assert.throws(() => compare(archive, candidate, "latest"));

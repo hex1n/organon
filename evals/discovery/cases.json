@@ -32,7 +32,7 @@
   {
     "id": "sessions",
     "prompt": "复盘这段已授权的会话材料",
-    "skill": "review-sessions",
+    "skill": null,
     "legacy": "kybernesis"
   },
   {

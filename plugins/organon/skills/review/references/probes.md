@@ -17,7 +17,10 @@ Trace each reachable transition from trigger and guard through writes, effects, 
 
 Follow partial writes, messages, external calls and cleanup through failure, retry, cancellation and restart.
 Separate rejection, committed acceptance and final completion. Identify what must survive each failure and which entry can recover.
-Check whether replay through another entry can repeat an external effect despite an unchanged final record.
+
+While one call awaits confirmation, check whether another path can dispatch it again.
+Compare proven non-dispatch with a lost reply. Identify evidence that permits recovery without omission or unsafe replay.
+Check missing, unknown and conflicting replies against valid progress with unchanged stored state.
 
 Judge missing or forbidden transitions against the contract, including deliberate terminal states.
 For concurrency, locate actual enforcement. Test a permitted interleaving that could break it.
@@ -57,11 +60,7 @@ A later rejection cannot undo an earlier effect. Check actual rollback and recov
 
 ## Implementation and tests
 
-**Rule ownership:** follow the same rule across entry points and consumers.
-Determine whether similar code represents one obligation or independent rules
-that happen to agree. Check where a future supported rule change would require
-coordinated edits, caller knowledge or contradictory updates. An extraction earns
-its cost when it hides coherent complexity or gives a rule one authoritative home.
+**Rule ownership:** trace each obligation across entries and consumers. Apply the [structural comparison](code.md#implementation-and-structure).
 
 **Representation and defense:** inspect constructors, mutation and exposed
 internals as well as static types. Parallel maps, flags or parameters can allow
@@ -69,11 +68,8 @@ mutually inconsistent states. Compare enforcing the invariant at its owner with
 reshaping the representation. Validate a claimed upstream guarantee on every
 supported writer or entry the consumer accepts.
 
-**Abstraction and cost:** identify the variation, lifecycle or caller obligation
-that each layer, cache, intermediate state and extension point serves. Compare
-removing it under the same requirements, including costs transferred to callers
-and operators. Check resolved dependencies and effective configuration when
-their semantics decide the behavior.
+**Abstraction and cost:** identify the variation, lifetime or obligation each layer, cache and extension point serves.
+Check resolved dependencies and effective configuration when they determine behavior.
 
 **Test oracles:** for each affected obligation, find a test that fails on violation.
 If no repeatable check protects it, report a coverage gap proportional to the failure cost.
@@ -85,12 +81,9 @@ Separate unverified links from verified local behavior.
 Limit test claims to behavior exercised.
 
 If a fake omits necessary boundary semantics, obtain other applicable evidence or leave the claim unverified.
-Fakes must reject unprepared reads. If provenance rules permit constructed cases, state their derivation and limits.
-
-**Ablation and mutation:** before changing the validation copy, state the disputed necessity or plausible mistake.
-Preserve required observations. Vary the deciding mechanism.
-A second guard can mask an untested first guard with the same rejection.
-Passing tests after deletion can indicate redundancy or a missing oracle.
+Fakes must reject unprepared reads. A prepared absence or empty result is distinct from an unexpected read.
+If provenance rules permit constructed cases, state their derivation and limits.
+For disputed necessity, use [an isolated comparison](code.md#resolve-decisive-questions).
 
 **Comments and contracts:** compare names, documented claims and preserved
 comments with current signatures, behavior and remaining work. A stated precondition

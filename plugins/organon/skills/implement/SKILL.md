@@ -7,59 +7,40 @@ description: >
 # Implement
 
 Identify the authorized change, preserved obligations and evidence that would disprove success.
+A question grants no edit permission. Apply each confirmation only to the chosen action.
 For a conditional fix, establish and report the defect first.
-If implementation depends on approval, require a verified formal GO for the exact current candidate and still-valid implementation authority.
-If the result is missing, stale, unverifiable or not GO, do not start the dependent change.
+If a formal gate applies, verify GO for the exact candidate and valid implementation authority before dependent work.
 For work from another session, verify the [handoff](references/handoff.md) before any write.
 
 ## Establish scope
 
-Inspect the callers, data, configuration and pending changes.
-Before the first write, send a separate chat message naming affected files, consumers and unchanged boundaries.
-If you cannot send it first, stay read-only and report the limitation.
-Preserve unrelated work. Ask before changing scope or deciding between conflicting user constraints.
-For a replacement, capture actual behavior through the old entry.
-If callers retain an old entry, record it, its owner, removal condition and safety evidence in `.scratch/YYYYMMDD-task-name/`.
+Check affected callers, data, configuration and pending changes. Preserve unrelated work.
+Proceed with necessary changes within the authorized scope, including related tests.
+Explain material effects before acting. Ask before expanding scope or resolving conflicting requirements.
+Respect explicit file limits and any required notice or approval.
+Before replacement, trace the old entry and state-dependent effects. Retain each duty until its new owner is verified or its removal authorized.
 For a defect, use an independent expectation and [reproduce it](references/evidence.md#closing-a-defect) at the original boundary.
 
 ## Deliver an observable change
 
-Follow the [implementation contract](references/implementation.md) for each verifiable change.
-Read [Tests](references/tests.md) before writing or changing tests or doubles, or assessing structural checks and reduced contexts.
-For business tests, find the governing decision and trace the result back to its inputs.
-Choose an input where competing rules predict different results. Check a known defect and a valid alternative.
-If evidence conflicts, preserve the disagreement and identify who can resolve it.
-Trace identity, ordering, precision and authority to the final consumer.
-Across modules, verify what each caller sends and how it uses the result.
-Before filtering inputs, compare what producers emit with what the contract permits.
-Verify each supported variant and an excluded input at the consumer.
+Follow the [implementation contract](references/implementation.md).
+Read [test guidance](references/tests.md) before changing tests, expectations, fixtures, doubles or verification boundaries.
+Derive expectations from the governing decision. Choose inputs that distinguish plausible errors from valid alternatives.
+Resolve conflicting evidence where possible and identify who can settle any remaining conflict.
 
-Compare old and new decisions at the final consumer with identical inputs:
+Trace changed behavior to affected consumers. Check the relevant success and refusal paths.
+For data or compatibility changes, compare old and new results with the same inputs.
+Include older requests, ownership conflicts, precision and ordering where they change the result.
+Before filtering, compare actual producer values with the contract.
 
-- Replay old requests without new fields. Check ownership conflicts.
-- Trace each party's state through dispatch. If a record is absent, check independent evidence of unfinished work.
-- Test each direction, replay and conflict with the caller's state definitions.
-- For each reply, test what the caller observes separately from the stored state.
-  Contrast missing, unknown and conflicting replies with a valid reply that leaves the same state.
-  Verify that callers can distinguish each failure from normal progress.
-- After failure, check persistence, rollback and forbidden effects.
-- Verify recovery from consumer failure after core success, partial writes, storage limits, lost acknowledgments and expired state.
-
-For external calls, test both sides of dispatch through the same entry:
-
-- Inject a failure before transmission. Preserve proof of non-dispatch at its source. After repair, verify recovery with the original key.
-- Drop the reply after transmission. Unless the contract guarantees safe replay, reconcile before retrying.
-  A generic exception or a negative lookup alone cannot prove non-dispatch.
-- If paths share an effect, pause the first call before confirmation. Run the competing path while the call remains open.
-  Check call counts and stored state before confirmation, after recovery and on replay. Verify downstream effects separately.
-
-Preserve every verified outcome. If a check cannot run, cite the decisive code and leave acceptance open.
+For changes to external effects, retries or shared state, check [dispatch and recovery](references/faults.md#dispatch-and-recovery).
+Preserve verified outcomes. If a required check cannot run, cite the decisive code and leave the affected outcome open.
 
 Preserve checks whose timing matters. A preview does not establish what happens at the write.
 Use the applicable method before the change:
 
 - For a guard, identify the [real input, owner and oracle](references/guards.md).
-- For migration or restructuring, verify [ownership, compatibility and recovery](references/refactoring.md).
+- For migration or restructuring, verify [ownership, compatibility, exit conditions and recovery](references/refactoring.md).
 
 ## Close the requested outcomes
 
@@ -69,14 +50,16 @@ For [performance comparisons](references/measures.md), report both source revisi
 For concurrency, test competing orders and repeated requests.
 For authorization, check the actor and resource, the refusal and the absence of unintended data changes.
 
-Require both checks for concurrency, authorization, multiple data versions, shared guards or effects that are hard to reverse.
-Include other high-risk operations where a wrong result can materially harm an affected party.
-Also require both when the project or task requires either:
+Require both checks for concurrency, authorization, multiple data versions, shared guards or other high-risk changes.
+High risk includes hard-to-reverse effects or potential material harm.
+For lower-risk work, require each check only when the project or task calls for it.
 
 - [Inject a relevant failure](references/faults.md) and observe the result at the affected boundary.
 - Obtain [independent verification](references/evidence.md#independent-review) of the final material revision.
 
-If either is unavailable, keep acceptance open. Self-review cannot replace independence.
-Report delivered changes, evidence, remaining gaps and next actions separately.
+Self-review cannot replace independent verification.
+Report results, evidence and gaps. Separate startup from requests, real dependencies from simulations and earlier builds from the final revision. Quantify only documented coverage.
+Commit or push only with authorization for that action.
+Before pushing, check destination, visibility and newly reachable history against current remote refs. Stop for unverified or out-of-scope commits, even on a new branch.
 For a requested [handoff file](references/handoff.md), use the project convention or `.scratch/YYYYMMDD-task-name/handoff.md`.
 For a requested decision trail, follow the [trail contract](references/implementation.md#decision-trail).

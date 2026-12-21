@@ -1,26 +1,33 @@
 # Documenting changes
 
-For a document describing changes to an interface its callers keep calling.
+For changes, migrations or compatibility questions, identify the old and new versions.
+Use the supported old contract even if a replacement exists. Identify gaps when the baseline is unknown.
 
 ## Marking changes
 
-Add a line to the header: `Comparison baseline: branch {branch} compared with
-{base}`.
+Lead with breaking changes and required caller actions. Separate optional capabilities.
+Classify affected operations as added, modified, deleted or reused.
+Check shared models, validators, serializers, wrappers, auth, schemas and dispatch for indirect changes.
+An added or reused label alone cannot establish compatibility.
 
-- Start with the most disruptive breaking change. Give the required caller action for each break. Then list optional capabilities. Use the rest of the document as a reference.
-- Add Type (added / modified / deleted / reused) and Compatibility columns to the operation table. Classify by affected behavior, including shared dependencies. Added or reused labels do not establish compatibility.
-- Add a one-line change summary for added or modified interfaces, such as
-  `request +fieldA, fieldB required Y->N; response +fieldC`.
-- For modified interfaces, add Change (added / modified / deleted / unchanged) and Compatibility columns to field tables. Give a verdict only for changed rows. Use `-` for unchanged rows.
-- For modified fields, write `old->new` in the note, such as `required Y->N`, `Long->String`, or `enum +ENUM_VALUE`.
-- Deleted fields stay visible. Read their old type and description from `git show {base}:file`, mark them deleted, and note the former contract.
-- A fully added interface can mark the section as added without marking every field.
+Show the old and new wire contracts for changed fields, including types, presence and constraints.
+Keep deleted fields visible with their former meaning. State how callers should migrate.
+Use a short summary or comparison table as appropriate.
 
 ## Compatibility
 
-Give each changed or deleted interface exactly one verdict against the supported old contract: `compatible`, `breaking`, or `not-assessed`. Establish that contract from its published schema, declarations, documented guarantees, or other authoritative evidence. One valid old case that fails under the new contract proves a break, even without a caller inventory. Record known consumer impact and missing inventory separately. Unknown impact does not erase a proven contract violation.
+Assess each changed or deleted interface against the supported old contract.
+Use published schemas, declarations, documented guarantees or other authoritative evidence.
+One previously valid case that now fails proves a break even without a caller inventory.
+Report known consumer impact and inventory gaps separately.
 
-Check supported old callers against the new server. Check the reverse direction when rollout or mixed versions require it. Compare accepted inputs, promised outputs, and observable effects in the actual wire format. Include source/library compatibility when callers use published signatures or generated clients. Known consumer checks can reveal more breaks. Lack of observed usage does not retire a published guarantee.
+Compare accepted inputs, promised outputs and observable effects for each caller and server pairing possible during rollout or rollback.
+Include published signatures and generated clients where applicable. Lack of observed usage does not retire a guarantee.
+
+A successful write can silently drop a renamed field.
+Recommend a transition only when each reachable version accepts the request and preserves its meaning.
+Sending both names depends on how each version handles extra fields.
+If no safe route is established, leave the affected write pending and name the missing evidence.
 
 Use these prompts to investigate, not to assign automatic verdicts:
 
@@ -33,7 +40,7 @@ Use these prompts to investigate, not to assign automatic verdicts:
 | Type, enum, or validation changed | Old valid inputs remain accepted and new outputs remain within consumers' supported domain |
 | Route or operation replaced | The old entry remains supported, or report breaking and name its replacement |
 
-Assign each compatibility verdict in this order:
+Give each affected interface one verdict:
 
 1. If an old-contract violation is proven, use `breaking`.
 2. If all affected contract obligations are established as preserved, use `compatible`.

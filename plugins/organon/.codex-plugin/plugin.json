@@ -28,13 +28,12 @@
     "code-review",
     "plan-review",
     "research",
-    "api-docs",
-    "session-analysis"
+    "api-docs"
   ],
   "interface": {
     "displayName": "Organon",
     "shortDescription": "Decide from the root problem; falsify claims before trusting them.",
-    "longDescription": "Four core skills for investigation, design, implementation and review, plus API documentation and analysis of supplied session excerpts.",
+    "longDescription": "Four core skills for investigation, design, implementation and review, plus API documentation.",
     "developerName": "hex1n",
     "category": "Developer Tools",
     "capabilities": [

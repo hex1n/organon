@@ -13,7 +13,7 @@ Match the measurement to the claim. Reuse the repository protocol when it establ
 - **Timing and variation.** Profile separately from reported timing. For comparisons, choose repetitions within budget and interleave alternatives to reduce warm-up and drift bias. Report unit, run count, median and spread. A noisy or insufficient sample leaves the ranking inconclusive.
 - **Limiter and bounds.** Observe the limiting resource or path, including the load generator. An unknown limiter leaves causality open. Check resource limits and the changed work's share. State assumptions.
 
-  Suppose an independent part took fraction p (0 <= p < 1) of original time. Keep workload and remaining work fixed. Removing that part saves at most fraction p of original time. Throughput reaches at most 1 / (1 - p) times original throughput. For apparent violations, check timing scope, caching, work counts and other changes.
+  Recheck timing boundaries, caching and completed work when an apparent gain exceeds the changed work's share.
 - **Claim boundary.** Keep a microbenchmark result local until a representative
   user-facing workload establishes its end-to-end effect. Report a sound local
   result when that larger path is unavailable, naming the unverified impact.

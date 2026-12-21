@@ -6,16 +6,16 @@ Check that the code meets a justified business goal and preserves system obligat
 
 Start with the user's objective, confirmed decisions and applicable business or interface rules.
 Separate the outcome, approach and implementation. A faithful implementation need not achieve the goal.
-Compare independently derived obligations with the candidate and its checks, including duties absent from the handoff.
-Distinguish an omitted check from a reachable violation.
+
+Compare the candidate and tests with obligations to existing consumers, including duties omitted from the handoff.
+Distinguish missing coverage from a reachable violation.
 
 Explain unresolved business assumptions and conflicts. Cite their sources.
 Investigate discoverable facts. Leave policy choices to the user while you review independent parts.
 
 Without a specification, use supported caller and data contracts. State which business intent remains unknown.
 
-The [opening message](../SKILL.md#review) precedes source inspection, including `git status`.
-If the basis changes, update the user. Distinguish confirmed rules from reconstruction.
+If the [opening basis](../SKILL.md#review) changes, update the user. Distinguish confirmed rules from assumptions.
 
 ## Enter a fresh review context
 
@@ -23,6 +23,7 @@ For formal reviews, each perspective is a starting point. Each required reviewer
 Do not close unresolved challenges.
 
 Apply the [ordinary delegation rule](../SKILL.md#report-ordinary-findings) or the formal protocol.
+
 For delegation, use two fresh reviewers on the current model: **Business and system behavior** and **Implementation and structure**.
 Give each the request, relevant sources, code scope and its perspective below.
 Exclude builder reasoning and proposed findings. Each reviewer derives expectations before reading the other's conclusions.
@@ -37,9 +38,8 @@ Use the requested comparison. Otherwise compare:
 For a component, inspect its current snapshot. Follow affected contracts beyond changed lines.
 Preserve the reviewed sources. Run authorized experiments in a separate copy.
 
-Honor narrower requests. Without delegation, check each perspective separately.
-Disclose that these passes cannot meet independence requirements.
-Keep scope stable across readers and checks. If inputs change, reopen affected conclusions.
+Honor narrower requests. Keep scope stable across readers and checks.
+When inputs change, recheck affected conclusions against the new revision.
 
 ## Business and system behavior
 
@@ -47,34 +47,25 @@ Identify the actor, affected party, conditions, deciding rule and observable suc
 Check whether the approach can achieve the intended outcome under actual conditions.
 Distinguish unsupported assumptions and contradictions from confirmed choices that only the user can change.
 
-Trace supported inputs through decisions, transformations, stored state and
-effects to affected callers and consumers. For affected write-back paths,
-establish from actual writer and reader semantics whether consumers' required
-contracts still hold. Check each distinct outcome, including unchanged branches
-receiving new inputs. Correct final values also require valid intermediate
-states, side effects, rejection behavior and recovery.
+Trace each distinct outcome through decisions, stored state and effects to consumers.
+Check write-back against actual writer and reader behavior. Account for removed duties.
+Check unchanged branches receiving new inputs, intermediate states, rejection and recovery.
 
 From a shared result, trace back to each relevant writer and entry point.
-Check upstream assumptions, downstream readers and shared rules. Select relevant boundary and lifecycle cases:
-
-- Partial failure, retries, concurrency and authorization
-- Untrusted input, confidential data and scale
-- Historical records and coexisting versions
-
+Check upstream assumptions, downstream readers and shared rules.
+Use the applicable [system probes](probes.md#system-behavior) for boundary and lifecycle risks.
 Close each path with a supported outcome, enforcing invariant or exact missing premise.
-For deeper checks, use the applicable [system probes](probes.md#system-behavior).
 
 ## Implementation and structure
 
 Independently examine how code represents business subjects and rules.
 Identify each invariant's owner, caller obligations and actual dependency direction.
-Cite each implementation you had to read to predict interface behavior. Callers need that knowledge too.
+When callers need implementation knowledge to use an interface, cite the deciding implementation.
 Judge structure through executable relationships. Matching values, renamed types and comments alone cannot prove simpler or transferred responsibilities.
 
-Treat apparent design problems as hypotheses about cost.
-Check for duplicate rule owners, contradictory state, needless coordination, speculative abstractions and complexity transferred to callers.
-Identify a supported change or failure that exposes the cost. Compare a simpler implementation under the same obligations.
-A label or syntax preference alone is insufficient.
+For duplicate rules or contradictory state, check whether the obligations can change independently.
+Identify a supported change or failure that exposes coordination costs, speculative layers or work transferred to callers and operators.
+Compare a simpler mechanism under the same obligations. A syntax preference alone cannot establish a defect.
 
 For each guard, trace the actual entry that can violate the invariant. Identify the owner and protected behavior.
 Does the guard enforce a boundary, repeat a guarantee, hide a broken contract or compensate for contradictory states?
@@ -98,15 +89,14 @@ core and derive expected observations independently of candidate predicates.
 Respect fixture provenance and observe effects at the boundary the claim
 concerns. A setup failure establishes no business defect.
 
-If necessity is disputed, remove or simplify the guard, branch, state or layer in the validation copy.
-Compare required behavior and caller duties. Passing tests alone cannot prove redundancy.
-A test can protect behavior across both versions. If its sensitivity is unclear, try a plausible faulty implementation.
-Separate observations from broader claims the experiment cannot establish.
+When necessity is disputed, state the suspected error before changing an isolated validation copy.
+Remove or simplify the disputed mechanism. Compare required behavior and caller duties.
+Another guard can mask the same error. Passing tests alone cannot prove redundancy.
+If sensitivity is unclear, try a plausible defect and limit conclusions to the actual observations.
 
 ## Independently falsify material conclusions
 
-For an ordinary review without delegation, challenge each pass from the other perspective.
-Disclose missing independence and unresolved risks. Do not start additional reviewers in this mode.
+In ordinary self-review, challenge each pass from the other perspective. Report unresolved risks without starting additional reviewers.
 
 With delegation, after both returns, ask each reviewer to challenge the other's conclusions about acceptance, business scope or required remedies.
 If a reviewer cannot resume, give a fresh reviewer on the current model its findings and the same sources.
@@ -132,16 +122,13 @@ the obligations separately from establishing defects.
 
 ## Deliver and re-review
 
-Preserve the required output header. State the inspected scope and evidence limits.
-Order material findings by consequence. Include each stable ID, location, trigger, broken obligation or structural cost, deciding evidence and consequence.
-Where possible, use the comparison to distinguish introduced and existing problems.
-Separate confirmed defects, unresolved risks with their next check, user decisions and optional improvements.
+Use the [ordinary reporting rules](../SKILL.md#report-ordinary-findings) or the [formal protocol](formal.md), as applicable.
+Keep stable finding IDs. Distinguish introduced from existing problems where the comparison permits.
+Cover business intent, system behavior and implementation quality, including structural costs and material limits.
 
-Report conclusions on business intent, system behavior and implementation quality. Include actual checks and material coverage limits.
-An empty finding list is valid. Ordinary findings do not grant clearance. For a formal decision, apply the [formal protocol](formal.md).
-
-Missing business authority limits the affected claim.
-Use concise prose in the user's language and requested format. Repairs require separate authorization.
+Separate policy decisions from defects. Missing authority limits the affected claim.
+Give the next check for unresolved risks. Use the user's language and requested format.
+Repairs require separate authorization.
 
 On re-review, answer each prior concern against current code. Check the effects of repairs.
 Close a concern only with evidence that its mechanism is gone or its premise was false.

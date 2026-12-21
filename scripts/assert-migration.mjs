@@ -32,8 +32,7 @@ function hash(name) {
   return createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 a.equal(hash("tools/trail.cjs"),"eaa35e701e5e9c8cc091daf8d0830256a92abddc6b6f96741ece682abd293b4a","trail identity");
-const sessionFiles = fs.readdirSync(path.join(root,base,"skills/review-sessions"), { recursive: true });
-a.ok(!sessionFiles.some(f => /\.[cm]?js$/.test(f)), "no collector in session analysis");
+a.ok(!fs.existsSync(path.join(root,base,"skills/review-sessions")), "retired session entry must be absent");
 a.equal(createHash("sha256").update(read("evals/regression/collect.cjs")).digest("hex"),
   "57c607945528f3b4c49a48f2bc9ab4fe68c0ac28b28b8ab0ebf0e66c4c42fa7e", "synthetic fixture identity");
 for (const skill of ["implement", "investigate", "review"]) {

@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Migration](MIGRATION.md)
 
-Four core skills help coding agents investigate, design, implement and review changes. Two extensions cover API documentation and scoped session reviews.
+Four core skills help coding agents investigate, design, implement and review changes. An extension covers API documentation.
 Choose an entry by the requested deliverable. One entry can serve several scenarios.
 Agent Kit is optional. The user, runtime and project own permissions.
 
@@ -16,12 +16,10 @@ Agent Kit is optional. The user, runtime and project own permissions.
 | Investigate a cause without fixing it | [`investigate`](plugins/organon/skills/investigate/SKILL.md) |
 | Implement an authorized change and verify callers | [`implement`](plugins/organon/skills/implement/SKILL.md) |
 | Write standalone HTTP or RPC handoffs for developers and agents | [`document-api`](plugins/organon/skills/document-api/SKILL.md) |
-| Review scoped evidence without opening live history | [`review-sessions`](plugins/organon/skills/review-sessions/SKILL.md) |
 
 Use `$organon:design` in Codex or `/organon:design` in Claude Code.
 A required formal review cannot become ordinary advice. Dependent work needs a current GO and separate authority.
-Supply authorized session excerpts, exact projects and a time window. The plugin does not collect live history.
-For mixed exports, use the optional [local filter](tools/session-filter/README.md) before sending any data.
+The plugin does not collect live history.
 
 **Known runtime limitation:** In [Claude Code trials](evals/regression/1.0.1.md), Opus 5.5 High automatically loaded `review` but read files before announcing the comparison and scope.
 If the opening is required, verify the message order. A summary at the end does not count.
@@ -46,7 +44,7 @@ Use `node scripts/install-plugin.cjs --runtime=codex` only for development in a 
 Do not open historical checkouts in your daily Codex environment. A plugin scan can replace the installed cache.
 
 Follow the [migration guide](MIGRATION.md) to retire an old market or switch versions.
-Keep one Organon plugin enabled per Codex home. Verify the source, digest and six loaded entries in a fresh session.
+Keep one Organon plugin enabled per Codex home. Verify the source, digest and five loaded entries in a fresh session.
 Check that the other runtime is unchanged before switching it. Stop and restore the prior state if verification fails.
 
 ## Compatibility

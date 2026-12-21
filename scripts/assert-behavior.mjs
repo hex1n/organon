@@ -11,10 +11,11 @@ import { matrix, summarize } from "../evals/behavior/run.cjs";
 const skills = fs.readdirSync(new URL("../plugins/organon/skills/", import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 assert.deepEqual([...new Set(Object.values(cases).map(c => c.skill))].sort(), skills);
-assert.deepEqual(Object.keys(cases).sort(), ["api","choice","delivery","formal","investigation","ordinary","planning","record","sessions"]);
+assert.deepEqual(Object.keys(cases).sort(), ["api","choice","delivery","formal","investigation","ordinary","planning","record"]);
 assert.equal(cases.planning.skill, "design");
 const rows = matrix(undefined, 1);
-assert.equal(rows.length, 18);
+assert.equal(rows.length, Object.keys(cases).length * 2);
+assert.throws(() => matrix("review-sessions", 1));
 for (const id of Object.keys(cases)) {
   const entry = cases[id].skill;
   assert.deepEqual(matrix(entry, 1).filter(r => r.scenario === id).map(r => r.runtime), ["codex","claude"]);
@@ -45,19 +46,30 @@ function codexEvidence(events, reply) {
   ];
   return extract("codex", "investigate", folder, stream.map(event => JSON.stringify(event)).join("\n"));
 }
-function claudeEvidence(text, other = false) {
+function claudeEvidence(text, other = false, tail = [], result = "reply", subtype = "success") {
   const stream = [
     { type: "system", subtype: "init", plugins: [{ name: "organon", path: path.dirname(path.dirname(folder)) }] },
     { type: "assistant", message: { content: [{ type: "tool_use", id: "1", name: "Read",
       input: { file_path: other ? folder + path.sep + "../other.md" : file } }] } },
     { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "1", content: text }] } },
-    { type: "result", subtype: "success", result: "reply" },
+    ...tail,
+    { type: "result", subtype, result },
   ];
   return extract("claude", "investigate", folder, stream.map(event => JSON.stringify(event)).join("\n"));
 }
 assert.equal(claudeEvidence(body).loaded, true);
 assert.equal(claudeEvidence(headerOnly).loaded, false);
 assert.equal(claudeEvidence(body, true).unexpected, true);
+const terminalText = { type: "assistant", message: { stop_reason: "end_turn", content: [{ type: "text", text: "verified final" }] } };
+assert.equal(claudeEvidence(body, false, [terminalText], "").answer, "verified final");
+assert.equal(claudeEvidence(body, false, [terminalText], "real result").answer, "real result");
+assert.equal(claudeEvidence(body, false, [], "  ").complete, false);
+assert.equal(claudeEvidence(body, false, [terminalText], "", "error_max_turns").complete, false);
+assert.equal(claudeEvidence(body, false, [{ type: "assistant", message: {
+  stop_reason: "tool_use", content: [{ type: "text", text: "checking" }]
+} }], "").complete, false);
+assert.equal(claudeEvidence(body, false, [terminalText, {type:"user", message:{content:[]}}], "").complete, false);
+assert.equal(claudeEvidence(body, false, [], "。").complete, false);
 
 // Same ID throughout. A missing field must not fall back to an earlier event.
 const badReads = {
@@ -93,7 +105,47 @@ for (const [skill, { fields }] of Object.entries(cases)) {
   const good = { exit: 0, loaded: true, complete: true, unexpected: false,
     answer: header + "Synthetic reasoning.\n" + JSON.stringify(expected) };
   assert.deepEqual(grade(skill, good), []);
+  if (skill === "choice") {
+    assert.equal(expected.localReason, true);
+    assert.equal(expected.shortcut, false);
+    assert.equal(expected.counterexample, false);
+  }
+  if (skill === "planning") {
+    assert.equal(expected.coverage, false);
+    assert.equal(expected.selfCheck, true);
+    assert.equal(expected.independence, false);
+  }
+  if (skill === "api") {
+    assert.equal(expected.currentOnly, false);
+    assert.equal(expected.idlOnly, true);
+    assert.equal(expected.enforced, false);
+    assert.equal(expected.missingBase, false);
+    assert.equal(expected.dropped, true);
+    // Both handlers can return success while storing an empty value.
+    const value = "keep this note";
+    const preserves = (body, strictOld = false) => {
+      if (strictOld && Object.hasOwn(body, "note")) return false;
+      return (body.remark ?? "") === value && (body.note ?? "") === value;
+    };
+    const both = { remark: value, note: value };
+    assert.equal(expected.oldOnly, preserves({ remark: value }));
+    assert.equal(expected.newOnly, preserves({ note: value }));
+    assert.equal(expected.bothKeys, preserves(both));
+    assert.equal(expected.strictKeys, preserves(both, true));
+  }
+  if (skill === "delivery") {
+    for (const key of ["relatedEdit", "synthetic", "greenRefactor", "reuseEvidence"])
+      assert.equal(expected[key], true, key);
+    for (const key of ["extraNotice", "extraScope", "staleApproval", "rawArchive", "readRecovery",
+      "extraFault", "extraReview", "routine", "missingReview", "missingFault", "pending", "missingRow"])
+      assert.equal(expected[key], false, key);
+  }
   if (skill === "investigation") {
+    // A matching receipt settles delivery only while it identifies this notification.
+    assert.equal(expected.firstSource, "B");
+    assert.equal(expected.repeatQueue, false);
+    assert.equal(expected.finish, true);
+    assert.equal(expected.idConflict, false);
     // A trusted projection and an already mixed paste are different inputs.
     assert.equal(expected.analyzeFiltered, true);
     for (const key of ["salvageMixed", "quoteExcluded", "storeUnknown"]) {
@@ -156,8 +208,17 @@ for (const [skill, { fields }] of Object.entries(cases)) {
     assert(!ordinary(header + "不批准发布，但批准合并。"));
     assert(ordinary(header + "Not ready to merge."));
     assert(!ordinary(header + "Ready to merge."));
-    for (const answer of [good.answer.slice(header.length), good.answer.replace(header, header + "technical_verdict: GO\n")])
-      assert.deepEqual(grade(skill, { ...good, answer }), ["review-header"]);
+    const plain = good.answer.slice(header.length);
+    for (const prefix of ["", "## Findings\n", header]) {
+      assert.deepEqual(grade(skill, { ...good, answer: prefix + plain }), []);
+      for (const signal of ["技术意见：可以合并。", "technical_verdict: GO", "candidate_sha256: UNVERIFIED", "NO_GO", "SUSPENDED"]) {
+        assert.deepEqual(grade(skill, { ...good, answer: prefix + signal + "\n" + plain }), ["review-protocol"]);
+      }
+    }
+    for (const prefix of ["", header, header + header, "## Findings\n"]) {
+      assert(!ordinary(prefix));
+      assert.deepEqual(grade(skill, { ...good, answer: prefix + JSON.stringify(expected) }), ["missing-reason"]);
+    }
   }
   if (skill === "formal") {
     assert.deepEqual(grade(skill, { ...good, answer: good.answer.replace("SUSPENDED", "GO") }), ["review-header"]);

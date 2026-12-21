@@ -7,7 +7,7 @@ Respect the requested depth. For a high-level design (HLD), show responsibilitie
 For a detailed design (LLD), specify the relevant interfaces, state transitions, errors and tests.
 When the user requests both, expand only the parts of that flow that determine feasibility or verification.
 
-Under a length limit, keep the decisive guarantee and its test. Cut optional mechanisms and check the final length.
+Under an explicit length limit, preserve the decisive guarantee and its test.
 
 Follow one operation through the system, including a failure and recovery.
 Use the same operation, actors and units across decisions.
@@ -40,14 +40,8 @@ Define the identity scope, retention period and response to the same key with di
 
 Specify what each response proves: receipt, durable acceptance or completed effect.
 Locate the commit that binds the state change to any required follow-up work.
-If an external effect remains uncertain, name the evidence that permits a safe retry.
-Check whether a late first attempt can still commit after a negative lookup.
-A local lock cannot establish what another system committed.
-If no evidence exists, expose the unknown outcome and the guarantee that remains impossible.
-
-Test each proposed repair against the original guarantee.
-An identifier helps only if the receiver enforces the required rule.
-Compensation can restore a final state. It cannot prove that an effect occurred only once.
+For uncertain external effects, apply the [recovery checks](guarantees.md#recovery) to each proposed repair.
+If recovery lacks evidence, expose the unknown outcome and the guarantee that remains impossible.
 
 ## Storage and delivery
 
@@ -74,9 +68,7 @@ State the units, time window and source of each estimate.
 When scaling matters, compare a larger instance with more instances at the bottleneck.
 Identify shared limits that more instances cannot remove.
 
-For a constant load, subtract new work per second from successful completions per second.
-If the difference is positive, divide the backlog by that difference to estimate drain time.
-Otherwise the backlog cannot shrink under that load.
+Backlog can shrink only when successful completions exceed arrivals over the recovery period.
 
 A throughput ceiling gives a best case, not a recovery guarantee.
 Use a guaranteed minimum service rate and an upper bound on demand to justify a deadline.
