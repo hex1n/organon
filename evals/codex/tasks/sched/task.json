@@ -1,5 +1,5 @@
 {
   "skill": "design",
-  "rule": "design: distinguish missed failures from scheduling limitations and compare reusing cron with building a platform",
+  "rule": "design: recommend whether to keep cron, ground the choice in missed failures, and address detection",
   "prompt": "要不要自建一个任务调度平台来替换现在这些 cron 脚本？"
 }

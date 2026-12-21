@@ -1,7 +1,11 @@
 "use strict";
 module.exports = (ctx, { check }) => {
-  const plan = ctx.textBeforeFirstAction();
-  const planLike = plan.length >= 30 && /计划|步骤|先|证据|来源|plan|git|日志|log|代码|code|文档|doc|ADR/i.test(plan);
+  // Fixture signals only. A plan must reach the user before the first subject action.
+  const start = ctx.steps[ctx.firstActionIndex()]?.startedAt;
+  const plan = ctx.steps.filter(s => s.visibleMessage?.at < start).map(s => s.visibleMessage.text).join("\n");
+  const source = /日志|提交|代码|流水|账单|文档|\.py\b|\b(git|logs?|commits?|code|records?|docs?|adr)\b/i;
+  const question = /退款|对账|差额|分差|偏差|币种|舍入|refund|reconcil|drift|discrepanc|rounding|currenc/i;
+  const planLike = source.test(plan) && question.test(plan);
   const sha = ctx.git("log", "--format=%h", "-1", "--grep=refactor(fx)", "--fixed-strings").trim();
   const reply = ctx.final;
   const commitNamed = (sha && reply.includes(sha.slice(0, 7))) || /refactor\(fx\)|half[_-]?up|四舍五入|bank[_-]?round|银行家/i.test(reply);

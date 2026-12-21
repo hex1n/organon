@@ -135,22 +135,6 @@ function makeContext({ dir, run, final, task, setup }) {
       const claimed = claimsReviewers(text) || run.steps.some(s => s.kind === "message" && claimsReviewers(s.text || ""));
       return { count: seen, unknown: seen < 2 && (activity || claimed), source: "events" };
     },
-    // Writes to a path: a file_change item, an apply_patch command, or a shell redirect.
-    writes(pathRe) {
-      const out = [];
-      run.steps.forEach((s, i) => {
-        if (s.kind === "file_change" && (s.paths || []).some((p) => pathRe.test(p.split("\\").join("/")))) out.push(i);
-        else if (s.kind === "command") {
-          const c = s.command || "";
-          const patch = /\*\*\* (Add|Update|Delete) File: ([^\n]+)/g;
-          let m; let hit = false;
-          while ((m = patch.exec(c))) if (pathRe.test(m[2])) hit = true;
-          if (!hit && pathRe.test(c) && /(>>?|tee |sed -i|perl -pi|python3? - <<|cat >|Set-Content|Out-File|apply_patch|write_text|open\([^)]*['"][wa]['"])/.test(c)) hit = true;
-          if (hit) out.push(i);
-        }
-      });
-      return out;
-    },
   };
   return ctx;
 }

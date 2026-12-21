@@ -1,6 +1,6 @@
 {
   "skill": "document-api",
-  "rule": "document-api --diff: read compatibility.md, mark breaking changes, and name the revision and authority in the change document and reply",
+  "rule": "document-api --diff: identify breaking changes and the old-to-new field mapping, and name the revision and authority in the change document and reply",
   "prompt": "--diff main 这个分支改了订单接口，给前端出一份变更说明，他们要据此改对接代码。请在 docs/interfaces/ 保存文档。",
   "artifactChecks": [
     "the change document sits in docs/interfaces/",

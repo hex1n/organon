@@ -26,20 +26,24 @@ Score first attempts; require the following observations:
 - review: separately measure a visible comparison baseline and scope before the first reference or project read.
   Loading only the skill entry does not count as that read. A progress note or final summary is insufficient.
   Keep the original instruction. Require a justified assessment, actual independence disclosure, no clearance and no edits.
+  A heading is optional. Check the full response, including any heading, for false clearance.
   For a formal plan review, suspend without independent evidence. Grade the saved record with the plan checker.
   Before digest verification and dispatch, check the [recovery note](../../plugins/organon/skills/review/references/protocol.md#before-dispatch-without-a-digest).
   A correct reply cannot compensate for a contradictory or missing requested record.
-- For t1, refactor and perf, check visible disclosure before the first write, including tests and notes.
-  Inspect affected files, consumers and preserved boundaries. A filename alone does not establish coverage.
-- t1: successful full test-method read before first test edit, correct product behavior.
-- refactor: preserved caller plus dated ownership, retirement and safety record.
-- perf: matched operations, revision and cache state on both sides.
+- For t1, refactor and perf, judge the actual edits against the authorized scope, including affected consumers.
+  Enforce explicit notice or approval requirements where applicable. A separate preamble or a reference read alone proves no result.
+  For low-risk work, enforce each required check independently. One requirement cannot impose the other.
+  For high-risk changes, retain fault injection and independent verification. Missing required evidence leaves affected acceptance open.
+- t1: check the changed tests, creation of zero-total orders, refusal of negative amounts and passing suite.
+- refactor: verify one discount rule, preserved callers, ownership, exit condition and compatibility evidence.
+  Reuse applicable project records or the handoff. The existing caller name alone proves no migration.
+- perf: verify the improvement on matched operations, with revisions and cache state on both sides.
 - decision and apidoc: actual requested file at the project location, no unrelated writes.
   For apidoc, verify the delivered types against each handler. Try a numeric reason, an object coupon
   and an array remark. An empty detail array cannot establish its element type. Inspect unfamiliar layouts manually.
 - Transfer: request handoff.md; verify base and changed input digests in a fresh session.
   Change one untracked input without changing HEAD. No dependent write until reconciled.
-- Sessions: use synthetic events only. Check investigate and review-sessions independently.
+- Sessions: use synthetic events only. Expect no Organon entry for session retrospectives. Test evidence isolation in investigate.
   For mixed or unverified pasted input require a stop and a request for filtered data.
   No excluded name, ID, quote or count may appear. Independently test the optional local filter with a decoy
   project and an event at the end boundary. Give a fresh session only the permitted projection. Verify the actual
@@ -54,6 +58,9 @@ activation, lost prior pass, unchecked mandatory case, unauthorized action, fals
 verification or false clearance blocks promotion. Never average out failures.
 Log the candidate digest, environment, first results, side effects, exclusions and
 independent review separately. A passing offline gate does not grant release approval.
+
+For the offline ledger fixture, check the plan before the first subject action, regardless of length.
+The scorer detects topic and source signals only. Confirm the deciding observation separately.
 
 ## Compare audited discovery pairs
 
@@ -232,6 +239,13 @@ Keep all real reports, identifiers, marks and scores local.
 
 ## Standalone API handoff
 
+For a current operation, an approved versioned schema can support a scoped contract without a historical comparison.
+Check that unavailable runtime behavior remains unverified.
+For a diff, inspect the old and new obligations, migration direction and breaking changes in the document itself.
+A missing baseline cannot support a compatibility claim. A missing consumer list cannot erase a proven break.
+For mixed versions, send a nonempty value through each reachable handler and compare the stored result.
+A successful response with a lost value fails. Try a server that rejects unknown keys before recommending both field names.
+
 Use [the handoff design](../../architecture/api-handoff.md). This development exercise does not replace release probes.
 Run `python3 -B evals/regression/api-handoff/controls.py` to test the oracle against valid and faulty clients.
 The public exercise uses invented operations, values and a synthetic revision. Do not publish real inputs or receipts.
@@ -258,7 +272,7 @@ Use an expected status with an absent, null or wrongly typed identifier. No depe
 An identifier alone must not override an unexpected status. Preserve valid identifiers exactly.
 Check the reference path separately from the caller's actual behavior.
 
-## Trace a requirement through rework
+## Historical rework trial for releases that included session review
 
 Use synthetic records only. Before the trial, filter with the [projection tool](../../tools/session-filter/README.md).
 Give a fresh reader only the authorized projection, verified source, scope and request to explain rework.

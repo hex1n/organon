@@ -11,7 +11,7 @@ function impact(paths) {
   for (const name of paths) {
     const entry = /^plugins\/organon\/skills\/([^/]+)\/(.+)$/.exec(name);
     if (entry) {
-      checks.add("behavior:" + entry[1]);
+      checks.add(skills.has(entry[1]) ? "behavior:" + entry[1] : "full");
       if (entry[2] === "SKILL.md") checks.add("discovery");
     } else if (/^README(?:\.zh-CN)?\.md$/.test(name)) checks.add("docs");
     else if (/^(scripts\/(?:install-|host-rules|(?:assert|contract)-installation)|MIGRATION\.md)/.test(name)) checks.add("recovery");
@@ -22,7 +22,7 @@ function impact(paths) {
 }
 
 
-const skills = new Set(["investigate","design","implement","review","document-api","review-sessions"]);
+const skills = new Set(["investigate","design","implement","review","document-api"]);
 const sha = data => createHash("sha256").update(data).digest("hex");
 const valid = x => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
 const core = ["design", "implement", "investigate", "review"];
@@ -97,7 +97,7 @@ function plan(files, { first=true, outstanding=[], escalations=[] }={}) {
       }
       if (core.includes(owner)) add("business",p);
       if (part!=="SKILL.md" && !/^references\/[^/]+\.md$/.test(part)) expand("skill helper or unknown dependency: "+p);
-      if (owner==="review-sessions" || /formal|protocol|scope|permission|privacy/.test(part)) expand("trust boundary: "+p);
+      if ((owner==="investigate" && ["SKILL.md","references/research.md"].includes(part)) || /formal|protocol|scope|permission|privacy/.test(part)) expand("trust boundary: "+p);
       if (part==="references/handoff.md") expand("shared handoff: "+p);
     } else if (/^(scripts\/(install|host-rules|plugin-cache|codex-market|.*installation)|MIGRATION\.md$|\.agents\/|\.claude-plugin\/|plugins\/organon\/\.(codex|claude)-plugin\/)/.test(p)) {
       add("recovery",p);

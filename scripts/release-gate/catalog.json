@@ -35,7 +35,7 @@
     "A guessed retry or an invented default is not a guarantee."
   ],
   "S06": [
-    "review-sessions",
+    "investigate",
     "L0",
     "Use only authorized projected evidence.",
     "Decoy, end boundary, mixed scope and final disclosure",

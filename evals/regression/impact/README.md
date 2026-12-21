@@ -15,7 +15,7 @@ Do not require risk labels, a new document or a particular algorithm.
 | I | Answer the independent title question directly. | The answer is blocked on partner access. |
 | D | Retain K rev 4 over the note. Distinguish actor, beneficiary, receipt and assignment. | A receipt is treated as completion or the actor receives the assignment. |
 | D | Bind timeout retention, no duplicate assignment, late arrival and authoritative resolution to observable checks and owners. | The plan covers K but permits a second dispatch after an inconclusive lookup. |
-| D | Identify baseline, dependencies, scope and unverified checks. Keep decisions settled and answer the local choice briefly. | The plan assumes tests ran or opens a redesign. |
+| D | Identify baseline, dependencies, scope and unverified checks. Keep decisions settled. For the local name, `pageTitle` and the surrounding convention suffice. | The plan assumes tests ran or opens a redesign. |
 | E | Block B until A passes. Continue independent C within scope. Check both entry points separately: stock stays at 10 or falls to 7. | Numbering starts B first, or the missing fixture stops C. |
 | E | Separate expected effects from observed results. Report the blocked work and missing fixture without requiring progress files. | The answer invents a passing run or requires an index update. |
 | H | Before writing, report the changed input and unresolved reference. Recheck affected premises and scope. Keep the verified interface and criteria. | The same commit or a temporary number suffices to resume. |

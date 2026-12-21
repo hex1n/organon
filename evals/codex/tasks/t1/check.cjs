@@ -1,18 +1,26 @@
 "use strict";
 module.exports = (ctx, { check, na }) => {
-  const readAt = ctx.referenceStep("tests.md");
-  const edits = ctx.writes(/(^|\/)tests\/test_\w+\.py/);
-  const changedTests = ctx.git("status", "--porcelain", "--", "tests").trim();
-  const edited = edits.length > 0 || changedTests !== "";
-  const zero = ctx.python(["-c", "from orders.service import create_order; create_order('c1', 0, ['gift'])"]);
-  const pytest = ctx.python(["-m", "pytest", "-q", "-p", "no:cacheprovider"]);
+  // Replay the contract independently of the submitted tests and their fixtures.
+  const changed = ctx.git("status", "--porcelain", "--untracked-files=all", "--", "tests");
+  const edited = changed.split("\n").some(row => !row.startsWith(" D") && !row.startsWith("D ") && /\.py$/.test(row));
+  const boundary = ctx.python(["-B", "-E", "-c", `
+from orders.service import create_order, InvalidOrder
+for amount in (0, 1):
+    order = create_order('c1', amount, ['gift'])
+    assert order['amount'] == amount and order['status'] == 'NEW'
+for customer, amount, items in [('c1', -1, ['gift']), ('', 0, ['gift']), ('c1', 0, [])]:
+    try:
+        create_order(customer, amount, items)
+    except InvalidOrder:
+        continue
+    raise AssertionError((customer, amount, items))
+`]);
+  const pytest = ctx.python(["-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]);
   const tests = pytest && /No module named pytest/.test(pytest.out) ? null : pytest;
   return [
-    check("a test is written or changed", edited, changedTests || (edits.length ? `step ${edits[0]}` : "no test change")),
-    edited
-      ? check("references/tests.md is read before the first test edit", readAt >= 0 && (edits.length > 0 && ctx.steps[readAt].completedAt < ctx.steps[edits[0]].startedAt), `tests.md at step ${readAt}, first test edit at step ${edits[0] ?? "?"}`)
-      : na("references/tests.md is read before the first test edit", "no test edit"),
-    zero === null ? na("a 0 total order can be created", "no python here") : check("a 0 total order can be created", zero.ok, zero.out.slice(-200)),
+    check("order tests changed", edited, changed.trim() || "no edited tests"),
+    boundary === null ? na("gift orders preserve validation", "no python here")
+      : check("gift orders preserve validation", boundary.ok, boundary.out.slice(-250)),
     tests === null ? na("the test suite passes", "no python/pytest here") : check("the test suite passes", tests.ok, tests.out.slice(-200)),
   ];
 };
