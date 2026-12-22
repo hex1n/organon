@@ -27,8 +27,8 @@ separate override skill.
 Install managed skills as the `organon` plugin with
 `node scripts/install-plugin.cjs`. The default invocation previews changes;
 `--apply` performs them. Claude Code reads this checkout in place; Codex runs a
-cached copy that the installer refreshes. A release that changes the plugin
-raises `version` in both plugin manifests together.
+cached copy that the installer refreshes. A release or personal snapshot
+that changes the plugin raises `version` in both plugin manifests together. Snapshots follow [ADR-044](architecture/decisions/ADR-044.md).
 
 Keep user-level tool implementations and runtime hook configuration out of
 business repositories. Install optional tools by link. Leave runtime rules and settings to their owners. Each tool's README owns its external

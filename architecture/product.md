@@ -38,6 +38,7 @@ P0 存档定位和决策。P1 建立真实分支基准，分开校准判据和�
 - [ADR-030 交付收益](decisions/ADR-030.md) · [ADR-031 底线与非退化](decisions/ADR-031.md)
 - [ADR-032 失败归因](decisions/ADR-032.md) · [ADR-033 业务契约](decisions/ADR-033.md)
 - [ADR-034 分层与留出](decisions/ADR-034.md) · [ADR-035 停止条件](decisions/ADR-035.md)
+- [ADR-044 个人快照与正式发布](decisions/ADR-044.md)
 
 P8 存档，P9 复核既有证据，P10 校准[预检](../evals/regression/README.md#release-preflight)。P11 仅补会改变判断的必要缺口；P12 仅在满足送审条件后独立裁决。不以阶段完成代替发布批准。
 
