@@ -5,9 +5,9 @@ used by Codex and Claude Code. The formatter is Eclipse JDT 3.22 with the
 P3C-derived profile in codestyle.xml, plus the fluent-chain pass in src/.
 Maven dependencies are pinned so JDK 8 remains sufficient.
 
-The installer links this directory under ~/.agents/tools. The organon
-plugin's Stop hook invokes the repository's `docs/tools/run-agent-gates.mjs`
-when present, with `ASDF_SHARED_JAVA_FORMATTER=1` so the dispatcher can call
+The installer links this directory under ~/.agents/tools. The optional
+[repository gates hook](../repo-gates/README.md) invokes the repository's
+`docs/tools/run-agent-gates.mjs` for named repositories, with `ASDF_SHARED_JAVA_FORMATTER=1` so the dispatcher can call
 this formatter. Repository dispatchers own their side effects and select the
 files to format.
 
