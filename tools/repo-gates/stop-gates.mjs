@@ -31,10 +31,11 @@ function blockingPayload(input, reason) {
 }
 
 // A git that cannot start is a failed check, not a directory outside any repository.
+// The native realpath also expands Windows short names, which Git reports in full.
 function gitPath(cwd, flag) {
   const result = spawnSync("git", ["rev-parse", flag], { cwd, encoding: "utf8", windowsHide: true });
   if (result.error) throw new Error("git could not start: " + result.error.message);
-  return result.status === 0 ? fs.realpathSync(path.resolve(cwd, result.stdout.trim())) : null;
+  return result.status === 0 ? fs.realpathSync.native(path.resolve(cwd, result.stdout.trim())) : null;
 }
 
 // Linked worktrees share the common directory of the repository the user named.
