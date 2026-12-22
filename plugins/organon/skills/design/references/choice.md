@@ -7,20 +7,16 @@ For unclear goals or disputed constraints, use [Root Trace](reasoning.md#root-tr
 Check the first missing capability that could prevent success.
 If the intent remains unclear, state what the recommendation depends on.
 
-If the mechanism remains open, compare reuse or a process change with the simplest complete system change.
-Consider no change only if the need for change remains open.
-If no change is best, explain why and what would change the decision.
+Compare adapting existing capabilities, changing the process or replacing the mechanism where feasible.
+Consider no change only if the need remains open. Explain what would reverse that choice.
 
 When costs matter, compare delivery and maintenance effort against the baseline, team capacity and deadlines.
 Estimate returns only on request or when they affect the decision. State assumptions instead of inventing figures.
 
 ## Compare mechanisms
 
-For material tradeoffs, compare the simplest complete mechanism with its strongest [alternative](reasoning.md#option-categories) under the same obligations.
-
-Justify extra state, coordination or layers by a specific gap in results, operating limits or cost.
-Include work that shifts to callers or operators.
-State when the preferred option fails. Identify what remains unsolved.
+Use the same obligations to compare [alternatives](reasoning.md#option-categories).
+Include work shifted to callers and operators. State when the preferred option fails and what remains unsolved.
 For close or coupled choices, use [Bestness Check](reasoning.md#bestness-check).
 
 For quantitative guarantees, use [Bounds](reasoning.md#bounds) to separate proof from observed performance.
@@ -38,11 +34,11 @@ Check coverage against the original requirements.
 
 ## Give the recommendation
 
-Lead with the recommendation and decisive evidence. Respect the requested language and length.
-Include the closest alternative, failure condition or next check when they affect the decision.
-Distinguish facts, assumptions and proposals.
-If the user's approach depends on a disputed premise, explain when it would work.
-Before you recommend a rollback, check data integrity, version compatibility and recovery of writes since cutover.
+Lead with the deciding evidence or the unresolved fact that separates the options.
+Distinguish facts, assumptions and proposals. Keep the requested language and length.
+Explain when a disputed proposal would work. Include the closest alternative, failure condition or next check when relevant.
+
+Before recommending rollback, check data integrity, version compatibility and recovery of writes since cutover.
 
 On challenge, reassess the evidence and criteria. Explain any change.
 Stop when further comparison cannot change the recommendation or next action.

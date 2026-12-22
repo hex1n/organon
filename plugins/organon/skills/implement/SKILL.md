@@ -14,11 +14,20 @@ For work from another session, verify the [handoff](references/handoff.md) befor
 
 ## Establish scope
 
-Check affected callers, data, configuration and pending changes. Preserve unrelated work.
-Proceed with necessary changes within the authorized scope, including related tests.
+Check pending changes and preserve unrelated work.
+Before editing, trace callers, configuration and data to verify where the change belongs.
+Compare a shared path's target case with a nearby case that must stay unchanged.
+Check the existing owner's capabilities before adding another path.
+
+Verify the behavior you rely on for correctness with the affected inputs.
+If it remains unknown, use an approach that works either way or pause only the dependent edit.
+If a premise fails, pause only dependent work and revisit affected decisions.
+
 Explain material effects before acting. Ask before expanding scope or resolving conflicting requirements.
-Respect explicit file limits and any required notice or approval.
+Respect file limits, required notices and approvals. Include related tests within scope.
 Before replacement, trace the old entry and state-dependent effects. Retain each duty until its new owner is verified or its removal authorized.
+Preserve unaffected uses. Supporting both the old and new behavior requires a caller or contract that needs both.
+For each retained input, verify the required result under the new configuration and data before claiming compatibility.
 For a defect, use an independent expectation and [reproduce it](references/evidence.md#closing-a-defect) at the original boundary.
 
 ## Deliver an observable change

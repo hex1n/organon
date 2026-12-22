@@ -28,28 +28,29 @@ Reserve option analysis and system design for open choices.
 
 ## Choose from first principles
 
-Name the observer, required result and success condition.
-Trace disputed constraints to their source and scope. Separate them from conventions, measurements and assumptions.
 Use the user's language and requested format. For ambiguous Chinese requests, check [language examples](references/localization.md).
+For a mechanical change, verify the local effect. For a single feature, check the caller, success and refusal.
+For a simple local choice with known effects, give the recommendation and decisive reason unless more is required.
 
-If impact is unclear, establish the affected operation before treating the choice as local.
-For a proven mechanical change, verify the local effect.
-For a feature within one boundary, check the caller, success and refusal.
-For a simple local choice with known effects, give the recommendation and decisive reason. Honor any additional requirements.
-For requested comparisons, explain the closest alternative, main failure mode and next check.
-For other choices, include these details when they affect the decision.
+For open designs, derive the outcome before choosing a mechanism.
 
-Before adding a mechanism, trace the existing path and identify what reuse would miss.
-Test sufficiency on every allowed path and necessity by removing the proposed condition.
-One valid alternative disproves necessity. Apply both tests to the outcome and implementation.
+1. **Define success.** From each operation's starting state, what must change for whom? What must stay true? What must never happen? Who recovers on failure?
+2. **Check constraints.** Honor explicit decisions and binding contracts. Check whether the reasons for inherited limits still apply. Distinguish necessary consequences from current practice, assumptions and proposals.
+   For shared data or work across components, read [System Model](references/reasoning.md#system-model) before assigning responsibilities.
+   Trace consumers to producers and other entries. Check whether callers sharing a path need different results.
+3. **Rebuild from requirements.** Map the minimum work and information onto the actual system, including unchanged components.
+   Compare the simplest complete option with its strongest alternative, including reuse or no change where feasible.
+   Verify that precedents apply. Account for migration and justify extra state, coordination and operating work.
+   For disputed constraints, coupled choices, independent proposals, formal frameworks or decision costs, use [comparison rules](references/choice.md).
+4. **Challenge the choice.** Remove a proposed condition to test necessity. Check allowed paths for missing or repeated effects, including [failure and recovery](#connect-structure-and-operation).
+   Run the smallest check that could disprove the deciding premise. If it fails, revise every dependent choice, including the summary.
+5. **Explain the decision.** Name the deciding evidence. If a choice depends on an unknown, explain the condition and its effect. Show how to check it before recommending a path.
+   Keep each stage's scope, responsibilities and guarantees consistent with that evidence.
 
-Compare the simplest complete option with its strongest alternative under the same obligations.
-Consider reuse or no change where feasible. Justify added state, coordination and operating work.
-For disputed constraints, coupled choices, independent proposals, formal frameworks or decision costs, use [comparison rules](references/choice.md).
+For requested comparisons, include the closest alternative, main failure mode and next check.
 
 ## Connect structure and operation
 
-For shared data or cross-boundary work, derive a [system model](references/reasoning.md#system-model).
 For high-risk effects, also specify independent checks of invariants, failure and safe recovery.
 
 Distinguish the actor from each party whose rights or obligations change.
@@ -68,4 +69,4 @@ For deadlines, uncertain outcomes or retries, apply the [guarantee checks](refer
 For a decision set, preserve [decision IDs and dependencies](references/reasoning.md#decision-synthesis).
 
 For an open choice followed by a requested ADR, use the [record format](references/decision.md).
-For consequential choices, state unresolved risks and the evidence that would reverse the recommendation. Keep summaries consistent.
+For consequential choices, state the risks and what would reverse the decision.

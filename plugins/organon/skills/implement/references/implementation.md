@@ -8,12 +8,9 @@ Characterization supports preservation. Close defects where reproduced. If exact
 Ask about unresolved choices that change promised behavior or operating responsibilities.
 Apply corrections to every affected decision in this task.
 
-Trace the affected entry points through decisions, state changes and effects
-to their consumers. Inspect the boundaries that establish identity, order,
-precision and scope. Include retained guards and fallbacks whose inputs change.
-Resolve assumptions that could invalidate the next change. Defer unrelated
-investigation. When reachability alone cannot settle a deciding premise,
-observe the relevant path in a focused run.
+Trace decisions, state and effects to consumers. Check identity, order, precision and scope where they are established.
+Include retained guards and fallbacks whose inputs change.
+When code leaves competing explanations open, use a focused observation to distinguish them.
 
 Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezone. Reuse the folder on resumption and honor an explicit output path.
 
@@ -22,25 +19,24 @@ Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezon
 For a supplied plan, verify its baseline, dependencies, write scope and acceptance checks against the current revision.
 Follow verified dependencies, not numbering alone. Update progress files only when the user or project requires it.
 
-Give each rule one authoritative home. A home that needs
-code outside it is a proposal. Keep business subjects, relationships
-and required dependencies recognizable in executable structure. Trace reused
-helpers through their implementations. Matching output shapes alone do not
-establish those relationships.
+Keep business subjects and relationships visible in executable structure. Give each rule one owner.
+Check reused helpers' behavior and effects. Matching output shapes alone cannot establish equivalence.
+Direct dependencies toward the owner. Keep translation in adapters and hide complexity behind a small interface.
 
-Hide coherent complexity behind a small interface. Direct dependencies toward the rule owner. Translate at that boundary in adapters. Follow project practice or the user's named reference.
+Follow project practice or the user's named reference.
 
-Justify each seam, type, layer or switch by demonstrated variation, isolation or migration. Give retained state and intermediate values an owner, lifetime and purpose. Logical dependencies and observable order constrain execution, not incidental syntax.
+Justify new types, layers and switches by actual variation, isolation or migration needs.
+Give retained state and intermediate values an owner, lifetime and purpose.
+Preserve logical dependencies and observable order.
 
 Choose a change with an observable result and keep reachable intermediate states
 valid for callers and data. Distinguish preserved behavior from intentional
 semantic change. Move behavioral cases with the behavior. Retire old-internal
 assertions after equivalent coverage exists at the relevant interface.
 
-After each meaningful change, inspect the diff and verify the smallest target covering affected contracts and consumers. Expand verification as contracts change. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
+After each change, inspect the diff and verify the affected contracts and consumers. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
 
-After verification, continue authorized work whose prerequisites hold.
-If a dependency fails, report the blocker and continue independent work within scope.
+Report failed dependencies and continue authorized work whose prerequisites hold.
 
 ## Verify what the delivery will claim
 

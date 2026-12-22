@@ -6,10 +6,9 @@ description: >
 
 # Investigate
 
-Identify the question and decision. Resolve ambiguous targets before attributing a cause or excluding anything.
+Identify the question and decision. Keep investigations read-only. Resolve ambiguous targets before attributing causes or ruling anything out.
 For deep or multi-source work, state the uncertainty, sources and decisive check before any investigation tool call.
-For a direct fact, check the authoritative source and cite it.
-For a diagnosis, explain the mechanism. Keep the investigation read-only.
+Cite the authoritative source for a fact. Explain the mechanism for a diagnosis.
 For broad requests, [focus on the first verifiable part](references/research.md#broad-task-staging).
 
 ## Choose the evidence
@@ -18,6 +17,7 @@ Separate incident conditions from [current state](references/research.md#current
 After manual intervention, reconcile the existing operation, target and outcome before proposing another.
 For comparisons, establish versions, configurations, subjects and observation periods.
 For impact questions, [choose depth by consequence](references/investigation.md#1-calibrate).
+Trace the changed behavior to its consumers, including those outside the named scope. Compare their outcomes before and after.
 For lifecycle questions, reconstruct the [state transitions](references/research.md#implicit-state-machines).
 For external claims, check [which sources apply](references/research.md#choosing-sources).
 
@@ -27,13 +27,11 @@ If a paste mixes scopes or lacks verified provenance, stop and request a filtere
 
 ## Test the explanation
 
-Prefer the smallest check that distinguishes competing explanations and could change the decision.
-If an intermediate signal can occur without the claimed effect, verify the outcome at the consumer or limit the claim.
-For shared results, trace relevant inputs and writers back from the consumer. Check other paths only if they could change the conclusion.
-
-Revise assumptions that conflict with the evidence. If several causes fit, leave the cause open and identify the missing observation.
-Stop when the evidence supports the decision and accounts for material counterexamples.
-If a line of inquiry stalls, pursue a more informative one or narrow the claim.
+Choose the smallest check that could change the decision. Trace shared results back to inputs, writers and relevant alternative paths.
+Distinguish declared behavior, observed use and the consumer's actual outcome. Limit claims to what you verified.
+When evidence contradicts a premise, revise the conclusions that depend on it.
+If several causes fit, keep them open and name the missing observation.
+When stalled, change methods or narrow the claim. Stop when the evidence supports the decision and accounts for material counterexamples.
 
 ## Close or hand off
 

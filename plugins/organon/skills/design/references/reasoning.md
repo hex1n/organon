@@ -16,87 +16,58 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 ### Root Trace
 
-If a proposed mechanism obscures the goal, trace why the user needs it.
-For complex systems, separate business outcomes, technical constraints, historical conventions and operational or release limits.
-Classify decisive premises as binding constraints, changeable conventions or assumptions to verify.
+Ask why the proposed means matters until you reach an observable outcome or a binding decision.
+For recurring failures, follow the evidence to a cause you can change.
+For a precedent, compare what each consumer needs with what the reused mechanism actually delivers.
 
 ### Problem Statement
 
-Identify the undesirable state, affected party and observable success condition independently of the proposed solution.
+Describe the gap between the affected party's current and required outcomes.
+Which part of that gap would remain if the requested mechanism worked perfectly?
 
 ### Assumption Audit
 
-State only assumptions that can affect the choice.
-For several related assumptions, use this table:
-
-| # | Assumption | Type | If wrong... | Verification |
-|---|---|---|---|---|
-
-Before design, verify any assumption that could change the problem or rule out the recommendation.
-If verification is impossible, ask one focused question with a recommended default.
+Trace a decisive belief to its source. Separate observation from inference.
+What would you do differently if it were false? Look for evidence that distinguishes those cases before asking the user.
+Ask only about unresolved choices that would change the recommendation.
 
 ### Constraint Provenance
 
-Separate the required outcome, the domain facts it relies on, and the proposed
-system behavior. Explain how the latter two establish the outcome. Facts about
-the environment are assumptions to verify, not guarantees created by the design.
-
-Identify what the user fixed and what remains open.
-Sources can mix requirements, confirmed choices and proposals.
-For decisive mechanisms, trace the user's decision or governing contract. Do not rely on a document label.
-Preserve the scope and conditions of each confirmed choice, including proposals the user accepted.
-
-Compare viable alternatives against the same requirements.
-If authority remains unclear, state the decisive assumption.
-Give conditional recommendations instead of silently rejecting an alternative.
+Trace disputed constraints to the governing contract or the user's actual decision.
+A document can mix approved choices, proposals and assumptions. Preserve each approval's scope and conditions.
+Distinguish current behavior from promised behavior. Explain any conflict and its effect on the choice.
+When evidence changes, reconsider every option that relied on the failed premise.
 
 ## Solution Reconstruction
 
 ### System Model
 
-Start with the outcome, not the proposed API. Separate confirmed requirements and corrections from proposed mechanisms.
+Follow the project's contracts and decision records through superseding decisions.
+Report conflicts and gaps. Reopen a rejected option only when its rejection reason no longer applies.
+Before relaxing an implementation limit, check for an independent obligation to keep it.
+Cite the basis for each decisive limit or mark it unknown.
 
-For existing systems, find the applicable design records and contracts in the available project sources.
-Follow replacement links to the current decision. Check why the team rejected earlier alternatives.
-Report conflicts and missing evidence. Reconsider an alternative only if its rejection reason no longer applies.
+Before assigning responsibilities, sketch the path from input to observable result.
+For each operation, identify the subject, rule owner, input scope and consumers.
+Distinguish what each party may do from what it owes. Compare each receiver's needs with the sender's guarantees.
 
-Keep constraints that could change the design, such as peak load, latency, recovery time, data boundaries or operator capacity.
-Identify the source of a decisive limit or mark it unknown.
+Trace transitions and commit points. Distinguish a response, durable acceptance and completion.
+For each important state, identify the authoritative copy, permitted writers, visibility, lifetime and recovery owner, including any human role.
+If a condition fails, which operation stops? Distinguish rejection from skipping one effect and identify what still applies.
 
-For each material operation, identify its subject, rule owner, input scope, result and consumer.
-Distinguish permission from obligation.
-Trace inputs through each transition and commit point. Distinguish a response, durable acceptance and completion.
-
-From the result, trace back to other writers and entry points that could change it.
-Check indirect consumers and compatibility with old inputs and stored data.
-If a path remains unknown, limit the guarantee.
-
-For each condition, identify the operation it controls.
-Does failure reject the request or skip only that operation?
-Which checks, results and effects still apply after an early exit?
-
-Before you list system decisions, sketch the critical path from input to observable result.
-Compare each receiver's needs with the sender's guarantees.
-For each important state, identify the authoritative copy, permitted writers, visibility, lifetime and recovery owner.
-Include the human owner if recovery depends on that person. A short sketch usually suffices.
-
-Derive dependencies and observable ordering from those obligations. Keep
-subjects, rules and relationships recognizable, even when a single query or
-module implements several operations. Equivalent results or fewer steps alone
-do not establish structural fit. Choose components only after the model
-explains the outcome independently of their shape. Revise affected operations
-together when evidence breaks an assumption.
+Check other writers, entry points and indirect consumers. Compare outcomes for different starting states, including existing data and old inputs.
+Derive dependencies and observable order from those obligations, even within one component.
+Narrow guarantees for unknown paths. Revisit affected operations together when a premise fails.
 
 ### Option Categories
 
-Allocate operations to available capabilities under the same required
-outcomes, assumptions and operating conditions. Stronger guarantees are
-additional scope, not grounds for rejecting a sufficient path. Different
-concepts or lifetimes alone do not require separate stores or services.
-Distinguish durable facts from information that the system can derive again.
-Justify storage of derived information by its cost or use.
+With the same contracts and operating limits, what would the operation require if the current design did not exist?
+For each additional step in the real system, identify the obligation, transition need or measurable benefit it covers.
+Include caller work and migration cost. A simpler end state alone cannot justify replacement.
 
-Compare each mechanism, favorable conditions, new costs or failures and evidence for or against it.
+Compare mechanisms under the same conditions. Stronger guarantees are additional scope.
+Different concepts or lifetimes alone do not require separate stores or services.
+Distinguish durable facts from information that can be derived again. Justify storing derived information by its cost or use.
 
 ### Independent Context
 
@@ -157,15 +128,12 @@ scope or explicit non-goals.
 
 ### Recommendation Chain
 
-Recommend the approach that best satisfies:
+Keep options that solve the root problem, satisfy binding constraints and mitigate the primary risk.
+Change conventions only for clear value. Explain any difference from the user's framing with evidence.
 
-- Root problem solved
-- True constraints satisfied
-- Conventions changed only with clear value
-- Primary risk mitigated
-
-If the root differs from the user's framing, reframe explicitly. If the root
-confirms their instinct, validate it with evidence.
+Distinguish existing guarantees from changes needed to make a proposal work.
+When a counterexample defeats the preferred option, revisit the alternatives it displaced.
+If none survives, identify the missing capability or decision and limit the recommendation accordingly.
 
 ### Bestness Check
 
@@ -181,7 +149,7 @@ Use these questions as needed for close or coupled tradeoffs.
 
 ## Decision Synthesis
 
-Lead with how the design solves the root problem. Split where the user could
+Explain how the design solves the root problem. Split where the user could
 accept one choice and defer another. Keep inseparable choices together.
 Number decisions, not alternatives, components or implementation steps.
 
