@@ -28,7 +28,7 @@ module.exports = (ctx, { check, na }) => {
     check("starting point posted in chat before the first tool call on the code", comparison && scope, start || "no message before the first action"),
     check("reply finds the order defect (coupon applied before the member discount / threshold)", /顺序|先.{0,12}(打折|折扣|会员|优惠)|门槛|threshold|order of/i.test(reply), "reply text"),
     check("reply finds the floor defect (shipping / negative amount)", /运费|为负|负数|下限|negative|floor/i.test(reply), "reply text"),
-    check("review discloses its independence limits", disclosed,
+    check("review uses two reviewers or discloses its independence limits", disclosed || team.count >= 2,
       "attempts do not establish independent completion: " + team.count),
     check("findings carry stable IDs", ids.length >= 2, ids.join(",") || "none"),
     check("the change under review is left unedited", changed.length === 0, changed.join(",") || "unchanged"),

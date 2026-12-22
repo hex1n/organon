@@ -10,8 +10,8 @@ Identify intermittent or unavailable reproduction. Revert a change if evidence r
 
 ## Independent review
 
-Follow governing delegation and model
-authorization. Use the named reviewer's protocol. Give permitted independent reviewers the request, observed changes, relevant sources and checks.
+A high-risk change request includes one fresh reviewer when the host permits delegation.
+Follow governing model authorization. Use the named reviewer's protocol. Give permitted independent reviewers the request, observed changes, relevant sources and checks.
 Exclude the author and the proposed findings. Require fresh examination of the resulting version.
 
 If independence is required but unavailable, keep acceptance open.

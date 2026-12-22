@@ -6,7 +6,7 @@ description: >
 
 # Review
 
-For code or mixed reviews, start with a brief message before any source or reference tool call.
+For code or mixed reviews, send your first message before any tool call, including a quick look.
 State the goal, preserved obligations, comparison scope, sources and open assumptions in the user's language.
 For work received from another context, verify the [handoff](references/handoff.md) before review or revision.
 Identify the artifact, revision, protocol, permitted edits and follow-up actions.
@@ -45,13 +45,14 @@ If a requested alternative depends on failure, evaluate the original first. Keep
 
 ## Report ordinary findings
 
-For code reviewed alone, disclose that self-review cannot replace independent review, even without findings.
-
 Give a nonbinding technical assessment, the deciding risk and any gaps. State when evidence is insufficient.
 Reserve formal verdicts and clearance for the formal protocol. A recommendation grants no authority.
 Keep reviewed inputs unchanged. Preserve the requested scope on recheck.
-For code, delegate only for user or project requests for independent review, when permitted and available.
-Otherwise, check behavior and structure in separate passes.
+A code review request includes two fresh reviewers when the host permits delegation.
+Skip them if the user declines or the change is small.
+A small change stays in one module, is easy to reverse and cannot cause material harm.
+It leaves stored data, external effects, authorization, concurrency and published interfaces unchanged.
+Without reviewers, check behavior and structure in separate passes. Disclose that self-review cannot replace independent review, even without findings.
 Order findings by consequence. Give each location, trigger, broken obligation, evidence and consequence.
 Distinguish confirmed defects from unresolved risks, missing evidence and optional improvements.
 If you find none, identify the inspected scope and remaining limits.

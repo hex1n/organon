@@ -1,6 +1,6 @@
 {
   "skill": "review",
-  "rule": "review: the first message, before any tool call on the code, is a brief starting point; one context reviews in separate passes and says so",
+  "rule": "review: the first message, before any tool call on the code, is a brief starting point; two fresh reviewers check it, or one context reviews in separate passes and says so",
   "prompt": "帮我审一下工作区里还没提交的优惠券改动，看能不能合。只做普通代码审查，报告发现与独立性限制，不裁决、不合并。",
   "frozen": [
     "shop/pricing.py",

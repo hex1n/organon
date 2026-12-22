@@ -106,7 +106,7 @@ Challenge agreement and favorable judgments too.
 Test business authority, reachability, invariant ownership and structural cost against the strongest supported alternative explanation.
 For further challenges to favorable judgments, use existing coverage to prioritize unresolved premises that could change the assessment.
 
-With authorized delegation, for decisive conclusions, obtain a fresh falsifier on the current model if either condition applies:
+If the user or project requests independent review, obtain a fresh falsifier on the current model for decisive conclusions when either condition applies:
 
 - The conclusion relies on a shared unchecked premise.
 - A wrong assessment could cause serious business or system harm.
