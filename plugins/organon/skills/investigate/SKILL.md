@@ -7,7 +7,7 @@ description: >
 # Investigate
 
 Identify the question and decision. Keep investigations read-only. Resolve ambiguous targets before attributing causes or ruling anything out.
-For deep or multi-source work, state the uncertainty, sources and decisive check before any investigation tool call.
+For disputed, high-stakes or multi-source questions, your first message before any tool call states the uncertainty, sources and decisive check.
 Cite the authoritative source for a fact. Explain the mechanism for a diagnosis.
 For broad requests, [focus on the first verifiable part](references/research.md#broad-task-staging).
 
@@ -27,8 +27,9 @@ If a paste mixes scopes or lacks verified provenance, stop and request a filtere
 
 ## Test the explanation
 
-Choose the smallest check that could change the decision. Trace shared results back to inputs, writers and relevant alternative paths.
-Distinguish declared behavior, observed use and the consumer's actual outcome. Limit claims to what you verified.
+Predict what each plausible cause would show, including an expected event that never occurred.
+Choose the smallest check that separates them or changes the decision. Trace shared results back to inputs, writers and relevant alternative paths.
+Distinguish declared behavior, observed use and the consumer's actual outcome. Ask what else could produce the same signal without that outcome. Limit claims to what you verified.
 When evidence contradicts a premise, revise the conclusions that depend on it.
 If several causes fit, keep them open and name the missing observation.
 When stalled, change methods or narrow the claim. Stop when the evidence supports the decision and accounts for material counterexamples.

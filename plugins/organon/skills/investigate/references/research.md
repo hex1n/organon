@@ -48,7 +48,7 @@ the implementation with a state-machine framework.
 
 ## Perspective Scan
 
-For Deep exploratory External or Mixed questions, choose perspectives with methods, incentives or evidence that could expose omissions or disagreement. Use [method selection](#method-selection) to turn each perspective into a concrete investigation. Skip this branch when one factual answer or Standard-depth evidence settles the question.
+For exploratory questions with external sources, choose perspectives with methods, incentives or evidence that could expose omissions or disagreement. Use [method selection](#method-selection) to turn each perspective into a concrete investigation. Skip this scan when available evidence settles the question.
 
 Consider [parallel research](#parallel-research) when independent readings could resolve a material dispute.
 
