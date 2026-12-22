@@ -49,6 +49,6 @@ Claude Code 读取当前检出。Codex 已登记的正式包沿用原目录，�
 ## 兼容性
 
 [迁移说明](MIGRATION.md)列出旧入口的迁移或停用方式。新版不注册旧别名。
-Stop hook 保留：项目有 `docs/tools/run-agent-gates.mjs` 时仍执行该检查。
-Organon 不安装全局规则。[Git hooks](tools/git-hooks/README.md) 和 [Java 格式化](tools/java-formatter/README.md) 按需单独配置。
+插件不再注册 Stop hook，也不安装全局规则。
+[仓库交付检查](tools/repo-gates/README.md)、[Git hooks](tools/git-hooks/README.md) 和 [Java 格式化](tools/java-formatter/README.md) 按需单独配置。
 参见[架构提案](architecture/overview.md)和[维护指南](MAINTENANCE.md)。

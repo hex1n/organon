@@ -37,7 +37,8 @@ For correction, copy the original row's full timestamp into the decision field. 
 ## Coexistence
 
 Finish pending reviews with their original copy. Migrate saved prompts using the table above.
-The Stop hook is unchanged. Tool installation no longer manages global instructions.
+The plugin no longer registers a Stop hook. A project that relied on `docs/tools/run-agent-gates.mjs`
+must enable the [repository gates tool](tools/repo-gates/README.md) before upgrading. Tool installation no longer manages global instructions.
 Before upgrading, move any personal rules that still point to USER-AGENT-RULES.md to a host-owned file.
 The plugin does not collect live history. Removing the session review entry leaves the standalone filter and privacy checks intact.
 

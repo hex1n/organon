@@ -53,7 +53,6 @@ No global rules are required. The installer preserves host instructions and hook
 ## Compatibility
 
 The [migration guide](MIGRATION.md) maps all nine previous names. No aliases are installed.
-The Stop hook still runs the project's `docs/tools/run-agent-gates.mjs` if present.
-Organon does not install global instructions. Optional [Git hooks](tools/git-hooks/README.md)
-and [Java formatting](tools/java-formatter/README.md) have separate setup steps.
+The plugin registers no hooks and installs no global instructions. Optional [repository gates](tools/repo-gates/README.md),
+[Git hooks](tools/git-hooks/README.md) and [Java formatting](tools/java-formatter/README.md) have separate setup steps.
 See the [architecture](architecture/overview.md) for the original proposal and [maintenance](MAINTENANCE.md) for verification.

@@ -47,3 +47,5 @@ jobs:
         run: node scripts/contract-skill-frontmatter.mjs
       - name: Installation state contract with isolated fixtures
         run: node scripts/contract-installation-state.mjs --self-test
+      - name: Repository gates hook contract
+        run: node scripts/contract-repo-gates.mjs
