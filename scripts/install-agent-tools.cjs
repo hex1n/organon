@@ -11,6 +11,7 @@ const ROOT = path.join(__dirname, "..");
 // User instructions are not installation assets.
 const ASSET_SPECS = [
   { name: "java-formatter", source: ["tools", "java-formatter"], install: [".agents", "tools", "java-formatter"] },
+  { name: "repo-gates", source: ["tools", "repo-gates"], install: [".agents", "tools", "repo-gates"] },
   { name: "git-hooks", source: ["tools", "git-hooks"], install: [".agents", "tools", "git-hooks"] },
 ];
 // Earlier installs wrote a global Stop handler, a separate Scholion tool link,

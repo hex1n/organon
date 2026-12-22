@@ -140,9 +140,8 @@ When changing these targets:
 - `tools/java-formatter/` or its installation behavior: read
   [tools/java-formatter/README.md](tools/java-formatter/README.md) and run
   `node scripts/contract-java-formatter.mjs`.
-- `plugins/organon/hooks/`: run `node scripts/contract-organon-hook.mjs`, then
-  preview `node scripts/install-plugin.cjs --runtime=codex`. Check the plan,
-  rerun the same command with `--apply`, and re-trust the changed hook in Codex.
+- `tools/repo-gates/`: read [tools/repo-gates/README.md](tools/repo-gates/README.md)
+  and run `node scripts/contract-repo-gates.mjs`.
 - `scripts/install-agent-tools.cjs`: verify that tool installation preserves host rules and hooks.
 
 ## Verification And Completion

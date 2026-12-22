@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 
-// Stop hook for Claude Code and Codex. Run the repository's delivery gates
-// when it provides docs/tools/run-agent-gates.mjs.
+// Optional user-level Stop hook for Claude Code and Codex. Run the delivery gates
+// in docs/tools/run-agent-gates.mjs, only for repositories named with --repo.
 
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { parseArgs } from "node:util";
+
+// Stay below the 180 seconds that the runtimes allow this hook.
+const DEFAULT_TIMEOUT_MS = 170_000;
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 function readInput() {
   const raw = fs.readFileSync(0, "utf8").trim();
@@ -26,10 +31,16 @@ function blockingPayload(input, reason) {
 }
 
 // A git that cannot start is a failed check, not a directory outside any repository.
-function findGitRoot(cwd) {
-  const result = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", windowsHide: true });
+function gitPath(cwd, flag) {
+  const result = spawnSync("git", ["rev-parse", flag], { cwd, encoding: "utf8", windowsHide: true });
   if (result.error) throw new Error("git could not start: " + result.error.message);
-  return result.status === 0 ? path.resolve(result.stdout.trim()) : null;
+  return result.status === 0 ? fs.realpathSync(path.resolve(cwd, result.stdout.trim())) : null;
+}
+
+// Linked worktrees share the common directory of the repository the user named.
+function isTrusted(cwd, repos) {
+  const current = gitPath(cwd, "--git-common-dir");
+  return current !== null && repos.some((repo) => fs.existsSync(repo) && gitPath(repo, "--git-common-dir") === current);
 }
 
 function parseStructuredOutput(output) {
@@ -68,15 +79,21 @@ function summarizeDispatcherFailure(output) {
   return label + (text ? ": " + text.slice(-1600) : ": checker exited without structured failure details.");
 }
 
-function runRepositoryDispatcher(repoRoot, dispatcher, rawInput) {
+function runRepositoryDispatcher(repoRoot, dispatcher, rawInput, timeout) {
   const result = spawnSync(process.execPath, [dispatcher], {
     cwd: repoRoot,
     encoding: "utf8",
     windowsHide: true,
     input: rawInput,
+    timeout,
+    killSignal: "SIGKILL",
+    maxBuffer: MAX_OUTPUT_BYTES,
     // Repository dispatchers read this to call the shared user-level formatter.
     env: { ...process.env, ASDF_SHARED_JAVA_FORMATTER: "1" },
   });
+  if (result.error?.code === "ETIMEDOUT") {
+    throw new Error("Repository delivery gates did not finish within " + timeout / 1000 + " seconds.");
+  }
   if (result.status !== 0) {
     const output = [result.error && result.error.message, result.stdout, result.stderr]
       .filter(Boolean).join("\n").trim();
@@ -94,17 +111,22 @@ function runRepositoryDispatcher(repoRoot, dispatcher, rawInput) {
 function main() {
   const input = readInput();
   try {
-    const repoRoot = findGitRoot(process.cwd());
-    if (!repoRoot) {
+    const { values } = parseArgs({ options: { repo: { type: "string", multiple: true }, "timeout-ms": { type: "string" } } });
+    const cwd = process.cwd();
+    if (!values.repo?.length) throw new Error("name at least one trusted repository with --repo");
+    if (!isTrusted(cwd, values.repo)) {
       process.stdout.write("{}\n");
       return;
     }
+    const repoRoot = gitPath(cwd, "--show-toplevel");
     const dispatcher = path.join(repoRoot, "docs", "tools", "run-agent-gates.mjs");
-    const result = fs.existsSync(dispatcher) ? runRepositoryDispatcher(repoRoot, dispatcher, input.raw) : null;
+    const result = fs.existsSync(dispatcher)
+      ? runRepositoryDispatcher(repoRoot, dispatcher, input.raw, Number(values["timeout-ms"] || DEFAULT_TIMEOUT_MS))
+      : null;
     process.stdout.write(JSON.stringify(result || {}) + "\n");
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    const reason = "Organon Stop hook failed.\n\n" + detail.slice(-6000);
+    const reason = "Repository gates hook failed.\n\n" + detail.slice(-6000);
     process.stdout.write(JSON.stringify(blockingPayload(input.value, reason)) + "\n");
   }
 }

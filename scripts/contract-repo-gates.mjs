@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Contract for the organon plugin's Stop hook, run as each runtime runs it: the
+// Contract for the optional repository gates hook, run as each runtime runs it: the
 // hook script with the Stop input on stdin and the session's directory as cwd.
 // Fixtures are scratch Git repositories with optional delivery dispatchers.
 
@@ -12,10 +12,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const HOOK = path.join(ROOT, "plugins", "organon", "hooks", "stop.mjs");
+const HOOK = path.join(ROOT, "tools", "repo-gates", "stop-gates.mjs");
 
 function run(command, args, options = {}) {
-  return spawnSync(command, args, { encoding: "utf8", windowsHide: true, ...options });
+  return spawnSync(command, args, { encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024, ...options });
 }
 
 function git(repo, args) {
@@ -40,8 +40,8 @@ function makeRepo(dir) {
   return dir;
 }
 
-function stop(cwd, stateRoot, input = {}, env = process.env) {
-  const result = run(process.execPath, [HOOK], {
+function stop(cwd, stateRoot, input = {}, env = process.env, args = ["--repo", cwd]) {
+  const result = run(process.execPath, [HOOK, ...args], {
     cwd,
     input: JSON.stringify(input),
     env: { ...env, ASDF_AGENT_STATE_ROOT: stateRoot },
@@ -105,14 +105,48 @@ function runDispatcher(temporaryDir, stateRoot) {
   assert.equal(claude.stopReason, blocked.reason);
 }
 
-const temporaryDir = fs.mkdtempSync(path.join(os.tmpdir(), "organon-hook-contract-"));
+// Only a named repository, or a worktree of it, may run its dispatcher.
+function runTrust(temporaryDir, stateRoot) {
+  const trusted = makeRepo(path.join(temporaryDir, "trusted"));
+  const other = makeRepo(path.join(temporaryDir, "other"));
+  for (const repo of [trusted, other]) {
+    write(path.join(repo, "docs", "tools", "run-agent-gates.mjs"),
+      "import fs from 'node:fs';\nfs.writeFileSync('ran.txt', 'ran');\n");
+    git(repo, ["add", "."]);
+    git(repo, ["commit", "-qm", "gates"]);
+  }
+  const args = ["--repo", path.join(temporaryDir, "missing"), "--repo", trusted];
+  assert.deepEqual(stop(other, stateRoot, {}, process.env, args), {});
+  assert.equal(fs.existsSync(path.join(other, "ran.txt")), false, "an unnamed repository runs nothing");
+
+  const worktree = path.join(temporaryDir, "trusted-worktree");
+  git(trusted, ["worktree", "add", "-q", worktree]);
+  const nested = path.join(worktree, "docs");
+  assert.deepEqual(stop(nested, stateRoot, {}, process.env, args), {});
+  assert.equal(fs.existsSync(path.join(worktree, "ran.txt")), true, "a worktree of the named repository runs its gates");
+  assert.equal(stop(trusted, stateRoot, {}, process.env, []).decision, "block", "a hook without --repo reports its setup");
+}
+
+function runLimits(temporaryDir, stateRoot) {
+  const repo = makeRepo(path.join(temporaryDir, "limits"));
+  const dispatcher = path.join(repo, "docs", "tools", "run-agent-gates.mjs");
+  write(dispatcher, "process.stdout.write(JSON.stringify({ systemMessage: 'x'.repeat(2 * 1024 * 1024) }));\n");
+  assert.equal(stop(repo, stateRoot).systemMessage.length, 2 * 1024 * 1024, "large successful output is not a failure");
+  write(dispatcher, "setInterval(() => {}, 1000);\n");
+  const hung = stop(repo, stateRoot, {}, process.env, ["--repo", repo, "--timeout-ms", "1000"]);
+  assert.match(hung.reason, /did not finish within 1 seconds/u);
+}
+
+const temporaryDir = fs.mkdtempSync(path.join(os.tmpdir(), "repo-gates-contract-"));
 try {
   const stateRoot = path.join(temporaryDir, "state");
   runOutsideRepository(temporaryDir, stateRoot);
   runGitUnavailable(temporaryDir, stateRoot);
   runWithoutDispatcher(temporaryDir, stateRoot);
   runDispatcher(temporaryDir, stateRoot);
-  process.stdout.write("organon Stop hook contract OK\n");
+  runTrust(temporaryDir, stateRoot);
+  runLimits(temporaryDir, stateRoot);
+  process.stdout.write("repository gates hook contract OK\n");
 } finally {
   fs.rmSync(temporaryDir, { recursive: true, force: true });
 }
