@@ -26,7 +26,7 @@ Use the requested form for settled choices.
 
 Reserve option analysis and system design for open choices.
 
-## Choose from first principles
+## Derive from first principles
 
 Use the user's language and requested format. For ambiguous Chinese requests, check [language examples](references/localization.md).
 For a mechanical change, verify the local effect. For a single feature, check the caller, success and refusal.
