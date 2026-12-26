@@ -65,7 +65,17 @@ Judge structure through executable relationships. Matching values, renamed types
 
 For duplicate rules or contradictory state, check whether the obligations can change independently.
 Identify a supported change or failure that exposes coordination costs, speculative layers or work transferred to callers and operators.
-Compare a simpler mechanism under the same obligations. A syntax preference alone cannot establish a defect.
+
+Read the project's coding standards first. They override the checks below. Cite the rule that a change breaks, and skip what project tools already enforce.
+Check every added method, literal and compound condition for clarity. Report as readability improvements:
+
+- Bare literals. Collect the string and number literals on added lines with one search. Search the repository for each value that carries meaning.
+  Cite the constant or enum that already holds it. Propose a new one only when none exists.
+- Compound conditions that no name explains. Say what the condition decides, and suggest that name.
+- Methods with several jobs, or names that hide their business meaning or side effects.
+- Pass-through methods, repeated branches and variables that add no meaning.
+
+Give each location and the clearer form. Leave out personal syntax preferences.
 
 For each guard, trace the actual entry that can violate the invariant. Identify the owner and protected behavior.
 Does the guard enforce a boundary, repeat a guarantee, hide a broken contract or compensate for contradictory states?

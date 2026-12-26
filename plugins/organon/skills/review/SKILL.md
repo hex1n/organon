@@ -43,6 +43,21 @@ Check competing dispatch, lost replies and the caller's ability to distinguish f
 Trace each answer to the enforcing path. Report gaps if tests observe only the final state.
 If a requested alternative depends on failure, evaluate the original first. Keep the alternative and its evidence separate.
 
+## Look for excess
+
+After the defect checks, make a separate pass over everything the candidate adds.
+List each added type, field, state, check, switch, configuration entry and extension point. Group items that serve one purpose.
+Take each group, costliest first. Name the requirement that fails without it.
+Requirements come from the user's words, requirement documents and contracts in force. For this check, a plan is a proposal, even when approved.
+Report a mechanism as removable, reducible or mergeable when no requirement needs its full form. Include duplicates, unused flexibility, dead compatibility and repeated guards.
+
+Before proposing a removal, try old data, mixed versions, stale caches, concurrency and failure recovery. Name what takes over each real risk.
+Leave the choice to the user and state the loss if any of these applies:
+
+- A case becomes weaker.
+- The user asked for the mechanism.
+- Its callers or data cannot be checked.
+
 ## Report ordinary findings
 
 For code reviewed alone, disclose that self-review cannot replace independent review, even without findings.
@@ -54,5 +69,7 @@ For code, delegate only for user or project requests for independent review, whe
 Otherwise, check behavior and structure in separate passes.
 Order findings by consequence. Give each location, trigger, broken obligation, evidence and consequence.
 Distinguish confirmed defects from unresolved risks, missing evidence and optional improvements.
+List excess and readability improvements apart from defects, with location, verdict and reason. Neither blocks acceptance alone.
+Give every listed group a verdict. Name the groups to keep in one line.
 If you find none, identify the inspected scope and remaining limits.
 For a requested [handoff file](references/handoff.md), use the project convention or `.scratch/YYYYMMDD-task-name/handoff.md`.
