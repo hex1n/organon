@@ -111,4 +111,4 @@ Choose the smallest view that answers the reader's question.
 For C4, use context for external actors and systems, containers for applications and data stores.
 Use a component or code view only when internal structure affects a decision.
 For order or recovery, use a sequence or state view.
-Check each view against the [design decisions](reasoning.md#decision-synthesis) and [view rules](reasoning.md#decision-views).
+Check each view against the [design decisions](reasoning.md#decision-synthesis) and [view rules](decision-views.md).

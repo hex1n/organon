@@ -4,12 +4,10 @@ Read the sections selected by `SKILL.md` for the current decision.
 
 ## Contents
 
-- Problem Archaeology: root trace, problem statement, assumption audit, constraint provenance
+- Problem Archaeology: root trace, assumption audit, constraint provenance
 - Solution Reconstruction: system model, option categories, independent drafts, bounds and end-to-end inversion test
 - Bestness Check: fit criteria, closest alternative, stop point
 - Decision Synthesis: reviewable choices, dependencies, revisions and revisit triggers
-- Plan Synthesis: responsibilities, transition and acceptance evidence
-- Decision Views: source identity, layout and inspection of derived diagrams and comparisons
 - Evidence Conventions: verified evidence, derived conclusions, and unverified premises
 
 ## Problem Archaeology
@@ -19,11 +17,6 @@ Read the sections selected by `SKILL.md` for the current decision.
 Ask why the proposed means matters until you reach an observable outcome or a binding decision.
 For recurring failures, follow the evidence to a cause you can change.
 For a precedent, compare what each consumer needs with what the reused mechanism actually delivers.
-
-### Problem Statement
-
-Describe the gap between the affected party's current and required outcomes.
-Which part of that gap would remain if the requested mechanism worked perfectly?
 
 ### Assumption Audit
 
@@ -122,18 +115,10 @@ Distinguish evidence of a guarantee from a search for counterexamples.
 Show the decisive scenario and an observable check that would expose a
 wrong design. Distinguish a predicted outcome from a test actually run.
 Reopen the affected choices for a plausible unmitigated failure or an unmet
-core claim. Measure remaining gaps against the original goal or each mapped
+core claim. When a counterexample defeats the preferred option, revisit the
+alternatives it displaced. Measure remaining gaps against the original goal or each mapped
 source obligation, not a narrower restatement. Report lesser gaps as residual
 scope or explicit non-goals.
-
-### Recommendation Chain
-
-Keep options that solve the root problem, satisfy binding constraints and mitigate the primary risk.
-Change conventions only for clear value. Explain any difference from the user's framing with evidence.
-
-Distinguish existing guarantees from changes needed to make a proposal work.
-When a counterexample defeats the preferred option, revisit the alternatives it displaced.
-If none survives, identify the missing capability or decision and limit the recommendation accordingly.
 
 ### Bestness Check
 
@@ -177,40 +162,6 @@ Name the affected decision and prerequisite. Use a confirmed target or state wha
 
 A trigger calls for reassessment, not a predetermined migration or a reason
 to build speculative capacity now.
-
-## Plan Synthesis
-
-For an implementation plan, apply the [plan requirements](plan.md#plan-synthesis).
-Keep open decisions separate from the plan for settled work.
-
-## Decision Views
-
-For a derived diagram or interactive comparison, identify its source plan or
-decision record, revision, scope and material uncertainties. Keep governing
-requirements and confirmed decisions in their authoritative text or record.
-Preserve business subjects, rule owners, conditions, permissions and required
-dependencies. Distinguish observations, assumptions and proposals. Show order
-or guarantees only when the source establishes them.
-
-Make the recommendation and option split easy to scan, and check the view
-against its source.
-
-<!-- >>> shared-derived-views -->
-For diagrams, separate overview from reference detail. Give each node one role,
-state or action with a short, consistent label. Put field lists, predicates and
-caveats in keyed adjacent notes; keep conditions that change a relationship with
-that relationship. Make the reading path clear: choose grouping and direction
-for the relationships, align related items, give them space and reduce crossing
-or backtracking edges. If the overview is still dense, revise its abstraction or
-split complementary views rather than shrink the text. Use restrained colour
-with sufficient contrast; convey status and unknown relationships in text.
-
-Check content and inspect the rendered view at its intended reading size,
-including dense branches and long labels. Fix unreadable text, collisions,
-clipping and connections that are hard to trace; a successful render alone is
-insufficient. Revise grouping, layout or format when needed. Exercise the
-interactions used in the explanation and state what remains unverified.
-<!-- <<< shared-derived-views -->
 
 ## Evidence Conventions
 

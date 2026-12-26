@@ -44,4 +44,4 @@ On challenge, reassess the evidence and criteria. Explain any change.
 Stop when further comparison cannot change the recommendation or next action.
 
 For saved output, check [artifact location](plan.md#artifact-location) and [plan delivery](plan.md#plan-file-output).
-For comparisons, use [decision views](reasoning.md#decision-views).
+For a diagram or interactive comparison, read [decision views](decision-views.md).
