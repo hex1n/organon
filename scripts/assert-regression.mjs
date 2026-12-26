@@ -78,7 +78,7 @@ const trail = (skill, file, heading) => readFileSync(new URL(
   "../plugins/organon/skills/" + skill + "/references/" + file + ".md", import.meta.url), "utf8")
   .split("## " + heading + "\n")[1].split("\n## ")[0].trim();
 const instructions = trail("design", "record-only", "Task trail");
-assert.equal(instructions, trail("implement", "implementation", "Decision trail"));
+assert.equal(instructions, trail("implement", "trail", "Decision trail"));
 for (const term of ["`start`", "`pivot`", "`correction`", "full timestamp", "`decision`", "superseded"])
   assert(instructions.includes(term), "Missing trail contract: " + term);
 assert.throws(() => run([{ ...rows[0], runtime: ["codex"] }, ...rows.slice(1)]), /Invalid pair key/);

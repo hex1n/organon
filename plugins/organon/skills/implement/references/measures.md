@@ -1,6 +1,8 @@
 # Measured numbers
 
-Read before reporting a measured number.
+Read before performance work or reporting a measured number.
+
+Inspect operation counts, sharing scope, invalidation and retained state on effectful and no-effect paths at relevant scale. Reuse may change cost only within its valid observation scope.
 
 Match the measurement to the claim. Reuse the repository protocol when it establishes the properties below. For a requested rough estimate, one run can suffice. Check correct output, errors and completed work. Label it single-run and identify variation and unknown limiters. It cannot rank alternatives.
 

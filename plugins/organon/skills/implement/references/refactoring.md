@@ -74,5 +74,6 @@ Use searches and appropriate runtime or consumer evidence to establish safe
 retirement. Unresolved external exits retain their compatibility surface.
 Remove obsolete implementations, expired adapters and flags, generated artifacts
 and tests tied solely to retired internals. Preserve behavioral cases at the
-target interface and rerun affected checks after removal. Report remaining stages
-and exits under [Close the requested outcomes](implementation.md#close-the-requested-outcomes).
+target interface and rerun affected checks after removal.
+
+Judge behavior, structure and cost separately. Explain structural gains in rule ownership, caller knowledge or coordinated edit points. Name remaining migration stages and exit conditions.

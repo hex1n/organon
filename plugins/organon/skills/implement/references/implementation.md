@@ -8,7 +8,7 @@ Characterization supports preservation. Close defects where reproduced. If exact
 Ask about unresolved choices that change promised behavior or operating responsibilities.
 Apply corrections to every affected decision in this task.
 
-Trace decisions, state and effects to consumers. Check identity, order, precision and scope where they are established.
+Check identity, order, precision and scope where they are established.
 Include retained guards and fallbacks whose inputs change.
 When code leaves competing explanations open, use a focused observation to distinguish them.
 
@@ -23,7 +23,12 @@ Keep business subjects and relationships visible in executable structure. Give e
 Check reused helpers' behavior and effects. Matching output shapes alone cannot establish equivalence.
 Direct dependencies toward the owner. Keep translation in adapters and hide complexity behind a small interface.
 
-Follow project practice or the user's named reference.
+Follow project practice or the user's named reference. Write code that reads clearly in one pass:
+
+- Extract code when it takes effort to understand and a business name explains it. Treat compound conditions the same way. Size alone is no reason.
+- Before you add a literal that carries meaning, such as a key, status, type, limit or unit, search the repository for its value and meaning.
+  Use the constant or enum that owns it. Add one beside its rule only when none exists.
+- Prefer the shortest form that keeps the rule visible. Remove pass-through methods, repeated branches and variables that add no meaning.
 
 Justify new types, layers and switches by actual variation, isolation or migration needs.
 Give retained state and intermediate values an owner, lifetime and purpose.
@@ -34,21 +39,16 @@ valid for callers and data. Distinguish preserved behavior from intentional
 semantic change. Move behavioral cases with the behavior. Retire old-internal
 assertions after equivalent coverage exists at the relevant interface.
 
-After each change, inspect the diff and verify the affected contracts and consumers. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
-
-Report failed dependencies and continue authorized work whose prerequisites hold.
+After each coherent change, clean its diff before you continue. Check added literals, compound conditions, repeated code and new abstractions. Then verify the affected contracts. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
 
 ## Verify what the delivery will claim
 
 For each requested or preserved obligation, verify required and forbidden effects under its applicable conditions.
-Check the final consumer, including unchanged paths that receive new inputs.
-Include application build and startup when required or necessary to establish an affected claim. Run required gates.
+Include application build and startup when required or necessary to establish an affected claim.
 
 Use the project harness when specified. Otherwise choose the smallest assembly preserving the deciding conditions.
 
-For performance work, inspect operation counts, sharing scope, invalidation and retained state on effectful and no-effect paths at relevant scale. Reuse may change cost only within its valid observation scope. Before reporting numbers, read [Measured numbers](measures.md). Use the reporting conditions in [Close the requested outcomes](../SKILL.md#close-the-requested-outcomes).
-
-Apply the [verification requirements](../SKILL.md#close-the-requested-outcomes) for the affected risk.
+Before performance work or reporting numbers, read [Measured numbers](measures.md).
 
 ## Close the requested outcomes
 
@@ -56,24 +56,11 @@ Check the final diff against the authorized scope. Before delivering a diagram o
 
 Distinguish user decisions from implementation assumptions for material choices and scope interpretations. A progress record proves work, not scope approval. Keep interpretations provisional when authority remains unresolved. Explain the reason, effect and specific assumption or dependency change that would warrant reconsideration. Include deciding facts in the reply and link supporting detail. Do not invent tradeoffs or reconsideration conditions for routine changes.
 
-Judge behavior, structure and cost separately. Explain structural gains in rule ownership, caller knowledge or coordinated edit points. Name remaining migration stages and exit conditions.
-
-Bind each claim's check, and required review with findings dispositioned, to the
-final material revision. Classify failed checks as introduced, pre-existing or
-environmental. A missing essential check or required review leaves the affected
-acceptance open. Report what is implemented and locally verified, and continue
-independent work.
+Bind each claim's check and each review finding's disposition to the final revision.
+Classify failed checks as introduced, pre-existing or environmental.
+A missing essential check or required review leaves the affected acceptance open.
+Report failed dependencies and continue independent work.
 
 ## Decision trail
 
-For a requested trail, locate `tools/trail.cjs` in the installed plugin. Report an unavailable tool as not run.
-
-Use `start` for a new run. An ADR status is not a trail phase.
-For a changed choice, use `pivot`. Identify the original decision and verify its evidence again.
-
-For a factual error, use `correction` with corrected evidence.
-In `decision`, copy the full timestamp of the single erroneous row. Stop if the match is ambiguous.
-Confirm the expected superseded count after the check. A successful check alone does not prove the link.
-
-Use `node <tool> append <file> <phase> <decision> <reason> <evidence> <result>` only for authorized entries.
-Run `node <tool> check <file> --root <repo>` before reporting the trail as checked. Verify evidence separately.
+For a requested trail, follow the [trail contract](trail.md).

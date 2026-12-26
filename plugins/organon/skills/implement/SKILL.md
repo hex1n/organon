@@ -37,7 +37,8 @@ Read [test guidance](references/tests.md) before changing tests, expectations, f
 Derive expectations from the governing decision. Choose inputs that distinguish plausible errors from valid alternatives.
 Resolve conflicting evidence where possible and identify who can settle any remaining conflict.
 
-Trace changed behavior to affected consumers. Check the relevant success and refusal paths.
+Trace changed decisions, state and effects to their final consumers, including unchanged paths that receive new inputs.
+Check the relevant success and refusal paths.
 For data or compatibility changes, compare old and new results with the same inputs.
 Include older requests, ownership conflicts, precision and ordering where they change the result.
 Before filtering, compare actual producer values with the contract.
@@ -71,4 +72,4 @@ Report results, evidence and gaps. Separate startup from requests, real dependen
 Commit or push only with authorization for that action.
 Before pushing, check destination, visibility and newly reachable history against current remote refs. Stop for unverified or out-of-scope commits, even on a new branch.
 For a requested [handoff file](references/handoff.md), use the project convention or `.scratch/YYYYMMDD-task-name/handoff.md`.
-For a requested decision trail, follow the [trail contract](references/implementation.md#decision-trail).
+For a requested decision trail, follow the [trail contract](references/trail.md).
