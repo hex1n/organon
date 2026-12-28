@@ -8,14 +8,14 @@ description: >
 
 Identify the question and decision. Keep investigations read-only. Resolve ambiguous targets before attributing causes or ruling anything out.
 For disputed, high-stakes or multi-source questions, your first message before any tool call states the uncertainty, sources and decisive check.
-Cite the authoritative source for a fact. Explain the mechanism for a diagnosis.
+Explain the mechanism for a diagnosis.
 For broad requests, [focus on the first verifiable part](references/research.md#broad-task-staging).
 
 ## Choose the evidence
 
-Separate incident conditions from [current state](references/research.md#current-state-research). Verify the effective revision and whether the actual request reached the changed path.
-After manual intervention, reconcile the existing operation, target and outcome before proposing another.
-For comparisons, establish versions, configurations, subjects and observation periods.
+Separate the incident from [current state](references/research.md#current-state-research). Match evidence by operation, attempt, target, effective revision and time window.
+Verify the request reached the changed path. Account for configuration differences.
+After intervention, reconcile the original operation and outcome before proposing another.
 For impact questions, [choose depth by consequence](references/investigation.md#1-calibrate).
 Trace the changed behavior to its consumers, including those outside the named scope. Compare their outcomes before and after.
 For lifecycle questions, reconstruct the [state transitions](references/research.md#implicit-state-machines).
@@ -27,17 +27,22 @@ If a paste mixes scopes or lacks verified provenance, stop and request a filtere
 
 ## Test the explanation
 
-Predict what each plausible cause would show, including an expected event that never occurred.
-Choose the smallest check that separates them or changes the decision. Trace shared results back to inputs, writers and relevant alternative paths.
-Distinguish declared behavior, observed use and the consumer's actual outcome. Ask what else could produce the same signal without that outcome. Limit claims to what you verified.
-When evidence contradicts a premise, revise the conclusions that depend on it.
-If several causes fit, keep them open and name the missing observation.
+Predict how plausible causes differ. Check where their predictions first diverge.
+Before treating silence as absence, verify the event would have been recorded and visible.
+
+Trace shared results back to inputs, writers and alternative paths.
+Separate declared behavior, observed use and actual consumer outcomes. Could another path produce the same signal?
+Revise dependent conclusions when a premise fails. If causes remain indistinguishable, name the missing observation.
 When stalled, change methods or narrow the claim. Stop when the evidence supports the decision and accounts for material counterexamples.
 
 ## Close or hand off
 
-Lead with the supported answer and any material uncertainty. Separate observations from inferences.
-Cite the source location, version and conditions for each material claim.
+Check complete examples against documentation, code or a focused test. Can later steps replace or bypass earlier ones?
+If unsure, explain the gap and omit unsupported details.
+
+Lead with the answer and material uncertainty. Separate observations from inferences.
+State each finding once with its authoritative source, version and conditions.
+Verify line numbers or cite a section or symbol. On follow-up, address what changed.
 For high-risk or multi-source work, disputed facts or saved results, use [evidence and reporting guidance](references/investigation.md).
 
 If the user also requests a conditional fix, first report the evidence.

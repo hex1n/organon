@@ -62,6 +62,7 @@ function refreshCodexCache(sourceDir, cacheDir, pluginName) {
   const previous = path.join(staged, "previous");
   let retired = false;
   let activated = false;
+  let stage = "copy";
   try {
     fs.cpSync(sourceDir, next, {
       recursive: true,
@@ -70,6 +71,7 @@ function refreshCodexCache(sourceDir, cacheDir, pluginName) {
         return !stat.isSymbolicLink() && !(stat.isDirectory() && isLocalOnlyDir(path.basename(source)));
       },
     });
+    stage = "verify";
     const manifest = JSON.parse(fs.readFileSync(path.join(next, ".codex-plugin", "plugin.json"), "utf8"));
     const tree = compareTree(sourceDir, next);
     if (manifest.name !== pluginName || manifest.version !== path.basename(cacheDir)
@@ -77,9 +79,11 @@ function refreshCodexCache(sourceDir, cacheDir, pluginName) {
       throw new Error("plugin source changed while preparing the cache; re-run the installer");
     }
     if (fs.existsSync(cacheDir)) {
+      stage = "retire";
       fs.renameSync(cacheDir, previous);
       retired = true;
     }
+    stage = "activate";
     fs.renameSync(next, cacheDir);
     activated = true;
   } catch (error) {
@@ -88,12 +92,16 @@ function refreshCodexCache(sourceDir, cacheDir, pluginName) {
         fs.renameSync(previous, cacheDir);
         retired = false;
       } catch (rollbackError) {
-        throw new Error(`cache activation and rollback failed; previous cache retained at ${previous}`, {
+        const failure = new Error(`cache activation and rollback failed; previous cache retained at ${previous}`, {
           cause: new AggregateError([error, rollbackError]),
         });
+        failure.cacheStage = stage;
+        throw failure;
       }
     }
-    throw new Error(`failed to refresh ${cacheDir}; new cache was not activated`, { cause: error });
+    const failure = new Error(`failed to refresh ${cacheDir}; new cache was not activated`, { cause: error });
+    failure.cacheStage = stage;
+    throw failure;
   } finally {
     if (!retired || activated) {
       try {

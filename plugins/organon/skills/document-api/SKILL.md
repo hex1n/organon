@@ -42,10 +42,10 @@ An empty array cannot establish its element type.
 
 ## Prepare the handoff
 
-Map outputs to subsequent inputs. Distinguish caller identity, affected entity and request identity.
-State what each result proves and which fields permit the next action.
-Explain what remains uncertain and which actions must wait.
-Do not infer completion from acceptance or failure from silence. Never invent retries, polling or fallback rules.
+Trace each next action to the result and fields that permit it. Distinguish caller, resource and request identities.
+If the usual response is missing, can the caller still obtain those fields for this operation?
+Mark unknowns and actions that must wait. Acceptance alone cannot prove completion. Silence cannot prove failure.
+Never invent retries, polling or fallback rules.
 
 For migrations, map each use to switch, retain or pending. Preserve correct calls outside the change.
 Retain a call only if it preserves the intended effect across reachable versions.

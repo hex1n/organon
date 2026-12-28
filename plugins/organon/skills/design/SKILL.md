@@ -6,7 +6,7 @@ description: >
 
 # Design
 
-Identify the deliverable and baseline. Preserve settled decisions.
+Identify the deliverable and the baseline in force. Preserve what was decided, within its scope and conditions.
 Give independent designers the original goal, constraints, requested revision and any assigned mechanism family.
 Assign critique or revision of existing work only if requested.
 Respect order, dependencies and authority for each part. A recommendation grants no execution authority.
@@ -16,9 +16,8 @@ For a transfer, verify the [handoff](references/handoff.md) before any write.
 Use the project convention or `.scratch/YYYYMMDD-task-name/handoff.md` for a requested handoff file.
 
 Explain a choice when asked. A question grants no edit permission. Act on explicit changes within scope.
-If the recommendation changes, explain what changed the decision.
-Reopen only choices affected by a changed requirement or failed premise. Preserve the others during conversion.
-Use the requested form for settled choices.
+On revision, separate the problem raised from the remedy suggested. A prior draft alone cannot settle a choice.
+When requirements or premises change, update only dependent choices. Explain why and preserve the rest in the requested form.
 
 - For a requested task trail, use [the trail tool](references/record-only.md#task-trail).
 - To document a settled choice, [record the decision](references/record-only.md).

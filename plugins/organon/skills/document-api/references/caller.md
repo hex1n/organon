@@ -30,7 +30,8 @@ Use neutral source identifiers. Omit agent commands and instructions that would 
 - Distinguish transport success, business acceptance and final effects. State which observation settles each transition.
 - For frontend callers, explain supported actions, display meanings and duplicate submission constraints. Do not prescribe a UI.
 - For backend callers, explain correlation, ordering, duplicate handling, recovery and reconciliation when applicable. Do not prescribe service internals.
-- For uncertain outcomes, identify a supported lookup or other verification method. If none exists, identify the missing guarantee and affected action.
+- Show wire requests, responses, decision conditions and permitted next actions. Include client implementation code only when requested by the user or required by the project.
+- For uncertain outcomes, check how a supported lookup identifies this attempt. Explain what a later result could obscure.
 - For migrations, group uses by outcome. An existing call proves usage, not permission to switch. Follow [compatibility](compatibility.md).
 
 ## Deliver
@@ -41,8 +42,7 @@ Use neutral source identifiers. Omit agent commands and instructions that would 
 - Match the model document's file-name style. Otherwise use `{Interface}_API_Doc.md`, `{feature}_API_Doc.md`, or `API_Changes_{date}.md`.
 - Preserve unrelated content when merging. Resolve conflicting duplicates without deleting supported cases.
 - For multiple operations, reconcile the count, index and sections. Use fictitious examples and check them against the wire contract.
-- From the document alone, trace success and relevant failures through the caller's final action.
-  When a step requires both status and data, test each without the other.
-  Distinguish a known outcome from permission to proceed. Keep caller actions consistent across text, examples and diagrams.
+- Follow success and relevant failures from the document alone. Can the caller finish or identify the missing guarantee?
+  If both status and data matter, test each alone. Keep allowed actions consistent across text, examples and diagrams.
 - Give the saved path or return the requested draft. Keep transient test, deployment and registration status in the reply.
 - For large inventories, delegate only when authorized. Keep authority, snapshot, conventions and final ownership consistent.

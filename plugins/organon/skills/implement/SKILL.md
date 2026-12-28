@@ -15,9 +15,8 @@ For work from another session, verify the [handoff](references/handoff.md) befor
 ## Establish scope
 
 Check pending changes and preserve unrelated work.
-Before editing, trace callers, configuration and data to verify where the change belongs.
-Compare a shared path's target case with a nearby case that must stay unchanged.
-Check the existing owner's capabilities before adding another path.
+Trace callers, configuration and data before editing. Check the existing owner before adding a path.
+On shared paths, pair a case that must change with a nearby case that must stay unchanged.
 
 Verify the behavior you rely on for correctness with the affected inputs.
 If it remains unknown, use an approach that works either way or pause only the dependent edit.
@@ -37,11 +36,11 @@ Read [test guidance](references/tests.md) before changing tests, expectations, f
 Derive expectations from the governing decision. Choose inputs that distinguish plausible errors from valid alternatives.
 Resolve conflicting evidence where possible and identify who can settle any remaining conflict.
 
-Trace changed decisions, state and effects to their final consumers, including unchanged paths that receive new inputs.
-Check the relevant success and refusal paths.
-For data or compatibility changes, compare old and new results with the same inputs.
-Include older requests, ownership conflicts, precision and ordering where they change the result.
+Trace success and refusal to the final consumer, including unchanged paths receiving new inputs.
+Where distinct outcomes look alike, check the next decision that needs the difference.
 Before filtering, compare actual producer values with the contract.
+For data or compatibility changes, compare old and new effects on identical inputs.
+Include older requests, ownership conflicts, precision and ordering where decisive.
 
 For changes to external effects, retries or shared state, check [dispatch and recovery](references/faults.md#dispatch-and-recovery).
 Preserve verified outcomes. If a required check cannot run, cite the decisive code and leave the affected outcome open.

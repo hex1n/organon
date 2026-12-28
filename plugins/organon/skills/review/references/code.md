@@ -4,14 +4,10 @@ Check that the code meets a justified business goal and preserves system obligat
 
 ## Establish what correct means
 
-Start with the user's objective, confirmed decisions and applicable business or interface rules.
-Separate the outcome, approach and implementation. A faithful implementation need not achieve the goal.
-
-Compare the candidate and tests with obligations to existing consumers, including duties omitted from the handoff.
-Distinguish missing coverage from a reachable violation.
-
-Explain unresolved business assumptions and conflicts. Cite their sources.
-Investigate discoverable facts. Leave policy choices to the user while you review independent parts.
+Check the approach, code and tests against the user's goal, confirmed decisions and consumer contracts, including duties omitted from the handoff.
+Separate missing coverage from a reachable violation.
+Investigate discoverable facts. Cite the sources of unresolved assumptions and conflicts.
+Leave policy choices to the user while reviewing independent parts.
 
 Without a specification, use supported caller and data contracts. State which business intent remains unknown.
 
@@ -22,14 +18,20 @@ If the [opening basis](../SKILL.md#review) changes, update the user. Distinguish
 For formal reviews, each perspective is a starting point. Each required reviewer must cover the full rubric independently.
 Do not close unresolved challenges.
 
-Apply the [ordinary delegation rule](../SKILL.md#report-ordinary-findings) or the formal protocol.
+For ordinary reviews, dispatch three fresh read-only subagents on the current model in parallel.
+Fix the goal, scope, constraints and revision first. Exclude builder reasoning, proposed findings and peer reports.
+Assigned reviewers return evidence and gaps directly without delegating.
 
-For delegation, use two fresh reviewers on the current model: **Business and system behavior** and **Implementation and structure**.
-Give each the request, relevant sources, code scope and its perspective below.
-Exclude builder reasoning and proposed findings. Each reviewer derives expectations before reading the other's conclusions.
-Assigned reviewers perform their perspective directly. They do not restart coordination.
+- **Minimum solution** gets the original baseline and governing sources only. Withhold the candidate and its tests.
+- **Behavior and compatibility** gets the baseline and candidate. Trace required outcomes, regressions and rollout risks.
+- **Structure and complexity** gets the same inputs as behavior. Independently inventory additions, costs and simpler substitutes.
 
-Use the requested comparison. Otherwise compare:
+Use the [three passes](../SKILL.md#three-review-passes) locally if delegation is unavailable. Complete any missing coverage yourself and disclose limits.
+Formal independence requirements still apply.
+
+For bare `cr`, review the current task from its original baseline through related commits, staged and unstaged changes, including relevant untracked files. Exclude unrelated work.
+If the task boundary is unclear, state the supported comparison and any gaps.
+Explicit scope takes precedence. For a named target or when no task history is available, use these defaults:
 
 - Branch against its merge base with the main branch
 - Commit against its parent
@@ -47,9 +49,9 @@ Identify the actor, affected party, conditions, deciding rule and observable suc
 Check whether the approach can achieve the intended outcome under actual conditions.
 Distinguish unsupported assumptions and contradictions from confirmed choices that only the user can change.
 
-Trace each distinct outcome through decisions, stored state and effects to consumers.
-Check write-back against actual writer and reader behavior. Account for removed duties.
-Check unchanged branches receiving new inputs, intermediate states, rejection and recovery.
+Trace each outcome through decisions and stored state to the affected consumer.
+Follow new inputs into unchanged branches. Check intermediate states, early exits, rejection, recovery and removed duties.
+For writes and skipped writes, verify what readers observe.
 
 From a shared result, trace back to each relevant writer and entry point.
 Check upstream assumptions, downstream readers and shared rules.
@@ -84,12 +86,12 @@ Use the applicable [implementation probes](probes.md#implementation-and-tests).
 
 ## Resolve decisive questions
 
-Connect each obligation to a supported trigger, causal path and consequence.
-Trace joint constraints from actual producers to consumers. A possible input alone does not establish reachability.
-Seek contrary evidence, including upstream invariants and downstream effects.
-
-Source analysis can establish a complete path. Report each unverified material premise as a risk.
-Even with identical outputs, a structural finding needs a concrete ownership or maintenance consequence.
+Before confirming a defect, check what could make the behavior valid.
+Show how a supported caller reaches the violation. For other inputs, verify this boundary must reject them.
+Check joint constraints from producers to consumers, including upstream guarantees and downstream enforcement.
+Trace the consequence to the affected party, including changes to which actions run.
+Source alone can prove the path. If a deciding premise remains unverified, report a conditional risk and the evidence that would settle it.
+A structural finding needs a concrete ownership or maintenance cost even if outputs match.
 
 Reuse evidence while its premises remain applicable. Run the smallest authorized
 experiment that distinguishes competing explanations about a remaining material
@@ -106,17 +108,16 @@ If sensitivity is unclear, try a plausible defect and limit conclusions to the a
 
 ## Independently falsify material conclusions
 
-In ordinary self-review, challenge each pass from the other perspective. Report unresolved risks without starting additional reviewers.
-
-With delegation, after both returns, ask each reviewer to challenge the other's conclusions about acceptance, business scope or required remedies.
-If a reviewer cannot resume, give a fresh reviewer on the current model its findings and the same sources.
-Disclose the replacement.
+In ordinary reviews, the lead owns cross-checking after all three assessments.
+Map each obligation in the minimum to the actual paths and evidence. Flag omissions.
+Then trace every addition back to an obligation. Test the proposed alternatives against the same constraints and recovery cases.
+Resolve disagreements against primary sources. The lead assigns severity and design recommendations in the combined report.
 
 Challenge agreement and favorable judgments too.
 Test business authority, reachability, invariant ownership and structural cost against the strongest supported alternative explanation.
 For further challenges to favorable judgments, use existing coverage to prioritize unresolved premises that could change the assessment.
 
-With authorized delegation, for decisive conclusions, obtain a fresh falsifier on the current model if either condition applies:
+For formal reviews with authorized delegation, obtain a fresh falsifier on the current model for decisive conclusions if either condition applies:
 
 - The conclusion relies on a shared unchecked premise.
 - A wrong assessment could cause serious business or system harm.
@@ -136,8 +137,7 @@ Use the [ordinary reporting rules](../SKILL.md#report-ordinary-findings) or the 
 Keep stable finding IDs. Distinguish introduced from existing problems where the comparison permits.
 Cover business intent, system behavior and implementation quality, including structural costs and material limits.
 
-Separate policy decisions from defects. Missing authority limits the affected claim.
-Give the next check for unresolved risks. Use the user's language and requested format.
+Separate policy decisions from defects. Give the next check for open risks. Use the user's language and requested format.
 Repairs require separate authorization.
 
 On re-review, answer each prior concern against current code. Check the effects of repairs.

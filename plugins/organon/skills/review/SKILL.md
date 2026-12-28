@@ -31,45 +31,73 @@ For approval before implementation, keep the candidate read-only.
 Require a current formal GO and separate, still-valid authority before any dependent action.
 For mixed inputs, freeze both and check write permission for each. An unresolved code defect still blocks approval.
 
-## Inspect the candidate
+## Three review passes
 
-Assess this stage's commitments, including dependencies that could break them.
-Trace each material risk through rollout, failure and recovery. Test critical assumptions against evidence.
-Check feasibility, migration, rollback and acceptance for each outcome.
-For code, follow the [two perspectives and mutual challenge](references/code.md).
-For mixed work, check both and trace each promise to actual behavior, including side effects.
+For ordinary code and mixed reviews, including bare `cr`, use [parallel reviewers](references/code.md#enter-a-fresh-review-context) by default.
+Launch all three subagents before waiting for any result. Each works independently.
+After all three reports arrive, the lead cross-checks the evidence and compares the cumulative change with the minimum.
+For formal reviews, keep the protocol's prechecks, full independent reviews, records and verdicts. Each full reviewer applies all three checks.
+
+### Minimum solution
+
+Start from the last state before the requested change. Derive the simplest complete solution from current obligations and existing capabilities before considering the proposed implementation.
+Name the required changes, what can stay unchanged and who handles failure and recovery.
+Treat missing baseline evidence as a limit on the comparison.
+
+### Behavior and compatibility
+
+Check feasibility, correctness, compatibility, permissions, dependencies and acceptance evidence for each outcome at this stage.
+Trace material risks through rollout, migration, failure, rollback and recovery.
+Test decisive assumptions by tracing the same concrete case through the requirement, plan, code, tests and observable effects in scope.
+
+For code, use the [business and system checks](references/code.md#business-and-system-behavior).
+In mixed reviews, could following the plan exactly still miss the goal?
+Name any missing guarantee in the plan alongside the code's behavior and side effects.
+
 For external effects, challenge a correct final state with [different histories](references/probes.md#system-behavior).
 Check competing dispatch, lost replies and the caller's ability to distinguish failure from progress.
-Trace each answer to the enforcing path. Report gaps if tests observe only the final state.
-If a requested alternative depends on failure, evaluate the original first. Keep the alternative and its evidence separate.
+Trace each answer to its enforcing path. Flag tests that see only the final state.
+If a requested alternative depends on failure, assess the original first and keep their evidence separate.
 
-## Look for excess
+### Structure and complexity
 
-After the defect checks, make a separate pass over everything the candidate adds.
-List each added type, field, state, check, switch, configuration entry and extension point. Group items that serve one purpose.
-Take each group, costliest first. Name the requirement that fails without it.
-Requirements come from the user's words, requirement documents and contracts in force. For this check, a plan is a proposal, even when approved.
-Report a mechanism as removable, reducible or mergeable when no requirement needs its full form. Include duplicates, unused flexibility, dead compatibility and repeated guards.
+For code, use the [implementation checks](references/code.md#implementation-and-structure).
+Include costs shifted to configuration, dependencies, deployment or other components.
+Account for every added mechanism, including repeated guards and unused flexibility. Group only items with the same purpose, evidence and conclusion.
+For each, [test necessity](references/probes.md#necessity-and-cost) against removal, reuse or a simpler substitute.
+The current implementation, its tests, plan approval and past findings alone establish no requirement.
 
-Before proposing a removal, try old data, mixed versions, stale caches, concurrency and failure recovery. Name what takes over each real risk.
-Leave the choice to the user and state the loss if any of these applies:
+Before recommending a change, identify what protects old data, mixed versions, stale caches, concurrency and recovery where relevant.
+Leave tradeoffs to the user when protection weakens, callers or data are unknown, or a requested mechanism would change.
 
-- A case becomes weaker.
-- The user asked for the mechanism.
-- Its callers or data cannot be checked.
+## Classify findings
+
+Classify each finding by consequence using the [shared severity definitions](references/formal.md#review).
+Ordinary reviews use only the severity list from that section.
+Keep the formal reviewer payload, coverage, gap scopes and verdict rules unchanged.
 
 ## Report ordinary findings
 
-For code reviewed alone, disclose that self-review cannot replace independent review, even without findings.
-
-Give a nonbinding technical assessment, the deciding risk and any gaps. State when evidence is insufficient.
+Keep the inputs unchanged. Preserve the requested scope on recheck.
 Reserve formal verdicts and clearance for the formal protocol. A recommendation grants no authority.
-Keep reviewed inputs unchanged. Preserve the requested scope on recheck.
-For code, delegate only for user or project requests for independent review, when permitted and available.
-Otherwise, check behavior and structure in separate passes.
-Order findings by consequence. Give each location, trigger, broken obligation, evidence and consequence.
-Distinguish confirmed defects from unresolved risks, missing evidence and optional improvements.
-List excess and readability improvements apart from defects, with location, verdict and reason. Neither blocks acceptance alone.
-Give every listed group a verdict. Name the groups to keep in one line.
-If you find none, identify the inspected scope and remaining limits.
+For code reviewed alone, disclose that self-review cannot replace independent review.
+
+Report in the user's language. Use this order unless the user specifies a format.
+
+1. **Assessment.** State the scope, deciding risk and evidence limits.
+2. **Defects and risks.** Label supported findings `blocker`, `should_fix` or `optional`, highest impact first.
+   Give the location, trigger, obligation, evidence and consequence. Say explicitly when no defect was confirmed.
+3. **Verification gaps and prerequisites.** Label missing evidence `verification_gap`. For each gap, name the missing check, which decision it blocks, or why it falls outside that decision.
+   Distinguish conditional risks from observed failures. Identify unexamined areas.
+4. **Minimum solution.** Show the smallest complete change from the original baseline.
+5. **Design necessity.** Even without defects, give each addition a location, evidence and one of these recommendations.
+   - **Keep** — which obligation breaks and why simpler alternatives fail.
+   - **Simplify** — how reuse or consolidation preserves that obligation.
+   - **Remove** — why no required behavior needs it and what covers the risks.
+   - **Needs confirmation** — what evidence would settle necessity.
+6. **Next actions.** Prioritize remedies and checks by consequence and dependency.
+
+Use descriptive recommendations without letter codes. They carry no severity or approval.
+In Chinese, use 阻断问题、应当修复、可选改进、验证缺口 for the four severities and 保留、简化、移除、待确认 for design choices.
+Group optional improvements by cause. A simplification alone does not block acceptance.
 For a requested [handoff file](references/handoff.md), use the project convention or `.scratch/YYYYMMDD-task-name/handoff.md`.

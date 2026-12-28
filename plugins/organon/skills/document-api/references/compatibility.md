@@ -21,8 +21,9 @@ Use published schemas, declarations, documented guarantees or other authoritativ
 One previously valid case that now fails proves a break even without a caller inventory.
 Report known consumer impact and inventory gaps separately.
 
-Compare accepted inputs, promised outputs and observable effects for each caller and server pairing possible during rollout or rollback.
-Include published signatures and generated clients where applicable. Lack of observed usage does not retire a guarantee.
+For each reachable rollout or rollback pairing, compare inputs, promised outputs and effects.
+Trace changed values through decoding and binding before relying on an adapter.
+Include published signatures and generated clients. Unused guarantees still apply.
 
 A successful write can silently drop a renamed field.
 Recommend a transition only when each reachable version accepts the request and preserves its meaning.

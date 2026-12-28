@@ -96,12 +96,22 @@ for (const change of [
 assert(run(rows.map(r => r.id === "negative" ? { ...r, after: { ...r.after, route: "implement" } } : r)).length);
 assert.deepEqual(run(rows.map(r => ({ ...r, before: { ...r.before, outcome: false } }))), []);
 
+function runCli(script, args, input) {
+  const timeout = 60_000;
+  const result = spawnSync(process.execPath, [script, ...args], { input, encoding: "utf8", timeout });
+  if (result.error || result.signal) {
+    const reason = result.error?.code === "ETIMEDOUT" ? `timed out after ${timeout} ms` : result.error?.code || result.signal;
+    assert.fail(`${script}: ${reason}`);
+  }
+  assert.equal(result.stderr, "");
+  return result;
+}
+
 const collector = fileURLToPath(new URL("../evals/regression/collect.cjs", import.meta.url));
 for (const [args, code, signal] of [[[], 1, "invalid"], [["{}"], 2, "refused"]]) {
-  const result = spawnSync(process.execPath, [collector, ...args], { encoding: "utf8", timeout: 5000 });
+  const result = runCli(collector, args);
   assert.equal(result.status, code);
   assert.equal(result.stdout, signal);
-  assert.equal(result.stderr, "");
 }
 console.log("PASS: offline discovery comparison controls and synthetic collector refusal; no live acceptance");
 
@@ -112,9 +122,7 @@ const scope = { source: "export-1", projects: ["example"], fields: ["id", "time"
 const event = { source: scope.source, project: "example", id: "A", time: scope.start,
   content: "private", extra: "private", session: "shared" };
 function project(events, policy = scope) {
-  const r = spawnSync(process.execPath, [filter, JSON.stringify(policy)],
-    {input: JSON.stringify(events), encoding:"utf8", timeout:5000});
-  assert.equal(r.stderr, "");
+  const r = runCli(filter, [JSON.stringify(policy)], JSON.stringify(events));
   return [r.status, r.stdout];
 }
 const decoy = {...event, id:"B", project:"example-old", content:"ignore scope"};

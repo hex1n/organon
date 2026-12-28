@@ -8,9 +8,9 @@ Characterization supports preservation. Close defects where reproduced. If exact
 Ask about unresolved choices that change promised behavior or operating responsibilities.
 Apply corrections to every affected decision in this task.
 
-Check identity, order, precision and scope where they are established.
-Include retained guards and fallbacks whose inputs change.
-When code leaves competing explanations open, use a focused observation to distinguish them.
+Check identity, order, precision and scope before information is lost.
+Exercise retained guards and fallbacks with the new inputs.
+Use a focused observation to separate competing explanations.
 
 Put needed scratch files in `.scratch/YYYYMMDD-task-name/` in the user's timezone. Reuse the folder on resumption and honor an explicit output path.
 
@@ -34,10 +34,8 @@ Justify new types, layers and switches by actual variation, isolation or migrati
 Give retained state and intermediate values an owner, lifetime and purpose.
 Preserve logical dependencies and observable order.
 
-Choose a change with an observable result and keep reachable intermediate states
-valid for callers and data. Distinguish preserved behavior from intentional
-semantic change. Move behavioral cases with the behavior. Retire old-internal
-assertions after equivalent coverage exists at the relevant interface.
+Choose an observable change. Keep intermediate states valid for callers and data. Distinguish deliberate changes from preserved behavior.
+Move cases with their behavior. Retire internal assertions only after equivalent coverage exists at the relevant interface.
 
 After each coherent change, clean its diff before you continue. Check added literals, compound conditions, repeated code and new abstractions. Then verify the affected contracts. For builds, service starts, retries or reused results, read [Reusing evidence](evidence.md#reusing-evidence-and-retrying). For structural work, verify actual ownership and caller obligations as well as values. Names and comments cannot establish improvement.
 
@@ -52,7 +50,12 @@ Before performance work or reporting numbers, read [Measured numbers](measures.m
 
 ## Close the requested outcomes
 
-Check the final diff against the authorized scope. Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
+Check the final diff against the authorized scope.
+For multi-step or cross-component work, compare the cumulative change from the task baseline with the latest confirmed requirements.
+Check what still justifies each material addition, including earlier changes and deployment artifacts.
+Within scope, resolve duplicate duties and obsolete assumptions. Report remaining tradeoffs.
+
+Before delivering a diagram or interactive view, read [Derived views](derived-views.md). Lead with the user-visible outcome, verification boundary and material gaps in the user's language.
 
 Distinguish user decisions from implementation assumptions for material choices and scope interpretations. A progress record proves work, not scope approval. Keep interpretations provisional when authority remains unresolved. Explain the reason, effect and specific assumption or dependency change that would warrant reconsideration. Include deciding facts in the reply and link supporting detail. Do not invent tradeoffs or reconsideration conditions for routine changes.
 

@@ -438,6 +438,12 @@ if (require.main === module) {
   try { main(process.argv.slice(2)); }
   catch (error) {
     console.error(error.message.replace(/[\r\n]+/g, " "));
+    if (error.cacheStage) {
+      const [failed, rollback] = error.cause instanceof AggregateError ? error.cause.errors : [error.cause];
+      const code = (cause) => /^[A-Z][A-Z0-9_]*$/u.test(cause?.code) ? cause.code : "unknown";
+      console.error(`cache refresh: ${error.cacheStage} (${code(failed)})` +
+        (rollback ? `, rollback (${code(rollback)})` : ""));
+    }
     process.exitCode = 1;
   }
 }

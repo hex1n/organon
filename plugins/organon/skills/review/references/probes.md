@@ -1,7 +1,6 @@
 # Review Probes
 
-Read the sections relevant to the operation or change. These questions support both perspectives in [code checks](code.md).
-Use answers to establish consequences or explicit unknowns. They do not set a finding quota or mandatory checklist.
+Use relevant probes to establish consequences or identify unknowns. No finding quota applies.
 
 ## System behavior
 
@@ -68,9 +67,6 @@ mutually inconsistent states. Compare enforcing the invariant at its owner with
 reshaping the representation. Validate a claimed upstream guarantee on every
 supported writer or entry the consumer accepts.
 
-**Abstraction and cost:** identify the variation, lifetime or obligation each layer, cache and extension point serves.
-Check resolved dependencies and effective configuration when they determine behavior.
-
 **Test oracles:** for each affected obligation, find a test that fails on violation.
 If no repeatable check protects it, report a coverage gap proportional to the failure cost.
 Derive expected values from business rules or supported data. Trace assertions into the production branch.
@@ -83,8 +79,18 @@ Limit test claims to behavior exercised.
 If a fake omits necessary boundary semantics, obtain other applicable evidence or leave the claim unverified.
 Fakes must reject unprepared reads. A prepared absence or empty result is distinct from an unexpected read.
 If provenance rules permit constructed cases, state their derivation and limits.
-For disputed necessity, use [an isolated comparison](code.md#resolve-decisive-questions).
 
 **Comments and contracts:** compare names, documented claims and preserved
 comments with current signatures, behavior and remaining work. A stated precondition
 needs an actual enforcing owner when correctness depends on it.
+
+## Necessity and cost
+
+What variation, lifetime or duty justifies each layer, cache or extension point?
+Check decisive configuration and resolved dependencies.
+
+Which outcome is forbidden, for whom and when?
+Failure on removal shows a dependency in this design.
+Try a simpler substitute or existing owner under the same constraints, including recovery.
+Cite the mandate or constraint that rules out alternatives. Otherwise explain the mechanism as a choice and state its tradeoff.
+For disputed code, use [an isolated comparison](code.md#resolve-decisive-questions).

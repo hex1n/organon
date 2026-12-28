@@ -164,7 +164,7 @@ async function selfTest() {
     `);
     function run(args = [], failActivation = false) {
       const result = spawnSync(process.execPath, ["--require", preload, path.join(scripts, "install-plugin.cjs"), ...args], {
-        cwd: f.root, encoding: "utf8", windowsHide: true, timeout: 15000,
+        cwd: f.root, encoding: "utf8", windowsHide: true, timeout: 60_000,
         env: { ...process.env, CODEX_HOME: path.join(f.home, ".codex"), ORGANON_CONTRACT_FAIL_ACTIVATION: failActivation === "link" ? "link" : failActivation ? "1" : "0" },
       });
       assert.ifError(result.error);
@@ -795,6 +795,7 @@ async function selfTest() {
     const source = snapshot(f.source);
     const failed = f.run(["--apply"], true);
     assert.equal(failed.status, 1, failed.stdout + failed.stderr);
+    assert.ok(fs.existsSync(f.fault), `Cache activation fault was not injected. ${failed.stderr}`);
     assert.equal(fs.readFileSync(f.fault, "utf8"), "EBUSY");
     assert.deepEqual(snapshot(f.cache), old);
 

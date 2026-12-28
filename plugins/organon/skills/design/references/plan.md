@@ -15,18 +15,16 @@ State the plan's scope and evidence:
 Name the cheapest check that could reverse the choice or reshape the mechanism.
 Prototype only if cheaper checks cannot disprove it. State the reversal condition first.
 
-Hand off the decisive scenario, observed result, decision and receipt.
-Separate confirmed choices and user corrections from open choices.
-For each material obligation, identify its condition, source revision, owner, required effects and forbidden effects.
-Distinguish approved requirements from current behavior. Flag conflicts and gaps that could change the plan.
+For each obligation, preserve the source revision, conditions, owner, required effects and forbidden effects.
+Separate confirmed choices from suggestions and current practice. Resolve conflicts against the latest applicable decision.
+Pass on the decisive case, observed result and receipt.
 
 Map each obligation to a check that distinguishes a plausible error from valid alternatives.
 Check required relationships and retained rules together. Ignore incidental names and syntax.
 Name gaps, dependencies, transition order and recovery steps.
 
-Identify which local checks, integration or rollout steps each missing prerequisite blocks. Continue independent work.
-
-Separate optional work and open decisions from the plan for settled changes.
+At the first dependent step, explain which missing prerequisite blocks it or changes the approach. Continue independent work.
+Keep optional work and open decisions separate.
 
 Before recommending rollback, check data integrity, version compatibility and recovery of writes since cutover.
 An old copy cannot establish recovery of later writes. Identify missing recovery evidence.
