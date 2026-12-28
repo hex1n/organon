@@ -12,6 +12,11 @@ For work received from another context, verify the [handoff](references/handoff.
 Identify the artifact, revision, protocol, permitted edits and follow-up actions.
 Clarify ambiguity affecting authority, protocol or outcome.
 Derive obligations from the request and governing sources independently of the candidate and tests.
+
+Carry forward the latest confirmed decisions within their scope and conditions. Cite the source of consequential choices.
+Distinguish baseline behavior, authorized changes, unintended changes and unresolved intent.
+Reopen a settled choice only on request or when a changed requirement, invalid premise or new evidence affects the outcome.
+Name the trigger and consequence. Always report material conflicts with binding obligations.
 Check handoffs and checklists for omissions against that revision.
 For architecture, state the read-only scope and test the design against its obligations.
 
@@ -65,10 +70,16 @@ For code, use the [implementation checks](references/code.md#implementation-and-
 Include costs shifted to configuration, dependencies, deployment or other components.
 Account for every added mechanism, including repeated guards and unused flexibility. Group only items with the same purpose, evidence and conclusion.
 For each, [test necessity](references/probes.md#necessity-and-cost) against removal, reuse or a simpler substitute.
-The current implementation, its tests, plan approval and past findings alone establish no requirement.
+Implementation, tests, plan approval and prior recommendations alone establish no requirement.
 
 Before recommending a change, identify what protects old data, mixed versions, stale caches, concurrency and recovery where relevant.
 Leave tradeoffs to the user when protection weakens, callers or data are unknown, or a requested mechanism would change.
+
+## Weigh remedies
+
+For each proposed change, compare the smallest sufficient remedy with leaving the system as it stands.
+State the concrete benefit and decisive costs, including verification, rollout, maintenance or regression risk where relevant.
+Use qualitative judgments when measurements are missing. Cost can change the remedy or timing, never severity.
 
 ## Classify findings
 
@@ -95,9 +106,12 @@ Report in the user's language. Use this order unless the user specifies a format
    - **Simplify** — how reuse or consolidation preserves that obligation.
    - **Remove** — why no required behavior needs it and what covers the risks.
    - **Needs confirmation** — what evidence would settle necessity.
-6. **Next actions.** Prioritize remedies and checks by consequence and dependency.
+6. **Next actions.** Separate required fixes from worthwhile improvements. Explain what to do now, defer until a specific trigger, or skip.
+   State whether more code changes are warranted separately from release readiness.
 
 Use descriptive recommendations without letter codes. They carry no severity or approval.
 In Chinese, use 阻断问题、应当修复、可选改进、验证缺口 for the four severities and 保留、简化、移除、待确认 for design choices.
-Group optional improvements by cause. A simplification alone does not block acceptance.
+Group optional improvements by cause. They alone do not block acceptance.
+End ordinary review after covering the scope and resolving or naming material uncertainties.
+If no further change is justified, say so and stop. Keep open risks visible without recycling settled suggestions.
 For a requested [handoff file](references/handoff.md), use the project convention or `.scratch/YYYYMMDD-task-name/handoff.md`.

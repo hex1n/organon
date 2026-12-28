@@ -32,8 +32,8 @@ For a missing candidate, request the artifact. Do not invent receipts or costs.
 Assess the candidate against the requested outcome and constraints.
 For code, also apply the [code checks](code.md). Keep the formal output and independence requirements.
 Preserve user decisions, including a decision to defer implementation.
-Assess costs or benefits only on request or if the design depends on them.
-A technical review requires no investment decision.
+Apply [engineering tradeoffs](../SKILL.md#weigh-remedies) to proposed remedies without changing severity, closure or the verdict.
+Assess business investment only on request or when the design depends on it.
 
 If the user asks whether work can start, distinguish technical readiness from authorization for this revision and scope.
 Report missing approval separately. Neither a plan nor technical GO grants permission to act.

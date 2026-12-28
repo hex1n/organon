@@ -19,7 +19,7 @@ For formal reviews, each perspective is a starting point. Each required reviewer
 Do not close unresolved challenges.
 
 For ordinary reviews, dispatch three fresh read-only subagents on the current model in parallel.
-Fix the goal, scope, constraints and revision first. Exclude builder reasoning, proposed findings and peer reports.
+Share the goal, scope, revision and applicable decisions with their sources. Exclude prior recommendations, builder reasoning and peer reports.
 Assigned reviewers return evidence and gaps directly without delegating.
 
 - **Minimum solution** gets the original baseline and governing sources only. Withhold the candidate and its tests.
@@ -110,8 +110,9 @@ If sensitivity is unclear, try a plausible defect and limit conclusions to the a
 
 In ordinary reviews, the lead owns cross-checking after all three assessments.
 Map each obligation in the minimum to the actual paths and evidence. Flag omissions.
+
 Then trace every addition back to an obligation. Test the proposed alternatives against the same constraints and recovery cases.
-Resolve disagreements against primary sources. The lead assigns severity and design recommendations in the combined report.
+Resolve disagreements against primary sources. The lead weighs remedies and assigns severity and design recommendations.
 
 Challenge agreement and favorable judgments too.
 Test business authority, reachability, invariant ownership and structural cost against the strongest supported alternative explanation.
@@ -140,6 +141,8 @@ Cover business intent, system behavior and implementation quality, including str
 Separate policy decisions from defects. Give the next check for open risks. Use the user's language and requested format.
 Repairs require separate authorization.
 
-On re-review, answer each prior concern against current code. Check the effects of repairs.
-Close a concern only with evidence that its mechanism is gone or its premise was false.
-Deferral, deletion or a repair claim alone cannot establish resolution.
+On re-review, the lead matches earlier concerns by cause and affected behavior. Check repairs and their side effects.
+Distinguish new, still open, deferred, accepted and resolved concerns. Summarize unchanged decisions once.
+
+Close only with evidence that the failure is gone or its premise was false. Deferral, deletion or risk acceptance alone cannot establish a fix.
+Recommend another pass only when a named change or check could alter the assessment. Preserve formal recheck requirements.
