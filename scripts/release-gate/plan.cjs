@@ -2,55 +2,13 @@
 
 // Only immutable Git objects supply release scope. Audit the export separately.
 const assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
-const { createHash } = require("node:crypto");
+const { identities } = require("./git.cjs");
 const { resolve } = require("node:path");
 const { profile } = require("../baselines.cjs");
 const { changes, plan, sha } = require("./scope.cjs");
 const { business, carry, signals } = require("./obligations.json");
 const { hosts } = require("../../evals/regression/check.cjs");
 const discovery = require("../../evals/discovery/cases.json");
-
-function identities(head, cwd) {
-  const git = (args, input) => execFileSync("git", ["--no-replace-objects", ...args], {
-    cwd, input, maxBuffer:64<<20, env:{
-      ...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith("GIT_"))),
-      GIT_NO_LAZY_FETCH:"1"
-    }
-  });
-  const entries = git(["ls-tree","-rz",head]).toString().split("\0").filter(Boolean).map(row=>{
-    const [,mode,oid,path] = /^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/u.exec(row);
-    assert(!path.includes("\uFFFD"));
-    return {mode,oid,path};
-  }).sort((a,b)=>Buffer.compare(Buffer.from(a.path),Buffer.from(b.path)));
-  const bytes = git(["cat-file","--batch"], entries.map(x=>x.oid+"\n").join(""));
-  const all = createHash("sha256"), rules = createHash("sha256"), plugin = new Map();
-  let offset = 0;
-  for (const {oid,path} of entries) {
-    const end = bytes.indexOf(10,offset);
-    const [actual,kind,len] = bytes.toString("ascii",offset,end).split(" ");
-    assert(actual===oid && kind==="blob");
-    const data = bytes.subarray(end+1,end+1+Number(len));
-    offset = end+Number(len)+2;
-    assert(bytes[offset-1]===10 && data.length===Number(len));
-    for (const part of [Buffer.from(path),data]) {
-      const size = Buffer.alloc(8);
-      size.writeBigUInt64BE(BigInt(part.length));
-      all.update(size).update(part);
-      if (/^(evals\/|scripts\/|architecture\/|tools\/session-filter\/|AGENTS\.md$|MAINTENANCE\.md$)/.test(path))
-        rules.update(size).update(part);
-    }
-    if (path.startsWith("plugins/organon/")) {
-      const name = path.slice("plugins/organon/".length);
-      plugin.set(name,sha(data));
-      for (let i=name.indexOf("/");i>=0;i=name.indexOf("/",i+1)) plugin.set(name.slice(0,i),null);
-    }
-  }
-  assert(offset===bytes.length && plugin.size>0);
-  return {candidate:all.digest("hex"), validation:rules.digest("hex"),
-    product:sha(JSON.stringify([...plugin.keys()].sort().map(k=>[k,plugin.get(k)]))),
-    manifest:sha(JSON.stringify(entries))};
-}
 
 // Each group below is one original task/implementation, not one round.
 const history = {
@@ -166,7 +124,7 @@ function minimum(scope) {
 // Rescoring an older commit must not identify today's checker as that old tree.
 function executor() {
   const fs = require("node:fs");
-  const files = ["gate.cjs","plan.cjs","scope.cjs","catalog.json","obligations.json",
+  const files = ["gate.cjs","plan.cjs","scope.cjs","git.cjs","catalog.json","obligations.json",
     "../baselines.cjs","../../evals/regression/check.cjs","../../evals/discovery/cases.json"];
   return sha(JSON.stringify([process.version,files.map(file=>{
     const path = resolve(__dirname,file);

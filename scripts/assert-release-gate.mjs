@@ -206,4 +206,4 @@ const rejection={revision_hash:ids.candidate,review_kind:"complete",verdict:"NO-
 const ledger={current_revision:ids.candidate,round_reports:[rejection,{...rejection,review_kind:"rebuttal-check",verdict:"GO"}]};
 assert.equal(gate.replayArchive(ledger,ids.candidate).state,"NO_GO");
 assert.equal(gate.replayArchive({...ids,observations:groups},ids.candidate,"formal").state,"SUSPENDED");
-console.log("PASS: release preflight, 75 carried checks, 25 historical projections (synthetic, not release evidence)");
+console.log("PASS: archived v2 controls, 75 carried checks and 25 historical projections (synthetic only)");

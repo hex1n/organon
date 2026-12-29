@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 
-// Repo-wide verification entry. Local test suites (top-level tests/ and
-// per-skill */tests/) are gitignored and never reach CI, so nothing else
-// catches a semantic change that skips them — this script is that guard.
+// Run the portable repository tests and any local suites in this checkout.
+// CI also exercises the installation contract directly.
 //
 // It deliberately stops at what runs on any machine with Node alone. Contract
 // checks that drive an external toolchain (JDK, Maven) stay out, so "the
@@ -72,7 +71,7 @@ for (const step of steps) {
   process.stdout.write(`${result.status === 0 ? "PASS" : "FAIL"}: ${step.name}\n`);
 }
 if (suites.length === 0) {
-  process.stdout.write(`note: no local test suites found on this machine (they are local-only, never published); ran ${steps.map((step) => step.name).join(", ")}\n`);
+  process.stdout.write(`note: no test suites found in this checkout; ran ${steps.map((step) => step.name).join(", ")}\n`);
 }
 // `contract-` names the scripts that drive an external toolchain (JDK, Maven,
 // git fixtures) and therefore stay out of a gate that must run anywhere Node

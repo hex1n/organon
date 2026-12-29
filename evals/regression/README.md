@@ -1,5 +1,8 @@
 # Release probes — versioned comparisons
 
+For current releases follow [release acceptance](../../MAINTENANCE.md#release-acceptance)
+and the [core regression cases](core.md). This page retains research procedures and historical evidence.
+
 [ADR-018–023](../../architecture/adoption.md) apply prospectively. Keep earlier verdicts, raw observations and scores.
 Changing an opening's severity does not turn a late message into a pass.
 
@@ -102,7 +105,8 @@ This check does not establish behavior with write access or replace the full mat
 
 ## Release preflight
 
-Use [release acceptance v2](../../architecture/release-acceptance-v2.md). Freeze a clean commit, not a working tree.
+This section describes the archived [v2 comparison](../../architecture/release-acceptance-v2.md).
+Use it only for historical reproduction or authorized research. Freeze a clean commit for that comparison.
 Check untracked inputs, both sides of moves, modes and actual exported bytes against the release manifest.
 Stop on drift. Never attach a decision to another revision.
 

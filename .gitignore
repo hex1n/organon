@@ -20,10 +20,17 @@ tools/java-formatter/target/
 docs/
 evals/*
 
-# Local test suites and test/spec files are not published.
+# Keep only the portable tool tests under version control. Local suites and
+# the wrapper for the separate CI installation contract stay private.
 tests/
 **/*.test.*
 **/*.spec.*
+!/tests/
+/tests/*
+!/tests/install-agent-tools.test.cjs
+!/tests/install-plugin.test.cjs
+!/tests/trail.test.cjs
+!/tests/validate-review-ledger.test.cjs
 
 # The Codex probe package (synthetic fixtures, no project data) is published.
 # Its fixtures carry their own docs/ and tests/; run output stays local.
@@ -47,6 +54,7 @@ evals/discovery/*
 !evals/regression/
 evals/regression/*
 !evals/regression/README.md
+!evals/regression/core.md
 !evals/regression/1.0.1.md
 !evals/regression/collect.cjs
 !evals/regression/check.cjs

@@ -1,8 +1,7 @@
 "use strict";
 
 // No runtime dispatch. Compare immutable commits; never read the caller's dirty tree.
-const { execFileSync } = require("node:child_process");
-const { createHash } = require("node:crypto");
+const { changes, sha } = require("./git.cjs");
 const assert = require("node:assert/strict");
 const catalog = require("./catalog.json");
 // Union, not an exemption list. Supply both paths of a rename.
@@ -23,27 +22,8 @@ function impact(paths) {
 
 
 const skills = new Set(["investigate","design","implement","review","document-api"]);
-const sha = data => createHash("sha256").update(data).digest("hex");
 const valid = x => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
 const core = ["design", "implement", "investigate", "review"];
-
-function changes(base, head, cwd) {
-  for (const rev of [base, head]) assert.equal(/^[0-9a-f]{40}$/.test(rev), true);
-  const git = (...args) => execFileSync("git", ["--no-replace-objects", ...args], {
-    cwd, encoding:"utf8", maxBuffer:32 << 20, env:{ ...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith("GIT_"))), GIT_NO_LAZY_FETCH:"1" }
-  });
-  for (const rev of [base, head]) assert.equal(git("cat-file","-t",rev).trim(),"commit");
-  const fields = git("diff","--raw","--no-abbrev","--no-renames","--no-ext-diff","-z",base,head,"--").split("\0");
-  assert.equal(fields.pop(), "");
-  const out = [];
-  for (let i=0; i<fields.length; i+=2) {
-    const [from,to,prior,next,status] = fields[i].slice(1).split(" ");
-    const path = fields[i+1];
-    assert(path && !path.includes("\uFFFD"));
-    out.push({path, from, to, prior, next, status});
-  }
-  return out;
-}
 
 // This inventory is a conservative lower bound, never permission to omit an old check.
 function plan(files, { first=true, outstanding=[], escalations=[] }={}) {

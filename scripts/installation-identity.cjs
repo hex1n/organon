@@ -29,7 +29,7 @@ function identify(root) {
   try {
     if (!root || !path.isAbsolute(root) || !fs.existsSync(path.join(root, ".git"))) return info;
     const git = (...args) => execFileSync("git", ["--no-replace-objects", "-C", root, ...args], {
-      encoding: "utf8", stdio: ["ignore","pipe","ignore"], timeout: 5000,
+      encoding: "utf8", stdio: ["ignore","pipe","ignore"], timeout: 60_000,
       env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_"))), GIT_NO_LAZY_FETCH: "1" }
     });
     if (!samePath(git("rev-parse","--show-toplevel").trim(), root)) return info;
@@ -52,8 +52,10 @@ function identify(root) {
         (release && (release[0] !== "v" + a.version || release[1].plugin !== info.plugin)))
       return { ...info, status: "DRIFT", reason: "source differs from revision or manifests" };
     return { ...info, status: release ? "RELEASE" : "DEVELOPMENT" };
-  } catch {
-    return { ...info, reason: "cannot verify Git source or plugin inventory" };
+  } catch (error) {
+    const reason = error.code === "ETIMEDOUT" ? "Git identity check timed out after 60 s"
+      : "cannot verify Git source or plugin inventory";
+    return { ...info, reason };
   }
 }
 

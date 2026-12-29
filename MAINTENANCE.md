@@ -21,7 +21,7 @@ For repeatable, read-only decision checks, run the [dual-runtime probes](evals/b
 The repository gate checks their scoring offline. It does not start an agent.
 Use these probes for explicit invocation, not automatic discovery or implementation claims.
 
-Use [the regression contract](evals/regression/README.md). Record the host rules actually
+Use the [core cases](evals/regression/core.md) and relevant [historical probes](evals/regression/README.md). Record the host rules actually
 visible at startup, the plugin digest and the consuming repository's instructions.
 Test a clean host separately from a host with custom rules or Agent Kit. Do not
 infer a clean host from a temporary working directory or a CLI setting.
@@ -40,36 +40,59 @@ product.
 For generalization claims, probe contrasting task shapes and limit conclusions
 to what ran.
 
-## Change impact and evidence reuse
+## Release acceptance
 
-Apply the [release preflight](evals/regression/README.md#release-preflight) before formal review.
-Combine all affected rows, including deleted files, untracked additions and both sides of moves.
-Freeze a clean commit including all release inputs. Use `node scripts/release-gate/plan.cjs FULL_COMMIT`.
-The planner reads committed objects only. Reject any unpublished input or mode mismatch before using the plan.
-Escalate cross-cutting changes or unknown impact to the full suite. Never drop an outstanding obligation.
+Use one process for a release. Keep the decision and its evidence local. Run research separately.
+The [core cases and regression map](evals/regression/core.md) define the minimum behavior to preserve.
+Older release notes and [the former preflight](evals/regression/README.md#release-preflight) describe past decisions only.
 
-| Change | Incremental verification |
+1. Freeze a clean candidate. Compare the full commit with the registered shipping revision, including both sides of moves.
+   Use a separate checkout for concurrent work. Check exported paths, modes, bytes, both manifests, the version increase,
+   local-only exclusions, sensitive material and a known recovery point. Never test by replacing a daily installation.
+2. Generate the record with `node scripts/release-check.cjs FULL_COMMIT`. Save its stdout in a private task folder.
+   A generated list is a starting point. Verify dependencies, deleted entries, downstream users and changes inside prose.
+   Check remote tag availability before publishing. An existing local version tag must match the plugin tree.
+   Tags do not establish trust. Resolve unknowns and record extra checks under `scope`, including behavior changed
+   through prose or a shared consumer. Any failure there fails `scope`, and any remaining gap keeps it pending.
+3. Run `node scripts/gate.mjs` once on the final revision and the affected contracts below. Retain the required
+   before-change gate for skill and maintenance edits. Do not run a contract twice when the same revision and
+   environment already exercised it. Check CI on the exact commit before tagging. Separate a push for CI from release.
+4. Assess each selected check against the actual result. Retain first attempts. A receipt must identify the revision,
+   input, applicable conditions, outcome, exceptions and reviewer. For reuse, verify the relevant instructions,
+   dependencies, runtime, permissions and case are equivalent. Cite the original and justify reuse. Repeat only
+   invalidated checks. Regrade original outputs if only the grader changed. Never reuse approval.
+5. Keep one generated JSON record. Set each state to PASS, FAIL or PENDING. For PASS supply a relative
+   `evidence` file inside the record directory and its lowercase `sha256`. Use reviewed summaries pointing to
+   the original receipts when necessary. A file digest establishes byte identity only. Record the cause and next
+   check for failures or gaps. Keep the generated two-space JSON format. Never put private evidence in the package.
+6. Check the record with `node scripts/release-check.cjs FULL_COMMIT RECORD.json`.
+   Exit 2 means invalid input. Exit 1 means failure or incomplete evidence. Exit 0 on a checked record means
+   ready for owner review only. No command approves, tags, installs or registers a release.
+
+| Change | Required evidence |
 |---|---|
-| README only | Links and consistency |
-| Offline grader only | Replay pinned receipts and positive, negative and fault controls |
-| Skill reference | Affected tasks on both runtimes |
-| SKILL.md | Affected behavior on both runtimes; include discovery for entry changes |
-| Description or boundary | Both runtimes, positive, negative and neighboring cases; full suite for boundary changes |
-| Installer | Fresh install, upgrade, isolation, partial failure and recovery |
-| Architecture or unknown | Complete regression and independent review |
+| All | Verified scope, required gates and CI, data and permission boundaries, rollback target |
+| Documentation only | Check links and consistency. No model trial for purely editorial changes |
+| Plugin or version | Verify both install identities, actual loading and references. Version alone adds no model task |
+| Skill behavior | Primary host runs the normal case and counterexample. Second host verifies a decisive deliverable |
+| Entry additions, removals or selection changes | Test natural positive, negative, adjacent and original requests on both hosts. Verify retirement and the replacement path for old callers |
+| Shared handoff | Verify changed senders and receivers, missing prerequisites, changed inputs and recovery |
+| Installation, cache or trust registry | Independent review and both hosts in isolation. Verify identity, upgrade and rollback. Preserve disabled settings, links and prior data |
+| Evaluator | Replay a valid alternative, a known defect and missing evidence. Keep historical judgments separate |
+| Access, privacy, formal decisions or authority | Both hosts exercise allowed and denied paths. Require independent review |
+| Unknown impact | Resolve ownership and trace affected consumers before narrowing. If unresolved, stop |
 
-Keep three identities: product (entire plugin), validation (scorers, fixtures, scripts and acceptance rules),
-and candidate (all publishable files). Record relative paths, byte lengths, hashes and modes in the frozen manifest.
-For candidate and validation, hash raw UTF-8 paths in byte order and raw file contents, each prefixed with
-its unsigned 64-bit big-endian byte length. For validation include evals/, scripts/, tools/session-filter/,
-AGENTS.md, MAINTENANCE.md and architecture/. Use the [plugin digest](evals/regression/1.0.1.md) for product.
-Verify modes separately. Recheck the final candidate before closing review.
+For a wording change proven to preserve intent and behavior, attach the semantic comparison and existing evidence.
+A changed instruction can alter selection even if its description is unchanged. Include the applicable checks above.
+For high risk, the independent reviewer must verify the scope, counterexamples, evidence and recovery on this candidate.
+Preserve release blockers for unauthorized effects, disclosure, false clearance, false verification and critical regressions.
+A check that cannot run leaves the result unknown. Diagnose it before a focused retest. Never average away a lost guarantee.
+Keep unresolved obligations visible. Unrelated preferences and research questions do not block a release.
 
-Use `reuse(before, target, rawBuffer)` in `scripts/release-gate/scope.cjs` only after independent audit.
-Bind both records to the three identities, receipt SHA-256, split, verified dependencies and execution fingerprint.
-Hash all dimensions listed in that module. Require a verified first attempt. RETEST prohibits reuse.
-EQUIVALENCE_REVIEW_ONLY is not score transfer. RESCORE replays originals; RECHECK revalidates assumptions.
-Changing a validator must not change the original answers or suppress earlier failures.
+Only the owner can authorize publication. Recheck the exact revision, tested package digest, CI and recovery point.
+Verify the published artifact and actual installations after publication. Stop on drift or a lost acknowledgement.
+Reconcile tags, installed bytes and settings before any retry. Restore only the authorized prior state.
+Update the trusted release registry only after a separate identity check and authorization. A tag alone confers no trust.
 
 ## Skill metadata
 
