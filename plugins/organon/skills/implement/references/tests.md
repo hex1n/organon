@@ -23,8 +23,11 @@ For a disputed requirement, check the rule, its exceptions and relevant decision
 Match the operation, version, units and event to the requirement. A related operation gives a hypothesis, not authority.
 Separate what the contract requires from what the code does.
 
-For each disputed result, work backwards from the assertion. Calculate both predictions independently of the code under test.
-If they agree, change the input until the observed values differ. Put that case in the test.
+If a result is disputed or depends on the data source or calculation order, start from the consumer's assertion.
+Derive the expected result from the rule. Predict the alternative for the same reachable input independently of the implementation.
+
+If both agree, find a case that distinguishes them at the precision the consumer observes.
+Test that case. If you cannot find one, justify equivalence or state what remains unverified.
 Keep the distinguishing cases within the requested limits by grouping related inputs.
 
 - For an initial state, distinguish a calculation default from the value stored for the next operation.

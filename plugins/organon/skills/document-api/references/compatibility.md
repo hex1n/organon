@@ -18,7 +18,9 @@ Use a short summary or comparison table as appropriate.
 
 Assess each changed or deleted interface against the supported old contract.
 Use published schemas, declarations, documented guarantees or other authoritative evidence.
-One previously valid case that now fails proves a break even without a caller inventory.
+One newly rejected input that the old contract permits proves a break even without a caller inventory.
+If only the old implementation shows acceptance, describe the observed change and the required caller action.
+Use `not-assessed` for that change until evidence establishes the old obligation.
 Report known consumer impact and inventory gaps separately.
 
 For each reachable rollout or rollback pairing, compare inputs, promised outputs and effects.

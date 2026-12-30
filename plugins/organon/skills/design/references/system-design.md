@@ -31,6 +31,12 @@ For separate owners, specify the intermediate state that each consumer can obser
 Identify who resolves a conflict and which evidence decides it.
 A business boundary need not become a separate service.
 
+When operations share a limit, choose two requests that fit separately but exceed it together.
+Trace both through different entry points from the same initial state.
+Check whether both can pass before either commits.
+Show where the system enforces the limit, when acceptance becomes binding and what each caller observes.
+If acceptance is provisional, identify the later decision and its possible outcomes.
+
 ## Data and interfaces
 
 Distinguish the business operation from a delivery attempt.

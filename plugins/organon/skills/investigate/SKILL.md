@@ -32,6 +32,14 @@ Before treating silence as absence, verify the event would have been recorded an
 
 Trace shared results back to inputs, writers and alternative paths.
 Separate declared behavior, observed use and actual consumer outcomes. Could another path produce the same signal?
+
+When an anomaly involves mutable business state, trace how the system establishes, updates and recalculates each decisive fact.
+Distinguish authoritative decisions from derived results. Account for legitimate differences in meaning, scope and time.
+
+If other entry points can determine the same business outcome, check whether a local fix could leave conflicting results.
+Test a concrete, reachable counterexample under the same business conditions.
+Follow only paths that could change the current explanation, impact assessment or choice of fix.
+
 Revise dependent conclusions when a premise fails. If causes remain indistinguishable, name the missing observation.
 When stalled, change methods or narrow the claim. Stop when the evidence supports the decision and accounts for material counterexamples.
 
