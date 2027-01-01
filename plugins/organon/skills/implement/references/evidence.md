@@ -14,6 +14,14 @@ Follow governing delegation and model
 authorization. Use the named reviewer's protocol. Give permitted independent reviewers the request, observed changes, relevant sources and checks.
 Exclude the author and the proposed findings. Require fresh examination of the resulting version.
 
+Default to reading the change. Run only probes that settle a specific doubt.
+Unless the user or project sets another limit, allow one full review and one recheck of the repairs and the paths they affect.
+
+A finding blocks acceptance only if it breaks an agreed outcome or preserved obligation under conditions the work will meet.
+Repair blocking findings in one batch. Report the rest without repairing them.
+If the recheck still blocks, stop and ask the user before another round.
+Once nothing blocks, deliver and name each change made after the last review.
+
 If independence is required but unavailable, keep acceptance open.
 A formal gate also requires its own protocol.
 

@@ -64,7 +64,7 @@ High risk includes hard-to-reverse effects or potential material harm.
 For lower-risk work, require each check only when the project or task calls for it.
 
 - [Inject a relevant failure](references/faults.md) and observe the result at the affected boundary.
-- Obtain [independent verification](references/evidence.md#independent-review) of the final material revision.
+- Obtain [independent verification](references/evidence.md#independent-review) within its round limit.
 
 Self-review cannot replace independent verification.
 Report results, evidence and gaps. Separate startup from requests, real dependencies from simulations and earlier builds from the final revision. Quantify only documented coverage.

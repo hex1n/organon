@@ -50,7 +50,7 @@ the implementation with a state-machine framework.
 
 For exploratory questions with external sources, choose perspectives with methods, incentives or evidence that could expose omissions or disagreement. Use [method selection](#method-selection) to turn each perspective into a concrete investigation. Skip this scan when available evidence settles the question.
 
-Consider [parallel research](#parallel-research) when independent readings could resolve a material dispute.
+When a material dispute emerges, [reassess the split](../SKILL.md#split-the-investigation) across competing explanations.
 
 Verify competing claims against primary evidence. Check the strongest credible opposition before reporting agreement.
 If the initial scan missed a credible opposing view, repeat the scan with that perspective.
@@ -59,16 +59,29 @@ Report agreement only within the checked scope.
 
 ## Parallel Research
 
-For deep questions involving external sources, consider parallel reading when independent work saves time.
-Exclude sensitive inputs. Delegate only when permitted and the benefit justifies coordination.
-Use a different model or external service only on explicit user request.
+Use the [same scheduling rule](../SKILL.md#split-the-investigation) for local, external and mixed work.
+Match roles and team size to the independent questions and available capacity.
+Reuse overlapping searches. Keep assignments distinct by stating what each investigator must verify and what evidence could overturn it.
 
-Limit the assignment to the question, permitted sources and supporting evidence.
-Request primary sources, contradictions and gaps. Exclude edits and final recommendations.
+- **External research.** Split by claim, evidence source or competing explanation. If reports share a study, check which conclusions rely on its sample and what independent evidence remains.
+- **Change impact.** Give the reverse investigator the resource identifiers and scope, including later discoveries.
+  Request a compact [access inventory](../SKILL.md#check-change-impact) with references and unresolved paths. Derive it independently of the known callers.
+  Return it to the lead for comparison before synthesis.
+- **Mixed research.** Check external claims and local behavior independently, then verify [local applicability](#choosing-sources).
+
+Give each investigator the goal, a bounded question, permitted sources, relevant dates or versions, user limits and completion criteria.
+Exclude sensitive inputs. Use a different model or external service only on explicit user request.
+Only the lead assigns follow-up work and makes requested recommendations.
+
+Return findings, conditions, exceptions and contradictions with precise sources.
+Flag untraced dependencies separately as soon as they matter. Give the identifier or citation, where it surfaced, the possible consequence and the missing check.
 Return findings in the conversation unless the [save rules](investigation.md#5-save) allow a supporting artifact.
 
-The main agent verifies material claims against primary sources and checks [local applicability](#choosing-sources).
-Disclose unresolved conflicts and any missing evidence that limits the answer.
+The lead verifies material claims against original evidence. Distinguish independent observations from repeated citations or reanalysis of the same data.
+Compare definitions, samples, methods and time periods before treating divergent results as a conflict.
+
+Compare original questions and later discoveries with the evidence and [final answer](../SKILL.md#close-or-hand-off).
+Restore findings lost in synthesis. Explain how unresolved gaps or conflicts limit the conclusion.
 
 ## Current-State Research
 
@@ -131,7 +144,8 @@ For "deeply understand everything", "entire project", "every detail", or "genera
 4. Add edge cases and current-state evidence only where they change conclusions.
 5. End with risks, open questions, and next slices.
 
-Stop if the investigation keeps expanding faster than it converges. Report the staged result instead of chasing every branch.
+If scope keeps expanding, report the verified portion and outstanding questions.
+For change impact, apply the [impact check](../SKILL.md#check-change-impact) before treating a partial result as sufficient.
 
 ## Output Patterns
 
